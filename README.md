@@ -18,8 +18,16 @@ LibreOffice là chương trình hệ điều hành, không phải dependency Mav
 - Migration tạo `users`, `refresh_tokens`, `oauth_identities`, `auth_sessions`;
   refresh token chỉ lưu hash. Logout và đổi mật khẩu thu hồi phiên phía server.
 - Có status, app-config, login UI metadata, footer và proxy OAuth trong mẫu Nginx.
-- Auth đã có class thực tế; đã xóa các `package-info.java` tạo sẵn trong auth.
-  Phần nghiệp vụ PDF/LibreOffice và phục vụ font trình duyệt chưa triển khai.
+- Đã có các service xử lý PDF, chuyển đổi Office qua LibreOffice và phục vụ font.
+- Không hỗ trợ chuyển đổi HTML ở cả hai chiều; không nhận HTML/HTM qua endpoint
+  chuyển đổi Office. Frontend cần ẩn các lựa chọn HTML tương ứng.
+- Crop với `removeDataOutsideCrop=true` dựng lại trang được chọn từ ảnh, tối đa
+  200 DPI/24 MP mỗi trang, nên text trên trang đó không còn chọn được. AcroForm
+  được flatten trước thao tác; tài liệu XFA trả 422.
+- Đã loại bỏ auto split bằng QR (`/api/v1/misc/auto-split-pdf`); frontend cần
+  ẩn chế độ chia theo tờ phân cách QR. Các chế độ tách PDF khác vẫn giữ.
+- Đã loại bỏ PDF/A và tùy chọn chuyển attachment sang PDF/A-3b. Attachment
+  chỉ xuất PDF thông thường; frontend cần bỏ tùy chọn PDF/A tương ứng.
 - Không triển khai `enableLogin` hoặc API danh sách tính năng bật/tắt theo quyết
   định của project. Frontend dùng các API này cần được điều chỉnh khi tích hợp.
 - `job_audit_logs` là tùy chọn trong PDF nên chưa tạo migration.

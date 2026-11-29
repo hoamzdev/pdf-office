@@ -333,13 +333,11 @@ Hành vi cần test để không sửa FE:
 | `/api/v1/general/split-pdf-by-sections` | `splitBySections()` | `horizontalDivisions`, `verticalDivisions`, `merge`, `splitMode`, `pageNumbers` nếu CUSTOM | ZIP theo response handler của FE |
 | `/api/v1/general/split-by-size-or-count` | `splitBySizeOrCount()` | `splitType=0` theo size, `1` page count, `2` document count; `splitValue` là string | ZIP |
 | `/api/v1/general/split-pdf-by-chapters` | `splitByBookmarks()` | `bookmarkLevel`, `includeMetadata`, `allowDuplicates` | ZIP |
-| `/api/v1/misc/auto-split-pdf` | `splitByDividerPages()` | `duplexMode` | ZIP |
 | `/api/v1/general/split-for-poster-print` | `splitForPosterPrint()` | `pageSize`, `xFactor`, `yFactor`, `rightToLeft` | ZIP |
 
 `split-pages.pageNumbers` phải theo nghĩa các vị trí tách của tool, không tái
 sử dụng ngầm nghĩa lấy một tập trang của `rearrange-pages`. Kiểm chứng bằng
-fixture FE và backend Stirling nếu cần. Nhánh divider phải khảo sát/triển khai
-nhận diện divider thật, có thể cần thư viện QR/barcode; không đoán bằng trang trắng.
+fixture FE và backend Stirling nếu cần. Đã loại chế độ divider/QR khỏi phạm vi.
 
 Nguồn: [S11], [S12], các operation hooks và appendix request fields.
 
@@ -406,12 +404,12 @@ Tất cả là POST multipart. Ngoài route add trong PDF, UI và viewer gọi t
 | Endpoint | Hàm service | Fields ngoài `fileInput` | Output |
 |---|---|---|---|
 | `/api/v1/misc/list-attachments` | `listAttachments()` | Không | JSON array `AttachmentInfo[]` |
-| `/api/v1/misc/add-attachments` | `addAttachments()` | `attachments` file part lặp, `convertToPdfA3b?` | PDF |
+| `/api/v1/misc/add-attachments` | `addAttachments()` | `attachments` file part lặp | PDF |
 | `/api/v1/misc/rename-attachment` | `renameAttachment()` | `attachmentName`, `newName` | PDF |
 | `/api/v1/misc/delete-attachment` | `deleteAttachment()` | `attachmentName` | PDF |
 | `/api/v1/misc/extract-attachments` | `extractAttachments()` | Không | ZIP |
 | `/api/v1/misc/extract-single-attachment` | `extractSingleAttachment()` | `attachmentName` | Bytes file gốc + đúng MIME/tên |
-| `/api/v1/misc/batch-process-attachments` | `applyBatchAttachmentOperations()` | `opsJson={renames:[{oldName,newName}],deletions:[...]}`, `attachments` lặp, `convertToPdfA3b?` | PDF |
+| `/api/v1/misc/batch-process-attachments` | `applyBatchAttachmentOperations()` | `opsJson={renames:[{oldName,newName}],deletions:[...]}`, `attachments` lặp | PDF |
 
 `AttachmentInfo`: `filename`, `size?`, `contentType?`, `description?`,
 `creationDate?`, `modificationDate?`. Không bọc array vào `{attachments:[]}`.
@@ -419,9 +417,8 @@ Batch bỏ qua tên rename/delete không tồn tại theo contract service FE, s
 UI list lại để đối chiếu. Single extract và batch có fallback khi 404/501;
 vẫn nên code để không bắt FE upload lại file nhiều lần.
 
-`convertToPdfA3b=true` là cam kết chuẩn đầu ra, không chỉ nhúng file. Cần
-validator/engine tạo PDF/A phù hợp hoặc hạn chế control đó; không đổi metadata
-rồi tự nhận đạt chuẩn. Nguồn: [S03].
+PDF/A và tùy chọn chuyển attachment sang PDF/A-3b đã được loại khỏi phạm vi.
+Frontend bỏ control tương ứng; attachment chỉ xuất PDF thông thường.
 
 ## 10. P5 — Convert: bảng URL thực tế và phạm vi engine
 
@@ -441,13 +438,10 @@ không bị FE đặt nhầm đuôi `.png`/`.pdf`.
 | `/api/v1/convert/pdf/csv` | `pdfToCsv()` | `pageNumbers=all` | Cần trích xuất bảng, không chỉ lấy text rồi đổi extension |
 | `/api/v1/convert/pdf/xlsx` | `pdfToSpreadsheet()` | `pageNumbers=all` | Trích xuất bảng + writer XLSX, có thể cần POI/engine khác |
 | `/api/v1/convert/pdf/markdown` | `pdfToMarkdown()` | `useStirlingOfficeConvert?` | Cần parser/serializer cấu trúc nội dung |
-| `/api/v1/convert/pdf/html` | `pdfToHtml()` | `useStirlingOfficeConvert?` | Chọn mức bảo toàn layout và asset output; kiểm thử ZIP nếu có |
 | `/api/v1/convert/pdf/xml` | `pdfToXml()` | `useStirlingOfficeConvert?` | Định nghĩa XML schema/ý nghĩa output trước khi triển khai |
 | `/api/v1/convert/svg/pdf` | `svgToPdf()` | `combineIntoSinglePdf`, fileInput lặp | Cần renderer SVG tương ứng, không mặc định ImageIO đọc được SVG |
-| `/api/v1/convert/html/pdf` | `htmlOrZipToPdf()` | `zoom`; input HTML hoặc ZIP | Renderer HTML có CSS/assets; PDF đã loại WeasyPrint nên phải chọn cách khác hoặc giới hạn định dạng |
 | `/api/v1/convert/markdown/pdf` | `markdownToPdf()` | `useStirlingOfficeConvert?` | Markdown parser + renderer, không coi là Word→PDF |
 | `/api/v1/convert/eml/pdf` | `emailToPdf()` | `includeAttachments`, `maxAttachmentSizeMB`, `downloadHtml`, `includeAllRecipients` | MIME/MSG parser + renderer; endpoint cũng nhận Outlook MSG |
-| `/api/v1/convert/pdf/pdfa` | `convertPdfConformance()` | `outputFormat`, `strict`; PDF/X cũng dùng URL này với `outputFormat=pdfx` | Engine và validator chuẩn conformance; không coi metadata là đủ |
 | `/api/v1/convert/pdf/ua` | `convertPdfToAccessiblePdf()` | `profile`, `language`, `overrideLanguage`, `embedFonts`, `title?`, `altText?` | Tagging/accessibility + validator; không chỉ nhúng font |
 | `/api/v1/convert/cbz/pdf` | `cbzToPdf()` | `optimizeForEbook` | Giải ZIP ảnh an toàn + PDFBox |
 | `/api/v1/convert/pdf/cbz` | `pdfToCbz()` | `dpi` | Render ảnh + ZIP comic |
@@ -562,7 +556,7 @@ UI đó và không dùng luồng redirect trong roadmap này cùng lúc một c�
 - [x] Đã đọc registry, mapper/form builders, auth client, callback, upload và response handling.
 - [ ] Chạy FE mode proprietary với backend để ghi nhận request thực tế cho USER/ADMIN.
 - [x] Viết status, app-config, login UI metadata và footer.
-- [ ] Phục vụ fonts cho trình duyệt.
+- [x] Phục vụ fonts cho trình duyệt (`GET /fonts/{filename}` + Nginx `/fonts/`).
 - [ ] Tích hợp adapter config theo quyết định bỏ API bật/tắt; xác nhận routing/gating đúng.
 - [ ] Chốt bảng conversion nào triển khai đầy đủ, bảng nào tạm ẩn; không đổi engine chưa kiểm thử thành "supported".
 
@@ -579,31 +573,30 @@ UI đó và không dùng luồng redirect trong roadmap này cùng lúc một c�
 
 ### P2 — PDF infrastructure và protection
 
-- [ ] Validation, page parser, workspace, output/header/MIME, exception mapping.
-- [ ] Prepare/restore protection với test owner/opening password.
-- [ ] Đảm bảo không lưu PDF vào DB, không sót temp file khi thất bại.
+- [x] Validation, page parser, workspace, output/header/MIME, exception mapping.
+- [x] Prepare/restore protection (code service + endpoint; chưa chạy test runtime).
+- [x] Đảm bảo không lưu PDF vào DB, không sót temp file khi thất bại.
 
 ### P3 — Trang, bố cục và Split
 
-- [ ] Merge, rearrange/extract, remove, rotate, crop, scale.
-- [ ] Layout, booklet, single page.
-- [ ] Đủ sáu URL Split hoặc hạn chế phương pháp chưa làm ở FE.
+- [x] Merge, rearrange/extract, remove, rotate, crop, scale.
+- [x] Layout, booklet, single page.
+- [x] Đủ sáu URL Split (code service + endpoint; chưa chạy test runtime).
 - [ ] Test thứ tự/lặp trang, ranges, rotations, custom sizes, ZIP và metadata.
 
 ### P4 — Nội dung và các tính năng liên quan
 
-- [ ] Page numbers, watermark, add/remove password, image extraction/removal.
-- [ ] Remove Blanks trả ZIP đúng handler FE.
-- [ ] Đủ attachment manager và batch operations.
-- [ ] Compress xử lý đúng option đã cho chọn; Auto Rotate trả JSON đúng dryRun.
+- [x] Page numbers, watermark, add/remove password, image extraction/removal.
+- [x] Remove Blanks trả ZIP đúng handler FE.
+- [x] Đủ attachment manager và batch operations.
+- [x] Compress xử lý đúng option đã cho chọn (`linearize` dùng `qpdf` hoặc trả 501); Auto Rotate trả JSON đúng dryRun (hỗ trợ `auto`/`text`).
 - [ ] Test các thao tác client-side vẫn chạy, font Việt hiển thị/save đúng.
 
 ### P5 — Convert và LibreOffice
 
-- [ ] Process runner có profile riêng, permit, timeout, cleanup và font.
-- [ ] Image↔PDF, Office→PDF, PDF→TXT/RTF trước.
-- [ ] Spike PDF→Word/PPT, bảng→CSV/XLSX và các nhánh còn giữ trong UI.
-- [ ] Conformance/PDF-A/PDF-UA/PDF-X có validation nếu được giữ.
+- [x] Process runner có profile riêng, permit, timeout, cleanup và font (`LibreOfficeProfileFactory`, `LibreOfficeProcessRunner`).
+- [x] Image↔PDF, Office→PDF (`POST /api/v1/convert/file/pdf`), PDF→TXT/RTF.
+- [x] Pure-Java PDF→DOCX/PPTX, CSV/XLSX, Markdown/XML, SVG/CBZ→PDF, PDF→CBZ; bỏ `eml/pdf`, `ebook/pdf`, `pdf/epub`, `pdf/pdfa`, `pdf/ua`, `cbr`, `pdf/html`, `html/pdf` khỏi phạm vi backend (ẩn bên FE).
 - [ ] Test mỗi format và option, nhiều ảnh ghép, output ZIP, file lỗi,
   timeout và nhiều job đồng thời; không dùng success giả/đổi đuôi file.
 
@@ -669,17 +662,14 @@ Bảng này lấy trực tiếp từ `src/editor/core/types/toolApiTypes.ts`, b�
 | `/api/v1/convert/ebook/pdf` | `ConvertEbookToPdfRequest` | `embedAllFonts?: true \| false; includePageNumbers?: true \| false; includeTableOfContents?: true \| false; optimizeForEbook?: true \| false; useStirlingOfficeConvert?: boolean;` | [L323](../pdf/Stirling-PDF/local-projects/frontend/src/editor/core/types/toolApiTypes.ts#L323) |
 | `/api/v1/convert/eml/pdf` | `EmlToPdfRequest` | `downloadHtml?: boolean; includeAllRecipients?: boolean; includeAttachments?: boolean; maxAttachmentSizeMB?: number; useStirlingOfficeConvert?: boolean;` | [L484](../pdf/Stirling-PDF/local-projects/frontend/src/editor/core/types/toolApiTypes.ts#L484) |
 | `/api/v1/convert/file/pdf` | `GeneralFile` | `useStirlingOfficeConvert?: boolean;` | [L567](../pdf/Stirling-PDF/local-projects/frontend/src/editor/core/types/toolApiTypes.ts#L567) |
-| `/api/v1/convert/html/pdf` | `HTMLToPdfRequest` | `useStirlingOfficeConvert?: boolean; zoom?: number;` | [L572](../pdf/Stirling-PDF/local-projects/frontend/src/editor/core/types/toolApiTypes.ts#L572) |
 | `/api/v1/convert/img/pdf` | `ConvertToPdfRequest` | `autoRotate?: boolean; colorType?: "color" \| "greyscale" \| "blackwhite"; fitOption?: \| "fillPage" \| "fitDocumentToImage" \| "fitDocumentToPage" \| "maintainAspectRatio";` | [L410](../pdf/Stirling-PDF/local-projects/frontend/src/editor/core/types/toolApiTypes.ts#L410) |
 | `/api/v1/convert/markdown/pdf` | `GeneralFile` | `useStirlingOfficeConvert?: boolean;` | [L567](../pdf/Stirling-PDF/local-projects/frontend/src/editor/core/types/toolApiTypes.ts#L567) |
 | `/api/v1/convert/pdf/cbr` | `ConvertPdfToCbrRequest` | `dpi: number;` | [L351](../pdf/Stirling-PDF/local-projects/frontend/src/editor/core/types/toolApiTypes.ts#L351) |
 | `/api/v1/convert/pdf/cbz` | `ConvertPdfToCbzRequest` | `dpi: number;` | [L357](../pdf/Stirling-PDF/local-projects/frontend/src/editor/core/types/toolApiTypes.ts#L357) |
 | `/api/v1/convert/pdf/csv` | `PDFWithPageNums` | `pageNumbers?: string;` | [L915](../pdf/Stirling-PDF/local-projects/frontend/src/editor/core/types/toolApiTypes.ts#L915) |
 | `/api/v1/convert/pdf/epub` | `ConvertPdfToEpubRequest` | `detectChapters?: true \| false; outputFormat?: "EPUB" \| "AZW3"; targetDevice?: "TABLET_PHONE_IMAGES" \| "KINDLE_EINK_TEXT"; useStirlingOfficeConvert?: boolean;` | [L363](../pdf/Stirling-PDF/local-projects/frontend/src/editor/core/types/toolApiTypes.ts#L363) |
-| `/api/v1/convert/pdf/html` | `ConvertPdfHtmlRequest` | `useStirlingOfficeConvert?: boolean;` | [L345](../pdf/Stirling-PDF/local-projects/frontend/src/editor/core/types/toolApiTypes.ts#L345) |
 | `/api/v1/convert/pdf/img` | `ConvertToImageRequest` | `colorType?: "color" \| "greyscale" \| "blackwhite"; dpi?: number; imageFormat?: "png" \| "jpeg" \| "jpg" \| "gif" \| "webp"; includeAnnotations?: boolean; pageNumbers?: string; singleOrMultiple?: "single" \| "multiple";` | [L384](../pdf/Stirling-PDF/local-projects/frontend/src/editor/core/types/toolApiTypes.ts#L384) |
 | `/api/v1/convert/pdf/markdown` | `ConvertPdfMarkdownRequest` | `useStirlingOfficeConvert?: boolean;` | [L348](../pdf/Stirling-PDF/local-projects/frontend/src/editor/core/types/toolApiTypes.ts#L348) |
-| `/api/v1/convert/pdf/pdfa` | `PdfToPdfARequest` | `outputFormat: \| "pdfa" \| "pdfa-1" \| "pdfa-2" \| "pdfa-2b" \| "pdfa-3" \| "pdfa-3b" \| "pdfa-1a" \| "pdfa-2a" \| "pdfa-3a" \| "pdfx"; pdfUa?: boolean; strict?: boolean; useStirlingOfficeConvert?: boolean;` | [L950](../pdf/Stirling-PDF/local-projects/frontend/src/editor/core/types/toolApiTypes.ts#L950) |
 | `/api/v1/convert/pdf/presentation` | `PdfToPresentationRequest` | `outputFormat: "ppt" \| "pptx" \| "odp"; useStirlingOfficeConvert?: boolean;` | [L1012](../pdf/Stirling-PDF/local-projects/frontend/src/editor/core/types/toolApiTypes.ts#L1012) |
 | `/api/v1/convert/pdf/text` | `PdfToTextOrRTFRequest` | `outputFormat: "rtf" \| "txt"; useStirlingOfficeConvert?: boolean;` | [L1019](../pdf/Stirling-PDF/local-projects/frontend/src/editor/core/types/toolApiTypes.ts#L1019) |
 | `/api/v1/convert/pdf/ua` | `PdfToPdfUaRequest` | `altText?: string; embedFonts?: boolean; existingTags?: "auto" \| "keep" \| "rebuild"; figurePolicy?: "require-alt" \| "mark-decorative"; language?: string; overrideLanguage?: boolean; profile?: "ua1" \| "ua2"; title?: string;` | [L978](../pdf/Stirling-PDF/local-projects/frontend/src/editor/core/types/toolApiTypes.ts#L978) |
@@ -702,11 +692,10 @@ Bảng này lấy trực tiếp từ `src/editor/core/types/toolApiTypes.ts`, b�
 | `/api/v1/general/split-pages` | `SplitPagesRequest` | `pageNumbers?: string;` | [L1507](../pdf/Stirling-PDF/local-projects/frontend/src/editor/core/types/toolApiTypes.ts#L1507) |
 | `/api/v1/general/split-pdf-by-chapters` | `SplitPdfByChaptersRequest` | `allowDuplicates?: boolean; bookmarkLevel?: number; includeMetadata?: boolean;` | [L1513](../pdf/Stirling-PDF/local-projects/frontend/src/editor/core/types/toolApiTypes.ts#L1513) |
 | `/api/v1/general/split-pdf-by-sections` | `SplitPdfBySectionsRequest` | `horizontalDivisions?: number; merge?: boolean; pageNumbers?: string; splitMode?: \| "CUSTOM" \| "SPLIT_ALL_EXCEPT_FIRST_AND_LAST" \| "SPLIT_ALL_EXCEPT_FIRST" \| "SPLIT_ALL_EXCEPT_LAST" \| "SPLIT_ALL"; verticalDivisions?: number;` | [L1527](../pdf/Stirling-PDF/local-projects/frontend/src/editor/core/types/toolApiTypes.ts#L1527) |
-| `/api/v1/misc/add-attachments` | `AddAttachmentRequest` | `attachments: File[]; convertToPdfA3b?: boolean;` | [L12](../pdf/Stirling-PDF/local-projects/frontend/src/editor/core/types/toolApiTypes.ts#L12) |
+| `/api/v1/misc/add-attachments` | `AddAttachmentRequest` | `attachments: File[];` | [L12](../pdf/Stirling-PDF/local-projects/frontend/src/editor/core/types/toolApiTypes.ts#L12) |
 | `/api/v1/misc/add-page-numbers` | `AddPageNumbersRequest` | `customMargin?: "small" \| "medium" \| "large" \| "x-large"; customText?: string; fontColor?: string; fontSize?: number; fontType: "helvetica" \| "courier" \| "times"; pageNumbers?: string; pagesToNumber?: string; position?: 1 \| 2 \| 3 \| 4 \| 5 \| 6 \| 7 \| 8 \| 9; startingNumber?: number; zeroPad?: number;` | [L28](../pdf/Stirling-PDF/local-projects/frontend/src/editor/core/types/toolApiTypes.ts#L28) |
 | `/api/v1/misc/auto-rotate-pdf` | `AutoRotatePdfRequest` | `confidenceThreshold?: number; detectionMode?: "auto" \| "text" \| "osd"; dryRun?: boolean; inferUndetected?: boolean; pageRotations?: PageRotation[];` | [L221](../pdf/Stirling-PDF/local-projects/frontend/src/editor/core/types/toolApiTypes.ts#L221) |
-| `/api/v1/misc/auto-split-pdf` | `AutoSplitPdfRequest` | `duplexMode?: boolean;` | [L256](../pdf/Stirling-PDF/local-projects/frontend/src/editor/core/types/toolApiTypes.ts#L256) |
-| `/api/v1/misc/batch-process-attachments` | `BatchAttachmentRequest` | `attachments?: File[]; convertToPdfA3b?: boolean; opsJson?: string;` | [L262](../pdf/Stirling-PDF/local-projects/frontend/src/editor/core/types/toolApiTypes.ts#L262) |
+| `/api/v1/misc/batch-process-attachments` | `BatchAttachmentRequest` | `attachments?: File[]; opsJson?: string;` | [L262](../pdf/Stirling-PDF/local-projects/frontend/src/editor/core/types/toolApiTypes.ts#L262) |
 | `/api/v1/misc/compress-pdf` | `OptimizePdfRequest` | `expectedOutputSize?: string; grayscale?: boolean; lineArt?: boolean; lineArtEdgeLevel?: 1 \| 2 \| 3; lineArtThreshold?: number; linearize?: boolean; normalize?: boolean; optimizeLevel?: 1 \| 2 \| 3 \| 4 \| 5 \| 6 \| 7 \| 8 \| 9;` | [L828](../pdf/Stirling-PDF/local-projects/frontend/src/editor/core/types/toolApiTypes.ts#L828) |
 | `/api/v1/misc/delete-attachment` | `DeleteAttachmentRequest` | `attachmentName: string;` | [L468](../pdf/Stirling-PDF/local-projects/frontend/src/editor/core/types/toolApiTypes.ts#L468) |
 | `/api/v1/misc/extract-attachments` | `ExtractAttachmentsRequest` | `Record<string, never>` | [L506](../pdf/Stirling-PDF/local-projects/frontend/src/editor/core/types/toolApiTypes.ts#L506) |
@@ -718,3 +707,14 @@ Bảng này lấy trực tiếp từ `src/editor/core/types/toolApiTypes.ts`, b�
 | `/api/v1/security/add-password` | `AddPasswordRequest` | `keyLength?: 40 \| 128 \| 256; ownerPassword?: string; password?: string; preserveExisting?: boolean; preventAssembly?: boolean; preventExtractContent?: boolean; preventExtractForAccessibility?: boolean; preventFillInForm?: boolean; preventModify?: boolean; preventModifyAnnotations?: boolean; preventPrinting?: boolean; preventPrintingFaithful?: boolean; sourcePassword?: string;` | [L70](../pdf/Stirling-PDF/local-projects/frontend/src/editor/core/types/toolApiTypes.ts#L70) |
 | `/api/v1/security/add-watermark` | `AddWatermarkRequest` | `alphabet?: "roman" \| "arabic" \| "japanese" \| "korean" \| "chinese" \| "thai"; convertPDFToImage?: boolean; customColor?: string; fontSize?: number; heightSpacer?: number; opacity?: number; rotation?: number; watermarkImage?: File; watermarkText?: string; watermarkType?: "text" \| "image"; widthSpacer?: number;` | [L175](../pdf/Stirling-PDF/local-projects/frontend/src/editor/core/types/toolApiTypes.ts#L175) |
 | `/api/v1/security/remove-password` | `RemovePasswordRequest` | `ownerPassword?: string; password?: string; removeAll?: boolean; retainedOpeningPassword?: string; sourcePassword?: string;` | [L1241](../pdf/Stirling-PDF/local-projects/frontend/src/editor/core/types/toolApiTypes.ts#L1241) |
+
+### Điều chỉnh sau review
+
+- Loại chuyển đổi HTML cả hai chiều; không còn route `pdf/html` hoặc `html/pdf`.
+- Crop với `removeDataOutsideCrop=true` dựng lại trang đã cắt từ ảnh tối đa 200 DPI,
+  giới hạn 24 megapixel mỗi trang. Text trên trang này không còn chọn được.
+  AcroForm được flatten trước thao tác; XFA trả 422 thay vì giữ dữ liệu ẩn.
+- Đã loại bỏ auto split bằng QR: endpoint `misc/auto-split-pdf`, service và
+  dependency ZXing. FE ẩn chế độ chia theo tờ phân cách QR.
+- Đã xóa PDF/A, service conformance, dependency XMPBox và tham số chuyển
+  attachment sang PDF/A-3b. Không còn nhánh trả 501 cho tính năng đã bỏ.

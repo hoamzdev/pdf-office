@@ -7,8 +7,9 @@ RUN mvn -B -ntp package -DskipTests
 
 FROM eclipse-temurin:21-jre-noble
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        libreoffice-writer libreoffice-calc libreoffice-impress \
-        fonts-noto-core fonts-liberation fonts-dejavu-core curl \
+        libreoffice-writer libreoffice-calc libreoffice-impress qpdf \
+        fonts-noto-core fonts-noto-cjk fonts-liberation \
+        fonts-dejavu-core fonts-dejavu-extra curl \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd --system pdfapp \
     && useradd --system --gid pdfapp --create-home --home-dir /home/pdfapp pdfapp \
