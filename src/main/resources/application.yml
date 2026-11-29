@@ -38,6 +38,13 @@ spring:
 server:
   port: ${SERVER_PORT:8080}
   shutdown: graceful
+  servlet:
+    session:
+      timeout: 5m
+      cookie:
+        http-only: true
+        same-site: lax
+        secure: ${AUTH_COOKIE_SECURE:false}
   error:
     include-message: never
     include-stacktrace: never
@@ -55,8 +62,10 @@ management:
 
 app:
   auth:
+    cookies:
+      secure: ${AUTH_COOKIE_SECURE:false}
     google:
-      # Prepared for the OAuth2 redirect flow; handlers will be implemented separately.
+      # OAuth2 registration uses explicit Google metadata, without discovery at startup.
       client-id: ${GOOGLE_CLIENT_ID:}
       client-secret: ${GOOGLE_CLIENT_SECRET:}
       redirect-uri: ${GOOGLE_REDIRECT_URI:http://localhost:5173/login/oauth2/code/google}

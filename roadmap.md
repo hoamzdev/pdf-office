@@ -36,8 +36,10 @@ endpoint đã hoạt động. Không chỉnh source FE trong lần khảo sát n
    Đây là phần PDF không liệt kê nhưng source FE đang gọi.
 9. Viewer/Text Editor cần file font tại `/fonts/**`. Cài font cho LibreOffice
    trong Docker chưa đồng nghĩa đã phục vụ được font cho trình duyệt.
-10. Khung backend hiện có chưa có controller, entity/repository hay service
-    nghiệp vụ. Các package có `package-info.java` chỉ là chỗ chuẩn bị.
+10. Sau bước triển khai auth, backend đã có controller, entity/repository,
+    JWT/session/refresh/cookie/CSRF và Google OAuth handlers. Các file tạo sẵn
+    `package-info.java` trong auth đã xóa. Phần nghiệp vụ PDF chưa triển khai.
+    Test auth được để sau theo yêu cầu; chưa đánh dấu nghiệm thu runtime.
 
 Nguồn chính: [S01], [S02], [S03], [S04], [S05], [S06], [S07], [S08].
 
@@ -96,7 +98,8 @@ Roadmap này ưu tiên **OAuth2 authorization code/OIDC phía backend**:
 - Khung đã chuẩn bị các biến `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`,
   `GOOGLE_REDIRECT_URI`, `FRONTEND_URL` trong `.env`/Compose và properties.
   URL lấy từ môi trường, không cố định trong handler Java. Production phải
-  cung cấp URL public thực tế. Registration và handlers vẫn chưa triển khai.
+  cung cấp URL public thực tế. Registration và handlers đã có code; chưa
+  nghiệm thu đăng nhập Google thực tế.
 - Nếu dev truy cập FE tại `http://localhost:5173` và dùng proxy Vite hiện có,
   đặt redirect URI rõ ràng là
   `http://localhost:5173/login/oauth2/code/google` và đăng ký đúng URI này trong
@@ -140,10 +143,10 @@ Cần sửa `CorsConfig` hiện tại: FE gửi thêm `X-Browser-Id`, `X-XSRF-TO
 `allowCredentials=true` và các header này; expose `Content-Disposition`.
 Ưu tiên cùng origin qua Vite/Nginx để cookie và OAuth nhất quán.
 
-CSRF hiện đang tắt toàn bộ trong skeleton. Khi bổ sung refresh cookie/OAuth,
-phải thiết kế lại cho login/refresh/logout và cookie handshake; không áp dụng
-mù cấu hình CSRF của API chỉ dùng bearer. Bootstrap login cần phát cookie
-`XSRF-TOKEN` mà FE đọc, và BE kiểm tra `X-XSRF-TOKEN` ở các thao tác cần bảo vệ.
+Auth đã dùng CSRF cookie/header cho login/register/refresh/logout. Bootstrap
+login và `/api/v1/auth/csrf` phát cookie `XSRF-TOKEN`, BE kiểm tra
+`X-XSRF-TOKEN`. API nghiệp vụ dùng Bearer và không đọc session OAuth;
+handshake OAuth dùng session tạm để Spring kiểm tra state/nonce.
 
 Nguồn: [S02], [S04], [S05], [S09], [S10].
 
@@ -558,15 +561,18 @@ UI đó và không dùng luồng redirect trong roadmap này cùng lúc một c�
 
 - [x] Đã đọc registry, mapper/form builders, auth client, callback, upload và response handling.
 - [ ] Chạy FE mode proprietary với backend để ghi nhận request thực tế cho USER/ADMIN.
-- [ ] Viết status, app-config, login UI metadata, footer và phục vụ fonts.
+- [x] Viết status, app-config, login UI metadata và footer.
+- [ ] Phục vụ fonts cho trình duyệt.
 - [ ] Tích hợp adapter config theo quyết định bỏ API bật/tắt; xác nhận routing/gating đúng.
 - [ ] Chốt bảng conversion nào triển khai đầy đủ, bảng nào tạm ẩn; không đổi engine chưa kiểm thử thành "supported".
 
 ### P1 — Auth hoàn chỉnh
 
-- [ ] Entity/repository, login/me/refresh/logout, cookie + CSRF và JWT filter.
-- [ ] Account endpoints đang giữ ở UI.
-- [ ] OAuth Google redirect, cấu hình client secret/redirect URI và Nginx/Vite routes.
+- [x] Entity/repository, register/login/me/refresh/logout, cookie + CSRF và JWT filter.
+- [x] Account read/change-password/change-password-on-login/change-username.
+- [x] OAuth Google redirect, cấu hình client secret/redirect URI và Nginx routes; Vite FE đã có proxy tương ứng.
+- [x] Migration V3 `auth_sessions` và liên kết refresh token để thu hồi access session ngay.
+- [ ] Nghiệm thu runtime/Google trên trình duyệt; chưa chạy test theo yêu cầu hiện tại.
 - [ ] Test sai mật khẩu, user disabled, JWT hết hạn, refresh rotation/logout,
   Google state sai, email trùng và redirect không được phép.
 - [ ] Quyết định flow tạo user local/ADMIN; nếu có self-registration thì nối FE thật.

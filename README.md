@@ -1,6 +1,6 @@
 # PDF Tools Backend
 
-Khung backend theo `DINH_HUONG_KIEN_TRUC_PROJECT.pdf`, dùng package hiện tại
+Backend theo `DINH_HUONG_KIEN_TRUC_PROJECT.pdf`, dùng package hiện tại
 `com.hoamzdev.pdf_tools`. Repository này là backend nên không tạo thêm thư mục
 `backend-java/` bao ngoài.
 
@@ -13,13 +13,13 @@ LibreOffice là chương trình hệ điều hành, không phải dependency Mav
 
 - Đã cấu hình dependencies, profiles, datasource, Flyway, JWT properties,
   Security stateless, BCrypt, CORS, Actuator, Swagger và thư mục tạm.
-- Đã chuẩn bị migration `users`, `refresh_tokens`, Dockerfile, Compose và mẫu Nginx.
-- Đã chuẩn bị Google sign-in: client ID/secret, redirect URI, frontend URL,
-  thư viện JOSE và migration `oauth_identities`. Luồng OAuth redirect sẽ được
-  triển khai theo `roadmap.md` để khớp FE đã khảo sát.
-- Chưa viết controller/service nghiệp vụ, entity/repository, JWT filter hoặc
-  bộ chạy LibreOffice. Các package nghiệp vụ có `package-info.java` để giữ cây
-  thư mục và mô tả trách nhiệm, không tạo class rỗng giả làm tính năng đã có.
+- Đã viết auth local/Google OAuth redirect, JWT filter, refresh cookie, CSRF,
+  refresh rotation, thu hồi phiên, đổi mật khẩu và username theo contract FE.
+- Migration tạo `users`, `refresh_tokens`, `oauth_identities`, `auth_sessions`;
+  refresh token chỉ lưu hash. Logout và đổi mật khẩu thu hồi phiên phía server.
+- Có status, app-config, login UI metadata, footer và proxy OAuth trong mẫu Nginx.
+- Auth đã có class thực tế; đã xóa các `package-info.java` tạo sẵn trong auth.
+  Phần nghiệp vụ PDF/LibreOffice và phục vụ font trình duyệt chưa triển khai.
 - Không triển khai `enableLogin` hoặc API danh sách tính năng bật/tắt theo quyết
   định của project. Frontend dùng các API này cần được điều chỉnh khi tích hợp.
 - `job_audit_logs` là tùy chọn trong PDF nên chưa tạo migration.
@@ -74,7 +74,8 @@ LibreOffice là chương trình hệ điều hành, không phải dependency Mav
     │       ├── application-prod.yml
     │       └── db/migration/
     │           ├── V1__init_auth.sql
-    │           └── V2__prepare_google_auth.sql
+    │           ├── V2__prepare_google_auth.sql
+    │           └── V3__auth_sessions.sql
     └── test/
         ├── java/com/hoamzdev/pdf_tools/
         │   ├── PdfToolsApplicationTests.java
@@ -118,13 +119,49 @@ cấp quyền cho user và chỉnh datasource trong `.env`; bỏ bước chạy 
 - Backend: `http://localhost:8080`.
 - Health: `http://localhost:8080/actuator/health`.
 - Swagger local: `http://localhost:8080/swagger-ui.html`.
-- Chưa có API nghiệp vụ để gọi. Các URL login/register/refresh/status mới được
-  chuẩn bị rule Security và sẽ trả 404 trước khi viết controller.
-- Những API còn lại yêu cầu xác thực, trả 401 khi chưa có JWT filter. Không có
-  tài khoản mặc định, HTTP Basic hoặc trang form login.
+- API auth và account đã có code; các API xử lý PDF chưa triển khai.
+- Không có tài khoản mặc định hoặc HTTP Basic. Đăng ký tạo user vai trò USER;
+  đăng nhập Google lần đầu cũng tạo USER, không tự cấp ADMIN cho người đầu tiên.
+- FE cần chạy mode proprietary/Spring auth. Adapter `enableLogin` ở FE vẫn là
+  hạng mục tích hợp trong roadmap, chưa chỉnh source FE ở repository bên cạnh.
 
 Flyway chạy migration khi khởi động. Hibernate dùng `ddl-auto: validate`, không
 tự sửa schema. Không lưu file PDF vào MySQL.
+
+## API auth đã viết
+
+| Method | URL | Dữ liệu chính |
+|---|---|---|
+| GET | `/api/v1/auth/csrf` | Trả token và set cookie `XSRF-TOKEN` |
+| POST | `/api/v1/auth/register` | JSON `username`, `email`, `password`; luôn tạo USER |
+| POST | `/api/v1/auth/login` | JSON `username` (username hoặc email), `password` |
+| GET | `/api/v1/auth/me` | Bearer JWT; trả `{user: ...}` |
+| POST | `/api/v1/auth/refresh` | Đọc refresh cookie, nhận body rỗng/null hoặc `{}` |
+| POST | `/api/v1/auth/logout` | Thu hồi phiên hiện tại và xóa refresh cookie |
+| GET | `/api/v1/proprietary/ui-data/account` | Thông tin account theo DTO FE |
+| POST | `/api/v1/user/change-password` | Multipart `currentPassword`, `newPassword` |
+| POST | `/api/v1/user/change-password-on-login` | Thêm `confirmPassword` |
+| POST | `/api/v1/user/change-username` | Multipart `currentPasswordChangeUsername`, `newUsername` |
+
+Login/register/refresh/logout cần cookie `XSRF-TOKEN` và header `X-XSRF-TOKEN`
+cùng giá trị. Có thể lấy cookie bằng GET `/api/v1/auth/csrf` hoặc GET login UI
+metadata; interceptor proprietary của FE đã gửi header này. API chỉ dùng Bearer
+không xác thực bằng cookie OAuth và không yêu cầu CSRF token cho PDF upload.
+
+Login/register/refresh trả `user` và `session: {access_token, expires_in}`;
+refresh token được gửi riêng trong cookie HttpOnly `pdf_refresh`, không trả
+trong JSON. JWT chứa ID phiên; server kiểm tra user/phiên trên mỗi request để
+logout hoặc khóa user có hiệu lực với access token đang còn hạn.
+
+Refresh token xoay vòng trong cùng phiên có hạn tuyệt đối theo
+`JWT_REFRESH_TOKEN_TTL`. Dùng lại token đã xoay sẽ thu hồi cả phiên. Đổi mật
+khẩu thu hồi mọi phiên và yêu cầu đăng nhập lại; đổi username giữ phiên hiện tại.
+Password tối thiểu 8 ký tự và tối đa 72 UTF-8 bytes theo giới hạn BCrypt.
+Google trùng email với tài khoản chưa liên kết sẽ bị từ chối, không tự gộp user.
+
+FE hiện chưa nối self-registration local; `/register` là API sẵn để tích hợp.
+MFA, admin management và reset password qua email chưa thuộc phần auth này.
+Source main đã compile với target Java 21. Chưa chạy test theo yêu cầu hiện tại.
 
 ## Chuẩn bị đăng nhập Google
 
@@ -138,9 +175,9 @@ luồng được chọn là OAuth2 authorization code/OIDC phía backend:
 4. BE redirect về `${FRONTEND_URL}/auth/callback#access_token=<application-jwt>`
    theo contract FE hiện tại. Refresh token không đưa vào URL.
 
-Hiện mới có properties, biến môi trường và schema. OAuth2 client registration,
-security chain, handlers, JWT và refresh cookie chưa triển khai; chưa thể đăng
-nhập Google thật. Chi tiết kế hoạch nằm trong [roadmap.md](roadmap.md).
+Đã viết registration, security chain, handlers, JWT và refresh cookie. Handshake
+OAuth dùng session tạm 5 phút cho state/nonce; session này bị hủy sau callback.
+Các API chỉ nhận JWT ứng dụng và không dùng session OAuth để xác thực.
 Hướng Google ID-token POST trước đó đã được thay bằng luồng redirect này.
 
 Điền thông tin OAuth client loại **Web application** vào `.env`:
@@ -150,6 +187,7 @@ GOOGLE_CLIENT_ID=your-web-client-id.apps.googleusercontent.com
 GOOGLE_CLIENT_SECRET=<client-secret>
 GOOGLE_REDIRECT_URI=http://localhost:5173/login/oauth2/code/google
 FRONTEND_URL=http://localhost:5173
+AUTH_COOKIE_SECURE=false
 ```
 
 Đăng ký nguyên giá trị `GOOGLE_REDIRECT_URI` trong **Authorized redirect URIs**
@@ -163,13 +201,14 @@ Khi deploy, đổi biến môi trường, không sửa code Java:
 ```dotenv
 GOOGLE_REDIRECT_URI=https://pdf.example.com/login/oauth2/code/google
 FRONTEND_URL=https://pdf.example.com
+AUTH_COOKIE_SECURE=true
 ```
 
 Thay `pdf.example.com` bằng domain thật, đăng ký URI tương ứng trong Google
 Cloud, cấu hình CORS và reverse proxy theo public origin. Profile prod yêu cầu
-URL được cung cấp qua môi trường. Mẫu Nginx hiện mới proxy `/api/`; cần bổ sung
-`/oauth2/` và `/login/oauth2/` khi triển khai handlers, còn `/auth/callback` về SPA.
-Phần cookie/CSRF cần được triển khai theo roadmap; các API PDF vẫn dùng JWT.
+URL được cung cấp qua môi trường. Mẫu Nginx proxy `/api/`, `/oauth2/` và
+`/login/oauth2/`, còn `/auth/callback` về SPA. Khi deploy HTTPS phải dùng
+`AUTH_COOKIE_SECURE=true`; `.env` local hiện dùng false để cookie hoạt động qua HTTP.
 Không lưu client secret trong source hoặc gửi cho FE.
 
 Migration V2 giữ nguyên V1 và thêm:
@@ -221,9 +260,9 @@ proxy khi triển khai. Chưa tạo một service frontend trỏ tới source kh
 
 - Giữ URL `/api/v1/...` theo hợp đồng FE; không đặt context path toàn ứng dụng
   thành `/api/v1` để tránh lặp prefix ở controller.
-- Auth dùng `Authorization: Bearer <token>`, không dùng cookie xác thực. Security
-  đã tắt session/CSRF cho cách truyền token này. Cần bổ sung JWT filter trước khi
-  các API được bảo vệ có thể nhận token thật; filter phải kiểm tra user còn enabled.
+- API dùng `Authorization: Bearer <token>` qua JWT filter, kiểm tra user còn
+  enabled và session chưa thu hồi. Refresh dùng cookie với CSRF; session OAuth
+  chỉ tồn tại trong handshake và không xác thực được các API nghiệp vụ.
 - `JwtProperties` kiểm tra secret và thời hạn token khi khởi động. DB chỉ giữ
   SHA-256 hash của refresh token, không lưu token thô.
 - CORS mặc định cho `http://localhost:5173`, hỗ trợ header `Authorization` và
