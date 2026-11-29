@@ -1,0 +1,10 @@
+spring:
+  datasource:
+    # Overridden by Testcontainers' service connection when Docker is available.
+    password: test-only
+
+app:
+  jwt:
+    secret: test-only-secret-with-at-least-32-characters
+  pdf:
+    temp-directory: ${java.io.tmpdir}/pdf-tools-test

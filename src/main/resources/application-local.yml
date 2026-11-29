@@ -1,0 +1,11 @@
+spring:
+  # Local .env is a properties-compatible file. Real environment variables take precedence.
+  config:
+    import: optional:file:./.env[.properties]
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+    persist-authorization: false

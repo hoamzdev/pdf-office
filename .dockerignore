@@ -1,0 +1,12 @@
+.git
+.idea
+.agents
+.codex
+.aws
+.env
+.env.*
+target
+*.pdf
+*.log
+tmp
+README.md
