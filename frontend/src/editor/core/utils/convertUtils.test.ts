@@ -319,7 +319,7 @@ describe("convertUtils", () => {
   });
 
   describe("usesOfficeEngine", () => {
-    test("returns false because pdf_tools does not use Stirling cloud office switch", () => {
+    test("returns false because pdf_tools does not use HVH PDF cloud office switch", () => {
       expect(usesOfficeEngine("pdf", "txt")).toBe(false);
       expect(usesOfficeEngine("pdf", "rtf")).toBe(false);
       expect(usesOfficeEngine("pdf", "xml")).toBe(false);

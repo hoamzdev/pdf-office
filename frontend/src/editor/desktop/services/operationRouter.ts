@@ -53,7 +53,7 @@ export class OperationRouter {
       throw new Error(
         i18n.t(
           "localMode.automationUnavailable",
-          "Sign in to Stirling Cloud or a self-hosted server to use processing folders and pipelines.",
+          "Sign in to HVH PDF Cloud or a self-hosted server to use processing folders and pipelines.",
         ),
       );
     }
@@ -233,7 +233,7 @@ export class OperationRouter {
             throw new Error(
               i18n.t(
                 "localMode.toolUnavailable",
-                "This tool requires an account. Sign in to Stirling Cloud or connect to a self-hosted server to use it.",
+                "This tool requires an account. Sign in to HVH PDF Cloud or connect to a self-hosted server to use it.",
               ),
             );
           }
@@ -349,7 +349,7 @@ export class OperationRouter {
         throw new Error(
           i18n.t(
             "selfHosted.offline.toolNotAvailableLocally",
-            'Your HHV-PDF server is offline and "{{endpoint}}" is not available on the local backend.',
+            'Your HVH PDF server is offline and "{{endpoint}}" is not available on the local backend.',
             { endpoint: endpointToCheck },
           ),
         );

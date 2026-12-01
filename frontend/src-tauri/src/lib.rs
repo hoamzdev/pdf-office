@@ -133,9 +133,9 @@ pub fn run() {
         let handle = app.handle().clone();
         app.dialog()
           .message(format!(
-            "HHV PDF could not apply your managed settings and cannot start.\n\n{err}\n\nContact your administrator to correct the provisioning file or restore access to the settings store, then restart HHV PDF."
+            "HVH PDF could not apply your managed settings and cannot start.\n\n{err}\n\nContact your administrator to correct the provisioning file or restore access to the settings store, then restart HVH PDF."
           ))
-          .title("HHV PDF — managed settings error")
+          .title("HVH PDF — managed settings error")
           .kind(MessageDialogKind::Error)
           .show(move |_| handle.exit(1));
         // Keep the event loop alive for the dialog, without opening the workspace or backend.

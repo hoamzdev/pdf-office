@@ -45,7 +45,7 @@ export const Input_WithIcon: Story = {
     <FormField label="Search">
       <Input
         leadingIcon={<SearchIcon size={14} />}
-        placeholder="Search Stirling…"
+        placeholder="Search HVH PDF…"
       />
     </FormField>
   ),
@@ -107,7 +107,7 @@ export const Radio_Group: Story = {
               {
                 value: "stirling",
                 label: "Stirling-managed",
-                description: "Stirling generates and rotates keys.",
+                description: "HVH PDF generates and rotates keys.",
               },
               {
                 value: "byok",
@@ -117,7 +117,7 @@ export const Radio_Group: Story = {
               {
                 value: "hyok",
                 label: "HYOK (Enterprise)",
-                description: "Stirling never sees the key material.",
+                description: "HVH PDF never sees the key material.",
               },
             ]}
           />

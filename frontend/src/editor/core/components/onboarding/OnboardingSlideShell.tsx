@@ -48,7 +48,7 @@ export interface OnboardingSlideShellProps {
 }
 
 /**
- * Hero art for the inset panel. `appIcon` renders the Stirling app mark
+ * Hero art for the inset panel. `appIcon` renders the HVH PDF app mark
  * directly; otherwise the children glyph sits inside a soft white tile.
  */
 export function ShellHero({
@@ -60,7 +60,7 @@ export function ShellHero({
 }) {
   if (appIcon) {
     return (
-      <img src={stirlingMark} alt="Stirling" className={styles.heroAppIcon} />
+      <img src={stirlingMark} alt="HVH PDF" className={styles.heroAppIcon} />
     );
   }
   return <div className={styles.heroTile}>{children}</div>;
@@ -197,7 +197,7 @@ function ShellHeader({
           aria-hidden="true"
           className={styles.brandLogo}
         />
-        <span className={styles.wordmark}>Stirling</span>
+        <span className={styles.wordmark}>HVH PDF</span>
       </div>
       <div className={styles.headerRight}>
         {stepLabel && <span className={styles.stepPill}>{stepLabel}</span>}

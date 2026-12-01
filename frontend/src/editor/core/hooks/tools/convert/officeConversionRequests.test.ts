@@ -47,7 +47,7 @@ beforeEach(() => {
 });
 
 describe.each([true, false, undefined])(
-  "Office conversion requests do not send Stirling cloud engine flag (choice %s)",
+  "Office conversion requests do not send HVH PDF cloud engine flag (choice %s)",
   (choice) => {
     test.each(OFFICE_ROUTES)(
       "%s to %s posts to %s without useStirlingOfficeConvert",

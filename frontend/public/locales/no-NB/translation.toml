@@ -56,7 +56,7 @@ loading = "Laster..."
 loginAgreementAccept = "Godta"
 loginAgreementDecline = "Avslå"
 loginAgreementLoadFailed = "Innloggingsavtalen kunne ikke lastes inn."
-loginAgreementProvider = "Denne meldingen er levert av administratoren din, ikke av Stirling PDF Inc."
+loginAgreementProvider = "Denne meldingen er levert av administratoren din, ikke av HVH PDF Inc."
 loginAgreementRetry = "Prøv igjen"
 loginAgreementTitle = "Innloggingsavtale"
 logOut = "Logg ut"
@@ -663,8 +663,8 @@ description = "Maksimal kjøretid"
 label = "Tidsavbrudd (minutter)"
 
 [admin.settings.advanced.stirlingOfficeConversion]
-description = "Stirling Office Convert er i beta. Den gir bedre konverteringer, raskere og med mindre minnebruk enn LibreOffice."
-label = "Bruk ny Stirling Office-konvertering"
+description = "HVH PDF Office Convert er i beta. Den gir bedre konverteringer, raskere og med mindre minnebruk enn LibreOffice."
+label = "Bruk ny HVH PDF Office-konvertering"
 
 [admin.settings.advanced.tempFileManagement]
 description = "Konfigurer lagring og opprydding for midlertidige filer"
@@ -731,9 +731,9 @@ permissionNotice = "tessdata-stien er ikke skrivbar. Nedlastinger åpnes i nettl
 
 [admin.settings.ai]
 customProvider = "Egendefinert (OpenAI-kompatibel)"
-description = "Koble Stirling til Python AI-motoren, velg modellene dens og angi sikkerhetsrammene den kjører under."
-managedByCloud = "Administreres av Stirling Cloud i denne modusen."
-managedByCloudShort = "Administreres av Stirling Cloud"
+description = "Koble HVH PDF til Python AI-motoren, velg modellene dens og angi sikkerhetsrammene den kjører under."
+managedByCloud = "Administreres av HVH PDF Cloud i denne modusen."
+managedByCloudShort = "Administreres av HVH PDF Cloud"
 
 [admin.settings.ai.documents]
 description = "Konfigurer embedding-modellen og innstillingene for henting som brukes til å svare på spørsmål om dokumenter. Brukes på AI-motoren når det lagres."
@@ -784,16 +784,16 @@ description = "Slå individuelle AI-funksjoner av eller på. Deaktiverte funksjo
 title = "Funksjoner"
 
 [admin.settings.ai.general.cloud]
-note = "Modeller og leverandørnøkler administreres av Stirling Cloud, så disse innstillingene gjelder ikke i denne modusen."
+note = "Modeller og leverandørnøkler administreres av HVH PDF Cloud, så disse innstillingene gjelder ikke i denne modusen."
 
 [admin.settings.ai.general.cloud.indexing]
-description = "Hvert KI-verktøy sender sideteksten det trenger for å svare. Dette bestemmer om Stirling Cloud også kan beholde teksten, indeksert, slik at senere spørsmål kan søke i dokumentet."
+description = "Hvert KI-verktøy sender sideteksten det trenger for å svare. Dette bestemmer om HVH PDF Cloud også kan beholde teksten, indeksert, slik at senere spørsmål kan søke i dokumentet."
 help = "Av betyr at dokumentspørsmål ikke er tilgjengelige. Det stopper ikke tekst fra å bli sendt – bare lagret."
-label = "La Stirling Cloud beholde indekserte dokumenter"
+label = "La HVH PDF Cloud beholde indekserte dokumenter"
 
 [admin.settings.ai.general.cloudNote]
-body = "Resonneringen kjører på Stirlings infrastruktur, fakturert til kontoen denne serveren er koblet til. Det er ingen container å kjøre og ingen leverandørnøkkel å oppbevare her. Det KI leser, behandles av Stirling Cloud i stedet for på din egen maskinvare."
-title = "Om Stirling Cloud KI"
+body = "Resonneringen kjører på Stirlings infrastruktur, fakturert til kontoen denne serveren er koblet til. Det er ingen container å kjøre og ingen leverandørnøkkel å oppbevare her. Det KI leser, behandles av HVH PDF Cloud i stedet for på din egen maskinvare."
+title = "Om HVH PDF Cloud KI"
 
 [admin.settings.ai.general.enabled]
 description = "Hovedbryter. Når den er av, er ingen AI-verktøy, agenter eller motorkall tilgjengelige."
@@ -831,11 +831,11 @@ label = "Tidsavbrudd for langvarige operasjoner (sekunder)"
 label = "Hvor KI kjører"
 
 [admin.settings.ai.general.mode.cloud]
-description = "Ingen container, ingen leverandørnøkkel, ingen modellvalg – arbeidet kjører på Stirling Cloud og faktureres til kontoen denne serveren er koblet til."
+description = "Ingen container, ingen leverandørnøkkel, ingen modellvalg – arbeidet kjører på HVH PDF Cloud og faktureres til kontoen denne serveren er koblet til."
 linkCta = "Koble denne serveren til en Stirling-konto"
 notLinked = "Koble til en konto først"
 ownerOnly = "Bare organisasjonseieren kan koble denne serveren til en Stirling-konto."
-title = "Bruk Stirling Cloud KI"
+title = "Bruk HVH PDF Cloud KI"
 
 [admin.settings.ai.general.mode.off]
 description = "Ingen KI-verktøy noe sted i appen, og ingenting forlater denne serveren."
@@ -847,7 +847,7 @@ title = "Kjør din egen motor"
 
 [admin.settings.ai.general.note]
 docs = "Oppsettsveiledning"
-intro = "En separat container du kjører ved siden av Stirling. Den gjør resonneringen; Stirling gjør fortsatt alle sideoperasjoner selv. Den trenger samme"
+intro = "En separat container du kjører ved siden av HVH PDF. Den gjør resonneringen; HVH PDF gjør fortsatt alle sideoperasjoner selv. Den trenger samme"
 outro = "på begge containere og en modellleverandørnøkkel. Det KI leser, sendes til leverandøren du velger – en Ollama du drifter holder hver side internt."
 title = "Om AI-motoren"
 
@@ -951,22 +951,22 @@ url = "Motor-URL"
 hostDown = "Nede"
 hostLabel = "Stirling.com"
 hostUp = "Oppe"
-name = "Stirling Cloud"
+name = "HVH PDF Cloud"
 sharingLabel = "KI-deling"
 sharingOff = "Deaktivert"
 sharingOn = "Aktivert"
 
 [admin.settings.ai.status.cloud.degraded]
-body = "Stirling Cloud svarte, men avviste denne serveren. Kontokoblingen kan ha blitt tilbakekalt."
-title = "Stirling Cloud avviser denne serveren"
+body = "HVH PDF Cloud svarte, men avviste denne serveren. Kontokoblingen kan ha blitt tilbakekalt."
+title = "HVH PDF Cloud avviser denne serveren"
 
 [admin.settings.ai.status.cloud.down]
-body = "Denne serveren kunne ikke nå Stirling Cloud. Kontroller kontokoblingen og at denne serveren kan nå internett."
-title = "Stirling Cloud er utilgjengelig"
+body = "Denne serveren kunne ikke nå HVH PDF Cloud. Kontroller kontokoblingen og at denne serveren kan nå internett."
+title = "HVH PDF Cloud er utilgjengelig"
 
 [admin.settings.ai.status.cloud.ok]
-body = "Stirling Cloud godtok denne serveren. Ingenting å kjøre eller oppdatere her."
-title = "Kjører på Stirling Cloud"
+body = "HVH PDF Cloud godtok denne serveren. Ingenting å kjøre eller oppdatere her."
+title = "Kjører på HVH PDF Cloud"
 
 [admin.settings.ai.status.degraded]
 body = "Den svarte på helsesjekken, men avviste en ekte forespørsel. De to sidene bruker forskjellige delte hemmeligheter."
@@ -1118,7 +1118,7 @@ confirmCodeLabel = "Skriv inn bekreftelseskoden for å fortsette"
 confirmImport = "Bekreft import"
 confirmImportTitle = "Bekreft databaseimport"
 connection = "Tilkobling"
-connectionDescription = "Pek Stirling til en ekstern database i stedet for den innebygde."
+connectionDescription = "Pek HVH PDF til en ekstern database i stedet for den innebygde."
 createBackup = "Opprett sikkerhetskopi"
 created = "Opprettet"
 delete = "Slett"
@@ -1219,11 +1219,11 @@ description = "Konfigurer valgfrie funksjoner og funksjonalitet."
 title = "Funksjoner"
 
 [admin.settings.features.serverCertificate]
-description = "Generer sertifikatet som støtter signeringsfunksjonen \"Sign with Stirling-PDF\"."
+description = "Generer sertifikatet som støtter signeringsfunksjonen \"Sign with HVH PDF\"."
 label = "Sertifikatsignering"
 
 [admin.settings.features.serverCertificate.enabled]
-description = "Tilby \"Sign with Stirling-PDF\" med et sertifikat denne serveren genererer"
+description = "Tilby \"Sign with HVH PDF\" med et sertifikat denne serveren genererer"
 label = "Aktiver sertifikatsignering"
 
 [admin.settings.features.serverCertificate.organizationName]
@@ -1379,7 +1379,7 @@ description = "URL eller filnavn til retningslinjer for informasjonskapsler"
 label = "Retningslinjer for informasjonskapsler"
 
 [admin.settings.legal.disclaimer]
-message = "Ved å tilpasse disse juridiske dokumentene påtar du deg fullt ansvar for å sikre samsvar med alle gjeldende lover og regler, inkludert, men ikke begrenset til, GDPR og andre EU-krav til databeskyttelse. Endre kun disse innstillingene hvis: (1) du driver en personlig/privat instans, (2) du er utenfor EU-jurisdiksjon og forstår dine lokale juridiske forpliktelser, eller (3) du har innhentet riktig juridisk rådgivning og aksepterer eneansvar for all brukerdata og juridisk etterlevelse. Stirling-PDF og dets utviklere påtar seg intet ansvar for dine juridiske forpliktelser."
+message = "Ved å tilpasse disse juridiske dokumentene påtar du deg fullt ansvar for å sikre samsvar med alle gjeldende lover og regler, inkludert, men ikke begrenset til, GDPR og andre EU-krav til databeskyttelse. Endre kun disse innstillingene hvis: (1) du driver en personlig/privat instans, (2) du er utenfor EU-jurisdiksjon og forstår dine lokale juridiske forpliktelser, eller (3) du har innhentet riktig juridisk rådgivning og aksepterer eneansvar for all brukerdata og juridisk etterlevelse. HVH PDF og dets utviklere påtar seg intet ansvar for dine juridiske forpliktelser."
 title = "Advarsel om juridisk ansvar"
 
 [admin.settings.legal.impressum]
@@ -1467,7 +1467,7 @@ description = "Brukernavn for SMTP-autentisering"
 label = "SMTP-brukernavn"
 
 [admin.settings.mcp]
-apikeyNote = "Klienter sender en Stirling API key i X-API-KEY-headeren (eller Authorization: Bearer <key>). Nøkkelen kobles til den tilhørende Stirling-brukeren – bare klargjorte kontoer får tilgang, og handlinger revideres som den brukeren. Administrer nøkler under Konto > API-nøkler."
+apikeyNote = "Klienter sender en HVH PDF API key i X-API-KEY-headeren (eller Authorization: Bearer <key>). Nøkkelen kobles til den tilhørende Stirling-brukeren – bare klargjorte kontoer får tilgang, og handlinger revideres som den brukeren. Administrer nøkler under Konto > API-nøkler."
 description = "Gjør Stirlings PDF-verktøy og AI-agenter tilgjengelige for MCP-klienter over et OAuth-beskyttet endepunkt."
 title = "MCP-server"
 
@@ -1512,7 +1512,7 @@ placeholder = "Oppdages automatisk fra utsteder"
 
 [admin.settings.mcp.mode]
 apikey = "API-nøkkel (Stirling-nøkkel per bruker)"
-description = "OAuth trenger en ekstern IdP. API key bruker en Stirling API key per bruker (X-API-KEY) – enklest for selvhosting."
+description = "OAuth trenger en ekstern IdP. API key bruker en HVH PDF API key per bruker (X-API-KEY) – enklest for selvhosting."
 label = "Autentiseringsmodus"
 oauth = "OAuth 2.1 (ekstern IdP)"
 
@@ -1854,7 +1854,7 @@ description = "Når aktivert, kan kun listede bruker-ID-er bruke boten."
 label = "Tillat spesifikke bruker-ID-er"
 
 [admin.settings.telegram.enabled]
-description = "La brukere samhandle med Stirling PDF via din konfigurerte Telegram-bot."
+description = "La brukere samhandle med HVH PDF via din konfigurerte Telegram-bot."
 label = "Aktiver Telegram-bot"
 
 [admin.settings.telegram.feedback]
@@ -1927,7 +1927,7 @@ settingsOverview = "Dette er <strong>Innstillingspanelet</strong>. Admin-innstil
 systemCustomization = "Vi har omfattende måter å tilpasse UI-et på: <strong>System Settings</strong> lar deg endre appnavn og språk, <strong>Features</strong> muliggjør administrasjon av serversertifikater, og <strong>Endpoints</strong> lar deg aktivere eller deaktivere spesifikke verktøy for brukerne dine."
 teamsAndUsers = "Administrer <strong>Team</strong> og individuelle brukere her. Du kan invitere nye brukere via e-post, delbare lenker, eller opprette egendefinerte kontoer for dem selv."
 welcome = "Velkommen til <strong>Administrator-omvisningen</strong>! La oss utforske de kraftige bedriftsfunksjonene og innstillingene som er tilgjengelige for systemadministratorer."
-wrapUp = "Det var admin-omvisningen! Du har sett enterprise-funksjonene som gjør Stirling PDF til en kraftig, tilpassbar løsning for organisasjoner. Du kan spille den av på nytt når som helst – bare åpne <strong>Innstillinger</strong> og finn den her i <strong>Omvisninger</strong>-delen under Hjelp."
+wrapUp = "Det var admin-omvisningen! Du har sett enterprise-funksjonene som gjør HVH PDF til en kraftig, tilpassbar løsning for organisasjoner. Du kan spille den av på nytt når som helst – bare åpne <strong>Innstillinger</strong> og finn den her i <strong>Omvisninger</strong>-delen under Hjelp."
 
 [adminUserSettings]
 admin = "Admin"
@@ -1943,9 +1943,9 @@ thai = "Thai"
 
 [analytics]
 learnMore = "Les mer om analysene våre"
-paragraph1 = "Stirling PDF har valgfri analyse for å hjelpe oss med å forbedre produktet. Vi sporer ingen personopplysninger eller filinnhold."
-paragraph2 = "Vennligst vurder å aktivere analyse for å hjelpe Stirling-PDF å vokse og for å la oss forstå brukerne våre bedre."
-title = "Vil du hjelpe til med å gjøre Stirling PDF bedre?"
+paragraph1 = "HVH PDF har valgfri analyse for å hjelpe oss med å forbedre produktet. Vi sporer ingen personopplysninger eller filinnhold."
+paragraph2 = "Vennligst vurder å aktivere analyse for å hjelpe HVH PDF å vokse og for å la oss forstå brukerne våre bedre."
+title = "Vil du hjelpe til med å gjøre HVH PDF bedre?"
 
 [annotate]
 tags = "annoter,marker,tegn,markup,kommentar,notater,gjennomgang,redline,tilbakemelding,markup-verktøy,klistrelapper,figurer,piler,tekstboks,frihånd"
@@ -2894,9 +2894,9 @@ typeSignature = "Skriv inn navnet ditt for å opprette en signatur"
 uploadCert = "Last opp et sertifikat"
 uploadCertDesc = "Bruk ditt eget PKCS12-, PFX-, PEM- eller JKS-sertifikat."
 uploadSignature = "Last opp signaturbildet ditt"
-usePersonalCert = "Stirling Sign · Personlig"
+usePersonalCert = "HVH PDF Sign · Personlig"
 usePersonalCertDesc = "Signer med sertifikatet som er opprettet for kontoen din."
-useServerCert = "Stirling Sign · Organisasjon"
+useServerCert = "HVH PDF Sign · Organisasjon"
 useServerCertDesc = "Signer med denne serverens delte organisasjonssertifikat."
 useSignature = "Bruk signatur"
 
@@ -3215,8 +3215,8 @@ copy = "Kopier melding"
 
 [chat.dock]
 collapse = "Skjul chat"
-placeholder = "Spør Stirling Agent"
-title = "Stirling Agent"
+placeholder = "Spør HVH PDF Agent"
+title = "HVH PDF Agent"
 
 [chat.header]
 clearChat = "Tøm chat"
@@ -3569,9 +3569,9 @@ label = "Dokumenter etter type: {{summary}}"
 noTypes = "Disse dokumentene samsvarte ikke med en kjent type."
 
 [classificationDemo.defaultApp]
-body = "Gjør Stirling til din standard PDF-app. Hver PDF du åpner, fra e-post, nettleseren eller skrivebordet, havner her, klar til å leses eller redigeres. Du kan endre dette når som helst i Innstillinger."
-cta = "Gjør Stirling til standard"
-title = "Åpne hver PDF i Stirling"
+body = "Gjør HVH PDF til din standard PDF-app. Hver PDF du åpner, fra e-post, nettleseren eller skrivebordet, havner her, klar til å leses eller redigeres. Du kan endre dette når som helst i Innstillinger."
+cta = "Gjør HVH PDF til standard"
+title = "Åpne hver PDF i HVH PDF"
 
 [classificationDemo.followUp]
 background = "Dette kjører i bakgrunnen. Ringen til venstre viser fremdriften."
@@ -3586,7 +3586,7 @@ other = "Annet"
 body = "Klassifiser og organiser de {{count}} nyeste PDF-ene i Nedlastinger-mappen etter type."
 cta = "Behandle Nedlastinger-mappen min"
 privacy = "PDF-ene dine blir på denne enheten. Den tilkoblede serveren registrerer behandlingsbruk."
-title = "Se hva Stirling kan gjøre med en hel mappe"
+title = "Se hva HVH PDF kan gjøre med en hel mappe"
 
 [classificationDemo.phase]
 finishing = "Avslutter..."
@@ -3600,10 +3600,10 @@ counts = "av {{total}} PDF-er behandlet"
 [classificationDemo.results]
 documentCount_one = "{{count}} PDF"
 documentCount_other = "{{count}} PDF-er"
-failedBody = "Stirling kunne ikke lese Nedlastinger-mappen din. Ingenting på datamaskinen din ble endret."
+failedBody = "HVH PDF kunne ikke lese Nedlastinger-mappen din. Ingenting på datamaskinen din ble endret."
 failedTitle = "Det ble ikke fullført"
 heading = "Nedlastingene dine, sortert"
-summary = "Stirling leste {{documents}} og sorterte dem i {{types}}."
+summary = "HVH PDF leste {{documents}} og sorterte dem i {{types}}."
 typeCount_one = "{{count}} type"
 typeCount_other = "{{count}} typer"
 
@@ -3938,13 +3938,13 @@ upgradeButton = "Oppgrader konto"
 [config.apiKeys]
 copyKeyAriaLabel = "Kopier API-nøkkel"
 description = "API-nøkkelen din for tilgang til Stirlings pakke med PDF-verktøy. Kopier den til prosjektet ditt eller oppdater for å generere en ny."
-docsDescription = "Lær mer om integrasjon med Stirling PDF:"
+docsDescription = "Lær mer om integrasjon med HVH PDF:"
 docsLink = "API-dokumentasjon"
 docsTitle = "API-dokumentasjon"
 generateError = "Vi kunne ikke generere API-nøkkelen din."
 goToAccount = "Gå til konto"
 guestInfo = "Gjestebrukere mottar ikke API-nøkler. Opprett en konto for å få en API-nøkkel du kan bruke i applikasjonene dine."
-intro = "Bruk API-nøkkelen din for programmatisk tilgang til Stirling PDF sine prosesseringsmuligheter."
+intro = "Bruk API-nøkkelen din for programmatisk tilgang til HVH PDF sine prosesseringsmuligheter."
 label = "API-nøkkel"
 publicKeyAriaLabel = "Offentlig API-nøkkel"
 refreshAriaLabel = "Oppdater API-nøkkel"
@@ -3968,10 +3968,10 @@ title = "Oppdater API-nøkler"
 warning = "⚠️ Advarsel: Denne handlingen vil generere nye API-nøkler og gjøre de tidligere nøklene ugyldige."
 
 [config.mcp]
-description = "Model Context Protocol (MCP) lar AI-assistenter som Claude bruke Stirling PDF-verktøyene dine direkte. Koble til en klient én gang, så kan assistenten konvertere, redigere, sikre og behandle dokumenter på dine vegne."
-guestInfo = "Gjestebrukere kan ikke koble til MCP-klienter. Opprett en konto for å bruke MCP-serveren og la AI-assistenten din kjøre Stirling PDF-verktøy på dine vegne."
+description = "Model Context Protocol (MCP) lar AI-assistenter som Claude bruke HVH PDF PDF-verktøyene dine direkte. Koble til en klient én gang, så kan assistenten konvertere, redigere, sikre og behandle dokumenter på dine vegne."
+guestInfo = "Gjestebrukere kan ikke koble til MCP-klienter. Opprett en konto for å bruke MCP-serveren og la AI-assistenten din kjøre HVH PDF PDF-verktøy på dine vegne."
 navLabel = "MCP-server"
-tip = "Every action your assistant runs is performed as your account and counts towards your usage, just like using Stirling PDF directly."
+tip = "Every action your assistant runs is performed as your account and counts towards your usage, just like using HVH PDF directly."
 viewApiKeys = "Vis API-nøkler"
 
 [config.mcp.copy]
@@ -4011,7 +4011,7 @@ step = "Trinn {{current}} av {{total}}"
 [connect.confirm]
 acknowledge = "Jeg kjenner igjen denne adressen og vil koble den til teamet mitt"
 approve = "Koble til server"
-cannotDecide = "Bare en teameier kan godkjenne eller avslå denne tilkoblingen. Bruk en annen konto eller avvis denne meldingen for å fortsette å bruke Stirling."
+cannotDecide = "Bare en teameier kan godkjenne eller avslå denne tilkoblingen. Bruk en annen konto eller avvis denne meldingen for å fortsette å bruke HVH PDF."
 deny = "Avslå"
 dismiss = "Avvis"
 lead = "En Stirling-server ber om å koble til teamet ditt. Kontroller at adressen nedenfor er din før du godkjenner."
@@ -4120,7 +4120,7 @@ selectSourceFormatFirst = "Velg et kildeformat først"
 settings = "Innstillinger"
 single = "Enkel"
 sourceFormatPlaceholder = "Kildeformat"
-stirlingOfficeConvert = "Bruk Stirling Office Convert (beta)"
+stirlingOfficeConvert = "Bruk HVH PDF Office Convert (beta)"
 stirlingOfficeConvertDescription = "Bedre og raskere konverteringer med mindre minnebruk. Slå av for å bruke standardkonvertereren."
 strictMode = "Streng modus"
 strictModeDesc = "Feil hvis konverteringen ikke er perfekt (bruker VeraPDF-verifisering)"
@@ -4178,7 +4178,7 @@ showPreferencesBtn = "Administrer innstillinger"
 title = "Hvordan vi bruker informasjonskapsler"
 
 [cookieBanner.popUp.description]
-1 = "Vi bruker cookies og andre teknologier for å få Stirling PDF til å fungere bedre for deg – det hjelper oss å forbedre verktøyene våre og fortsette å bygge funksjoner du vil like."
+1 = "Vi bruker cookies og andre teknologier for å få HVH PDF til å fungere bedre for deg – det hjelper oss å forbedre verktøyene våre og fortsette å bygge funksjoner du vil like."
 2 = "Hvis du heller ikke vil, vil et klikk på 'Nei takk' bare aktivere de nødvendige cookies som trengs for at ting skal fungere problemfritt."
 
 [cookieBanner.preferencesModal]
@@ -4191,12 +4191,12 @@ subtitle = "Bruk av informasjonskapsler"
 title = "Senter for samtykkeinnstillinger"
 
 [cookieBanner.preferencesModal.analytics]
-description = "Disse cookies hjelper oss å forstå hvordan verktøyene våre brukes, slik at vi kan fokusere på å bygge funksjonene fellesskapet vårt verdsetter mest. Du kan være trygg – Stirling PDF kan ikke og vil aldri spore innholdet i dokumentene du arbeider med."
+description = "Disse cookies hjelper oss å forstå hvordan verktøyene våre brukes, slik at vi kan fokusere på å bygge funksjonene fellesskapet vårt verdsetter mest. Du kan være trygg – HVH PDF kan ikke og vil aldri spore innholdet i dokumentene du arbeider med."
 title = "Analyse"
 
 [cookieBanner.preferencesModal.description]
-1 = "Stirling PDF bruker informasjonskapsler og lignende teknologier for å forbedre opplevelsen din og forstå hvordan verktøyene våre brukes. Dette hjelper oss å forbedre ytelsen, utvikle funksjonene du bryr deg om, og gi løpende støtte til brukerne våre."
-2 = "Stirling PDF kan ikke – og vil aldri – spore eller få tilgang til innholdet i dokumentene du bruker."
+1 = "HVH PDF bruker informasjonskapsler og lignende teknologier for å forbedre opplevelsen din og forstå hvordan verktøyene våre brukes. Dette hjelper oss å forbedre ytelsen, utvikle funksjonene du bryr deg om, og gi løpende støtte til brukerne våre."
+2 = "HVH PDF kan ikke – og vil aldri – spore eller få tilgang til innholdet i dokumentene du bruker."
 3 = "Personvernet ditt og tilliten din står i sentrum av det vi gjør."
 
 [cookieBanner.preferencesModal.necessary]
@@ -4305,11 +4305,11 @@ message = "Kunne ikke angi standard PDF-behandler"
 title = "Feil"
 
 [defaultApp.settingsOpened]
-message = "I Windows-innstillinger, søk etter 'PDF' og velg Stirling PDF som standardapp"
+message = "I Windows-innstillinger, søk etter 'PDF' og velg HVH PDF som standardapp"
 title = "Innstillinger åpnet"
 
 [defaultApp.success]
-message = "Stirling PDF er nå din standard PDF-redigerer"
+message = "HVH PDF er nå din standard PDF-redigerer"
 title = "Standardapp satt"
 
 [desktop.fileSave]
@@ -4378,7 +4378,7 @@ updateFailedMessage = "Kunne ikke laste ned eller installere oppdateringen."
 
 [desktopUpdate.blocked]
 docsLink = "Se installasjonsdokumentasjon"
-message = "Stirling-PDF har ikke tillatelse til å oppdatere seg selv på denne maskinen."
+message = "HVH PDF har ikke tillatelse til å oppdatere seg selv på denne maskinen."
 title = "Administratorrettigheter kreves"
 
 [devAirgapped]
@@ -4915,7 +4915,7 @@ recentFiles = "Nylige"
 refresh = "Oppdater"
 refreshNeedsConnection = "Logg på for å oppdatere fra serveren."
 remove = "Slett"
-removeLocalFolder = "Avmonter fra Stirling"
+removeLocalFolder = "Avmonter fra HVH PDF"
 removeVersion = "Fjern denne versjonen"
 rename = "Gi nytt navn"
 renamed = "Omdøpt"
@@ -4927,7 +4927,7 @@ selectAll = "Velg alt"
 selectedCount = "{{count}} valgt"
 selectedFile = "{{name}}, valgt"
 selectFile = "Velg fil {{name}}"
-serverFolderNeedsConnection = "Logg på Stirling Cloud eller koble til en egenhostet server for å bruke servermapper."
+serverFolderNeedsConnection = "Logg på HVH PDF Cloud eller koble til en egenhostet server for å bruke servermapper."
 shareDisabledHint = "Fildeling er ikke aktivert på denne serveren. Be administratoren om å aktivere det."
 shareManage = "Administrer deling"
 showDetails = "Vis detaljer"
@@ -4937,7 +4937,7 @@ summary_other = "{{count}} elementer"
 tree = "Mapper"
 unmount = "Avmonter"
 unmountFolderBody = "Avmontere \"{{name}}\"? Mappen og filene blir værende på disken."
-unmountFolderTitle = "Avmontere fra Stirling?"
+unmountFolderTitle = "Avmontere fra HVH PDF?"
 upload = "Last opp"
 uploadFromMobile = "Last opp fra mobil"
 versionActions = "Versjonshandlinger"
@@ -4980,7 +4980,7 @@ orphaned = "Ikke på disk"
 orphanedHint = "Originalen på {{path}} er borte. Denne kopien finnes bare her – ved lagring blir du bedt om en ny plassering."
 unavailable = "Utilgjengelig"
 unavailableHintOffline = "Stasjonen eller delingen denne filen ligger på, er ikke tilkoblet. Koble den til igjen for å hente endringer på nytt."
-unavailableHintPermission = "Stirling har ikke tillatelse til å lese denne plasseringen. Gi tilgang i Systeminnstillinger for å hente endringer på nytt."
+unavailableHintPermission = "HVH PDF har ikke tillatelse til å lese denne plasseringen. Gi tilgang i Systeminnstillinger for å hente endringer på nytt."
 unavailableHintUnknown = "Denne filen kan ikke nås akkurat nå. Kopien her er uendret."
 
 [filesPage.diskState]
@@ -5129,7 +5129,7 @@ sharedHint = "Delt med deg via lenke"
 
 [filesPage.processing]
 active = "Behandler mappe"
-blockedNeedsConnection = "Logg på Stirling Cloud eller koble til en egenhostet server for å behandle mapper."
+blockedNeedsConnection = "Logg på HVH PDF Cloud eller koble til en egenhostet server for å behandle mapper."
 edit = "Rediger behandling..."
 nothingToRestore = "Ingen originaler å gjenopprette – disse filene er allerede originalene sine."
 paused = "Behandling satt på pause"
@@ -5531,7 +5531,7 @@ invisible = "Usynlig (kun metadata)"
 location = "Sted:"
 logo = "Logo:"
 logoHidden = "Ingen logo"
-logoShown = "Stirling PDF-logo vises"
+logoShown = "HVH PDF PDF-logo vises"
 participantCount_one = "{{count}} deltaker valgt"
 participantCount_other = "{{count}} deltakere valgt"
 participants = "Deltakere"
@@ -5582,7 +5582,7 @@ title = "Signering i valgfri rekkefølge"
 dismiss = "Lukk banner"
 message = "Opprett en gratis konto for å lagre arbeidet ditt, få tilgang til flere funksjoner og støtte prosjektet."
 signUp = "Registrer deg gratis"
-title = "Du bruker Stirling PDF som gjest!"
+title = "Du bruker HVH PDF som gjest!"
 
 [home.addAttachments]
 desc = "Vis, legg til, pakk ut, gi nytt navn til eller slett innebygde PDF-vedlegg"
@@ -5761,7 +5761,7 @@ tags = "kombiner,slå sammen,foren,merge,slå sammen PDF-er,kombiner PDF-er,slå
 title = "Slå sammen"
 
 [home.mobile]
-brandAlt = "Stirling PDF-logo"
+brandAlt = "HVH PDF PDF-logo"
 openFiles = "Åpne filer"
 swipeHint = "Sveip til venstre eller høyre for å bytte visning"
 tools = "Verktøy"
@@ -5795,7 +5795,7 @@ tags = "organiser,omorganiser,endre rekkefølge,ordne sider,sorter,flytt sider,s
 title = "Organiser"
 
 [home.pdfTextEditor]
-desc = "Gå gjennom og rediger Stirling PDF JSON-eksporter med gruppert tekstredigering og regenerering av PDF"
+desc = "Gå gjennom og rediger HVH PDF JSON-eksporter med gruppert tekstredigering og regenerering av PDF"
 tags = "rediger tekst,endre tekst,endre tekst,rediger innhold,oppdater tekst,skriv om,korriger,endre,redline,revider,teksteditor,innholdseditor"
 title = "PDF-tekstredigerer"
 
@@ -5973,7 +5973,7 @@ passwordRequired = "Passord er påkrevd"
 signIn = "Logg inn"
 validating = "Validerer invitasjon..."
 validationError = "Kunne ikke validere invitasjonslenken"
-welcome = "Velkommen til Stirling PDF"
+welcome = "Velkommen til HVH PDF"
 welcomeSubtitle = "Fullfør kontooppsettet for å komme i gang"
 welcomeTitle = "Du er invitert!"
 
@@ -6020,8 +6020,8 @@ terms = "Vilkår og betingelser"
 title = "Tredjeparts lisenser"
 
 [localMode]
-automationUnavailable = "Logg på Stirling Cloud eller en egenhostet server for å bruke behandlingsmapper og pipelines."
-toolUnavailable = "Dette verktøyet krever en konto. Logg inn på Stirling Cloud eller koble til en selvhostet server for å bruke det."
+automationUnavailable = "Logg på HVH PDF Cloud eller en egenhostet server for å bruke behandlingsmapper og pipelines."
+toolUnavailable = "Dette verktøyet krever en konto. Logg inn på HVH PDF Cloud eller koble til en selvhostet server for å bruke det."
 
 [localMode.toolPicker]
 message = "Logg inn for å låse opp alle verktøy."
@@ -6261,7 +6261,7 @@ message = "Autentiseringen var ikke vellykket. Du kan lukke dette vinduet og pr�
 title = "Autentisering mislyktes"
 
 [oauth.success]
-message = "Du kan lukke dette vinduet og gå tilbake til Stirling PDF."
+message = "Du kan lukke dette vinduet og gå tilbake til HVH PDF PDF."
 title = "Autentisering vellykket"
 
 [oauthConsent]
@@ -6274,17 +6274,17 @@ loadFailed = "This authorisation request is invalid or has expired. Close this t
 loading = "Loading authorisation request..."
 missingId = "Missing authorisation request. Start the connection from your app and try again."
 redirecting = "Sender deg tilbake til appen..."
-requesting = "{{app}} vil ha tilgang til Stirling PDF-kontoen din"
+requesting = "{{app}} vil ha tilgang til HVH PDF PDF-kontoen din"
 scopesIntro = "Dette vil tillate {{app}} å:"
 signedInAs = "Logget inn som {{name}}"
 signInButton = "Logg inn for å fortsette"
-signInPrompt = "Logg inn på Stirling PDF-kontoen din for å fortsette å koble til appen."
+signInPrompt = "Logg inn på HVH PDF PDF-kontoen din for å fortsette å koble til appen."
 title = "Authorise access"
 unknownApp = "En tredjepartsapplikasjon"
 
 [oauthConsent.access]
 actAsYou = "Handle som deg – alt {{app}} gjør, kjøres under kontoen din og teller mot bruken din"
-tools = "Bruke Stirling PDF-verktøyene dine på dine vegne – konvertere, redigere, signere, sikre og behandle dokumentene dine"
+tools = "Bruke HVH PDF PDF-verktøyene dine på dine vegne – konvertere, redigere, signere, sikre og behandle dokumentene dine"
 
 [oauthConsent.scope]
 email = "Se e-postadressen din"
@@ -6414,26 +6414,26 @@ skipTheTour = "Hopp over omvisningen"
 
 [onboarding.checklist]
 dismiss = "Avvis"
-title = "Sett opp Stirling PDF"
+title = "Sett opp HVH PDF"
 
 [onboarding.checklist.downloadDesktop]
-description = "Kjør Stirling direkte på maskinen din"
-title = "Last ned Stirling for skrivebord"
+description = "Kjør HVH PDF direkte på maskinen din"
+title = "Last ned HVH PDF for skrivebord"
 
 [onboarding.checklist.inviteTeam]
 description = "Samarbeid med teamet ditt"
 title = "Inviter teammedlemmer"
 
 [onboarding.checklist.setDefaultApp]
-description = "Åpne PDF-filer i Stirling PDF"
-title = "Gjør Stirling til standardappen din"
+description = "Åpne PDF-filer i HVH PDF"
+title = "Gjør HVH PDF til standardappen din"
 
 [onboarding.checklist.takeTour]
-description = "Se hvordan Stirling fungerer i en rask gjennomgang"
+description = "Se hvordan HVH PDF fungerer i en rask gjennomgang"
 title = "Ta omvisningen"
 
 [onboarding.desktopInstall]
-body = "Stirling fungerer best som en skrivebordsapp. Du kan bruke den offline, få raskere tilgang til dokumenter og gjøre redigeringer lokalt på datamaskinen."
+body = "HVH PDF fungerer best som en skrivebordsapp. Du kan bruke den offline, få raskere tilgang til dokumenter og gjøre redigeringer lokalt på datamaskinen."
 selectOs = "Velg operativsystem"
 title = "Last ned"
 titleWithOs = "Last ned for {{osLabel}}"
@@ -6441,7 +6441,7 @@ titleWithOs = "Last ned for {{osLabel}}"
 [onboarding.desktopWelcome]
 body = "Det finnes en hel rekke nye endringer å utforske, inkludert <strong>Agent Chat</strong>, automatisk dokument<strong>klassifisering</strong> og mer."
 freeLine = "Redigeringsprogrammet er nå <free>helt gratis</free>."
-title = "Velkommen til Stirling <product>Desktop</product>"
+title = "Velkommen til HVH PDF <product>Desktop</product>"
 
 [onboarding.mfa]
 authenticationCode = "Autentiseringskode"
@@ -6462,21 +6462,21 @@ success = "MFA er aktivert. Du kan nå fortsette."
 title = "Oppsett av flerfaktorautentisering"
 
 [onboarding.planOverview]
-adminBodyLoginDisabled = "Når du aktiverer innloggingsmodus, kan du administrere brukere, konfigurere innstillinger og overvåke serverstatus. De første <strong>{{freeTierLimit}}</strong> på serveren din kan bruke Stirling gratis."
-adminBodyLoginEnabled = "Som admin kan du administrere brukere, konfigurere innstillinger og overvåke serverstatus. De første <strong>{{freeTierLimit}}</strong> på serveren din kan bruke Stirling gratis."
+adminBodyLoginDisabled = "Når du aktiverer innloggingsmodus, kan du administrere brukere, konfigurere innstillinger og overvåke serverstatus. De første <strong>{{freeTierLimit}}</strong> på serveren din kan bruke HVH PDF gratis."
+adminBodyLoginEnabled = "Som admin kan du administrere brukere, konfigurere innstillinger og overvåke serverstatus. De første <strong>{{freeTierLimit}}</strong> på serveren din kan bruke HVH PDF gratis."
 adminTitle = "Admin-oversikt"
 userBody = "Inviter teammedlemmer, tildel roller og hold dokumentene organiserte i et sikkert arbeidsområde. Aktiver innloggingsmodus når du er klar til å vokse utover solobruk."
 userTitle = "Planoversikt"
 
 [onboarding.processorIntro]
-body = "Stirling kjører nå <strong>policyer</strong> — automatiserte regler som klassifiserer, sikrer og behandler hvert dokument når det ankommer. Sett dem opp og overvåk kjøringer i <strong>Processor</strong>."
+body = "HVH PDF kjører nå <strong>policyer</strong> — automatiserte regler som klassifiserer, sikrer og behandler hvert dokument når det ankommer. Sett dem opp og overvåk kjøringer i <strong>Processor</strong>."
 cta = "Sjekk ut Processor"
-title = "Sjekk ut Stirling Processor"
+title = "Sjekk ut HVH PDF Processor"
 
 [onboarding.saas.freeEditor]
 freeLine = "Editoren er nå <free>helt gratis</free>."
 premium = "Vi har lagt til mange nye funksjoner, inkludert <strong>Retningslinjer</strong> og <strong>Agent Chat</strong>."
-title = "Velkommen til Stirling"
+title = "Velkommen til HVH PDF"
 
 [onboarding.saas.team]
 addButton = "Legg til"
@@ -6497,20 +6497,20 @@ roleUser = "Bruker"
 title = "Sikkerhetssjekk"
 
 [onboarding.serverLicense]
-freeBody = "Vår <strong>Open-Core</strong>-lisens inkluderer <strong>OAuth SSO</strong> og opptil <strong>{{freeTierLimit}}</strong> brukere gratis. For å vokse uten avbrudd anbefaler vi Stirling Team-abonnementet — <strong>100 brukere</strong> for $99/mnd."
+freeBody = "Vår <strong>Open-Core</strong>-lisens inkluderer <strong>OAuth SSO</strong> og opptil <strong>{{freeTierLimit}}</strong> brukere gratis. For å vokse uten avbrudd anbefaler vi HVH PDF Team-abonnementet — <strong>100 brukere</strong> for $99/mnd."
 freeTitle = "Team-plan"
-overLimitBody = "Lisensen vår tillater opptil <strong>{{freeTierLimit}}</strong> brukere gratis. Du har <strong>{{overLimitUserCopy}}</strong> Stirling-brukere. For å fortsette uten avbrudd, oppgrader til Stirling Team-planen – <strong>100 brukere</strong>, PDF-tekstredigering og full administratorkontroll for $99/md."
+overLimitBody = "Lisensen vår tillater opptil <strong>{{freeTierLimit}}</strong> brukere gratis. Du har <strong>{{overLimitUserCopy}}</strong> Stirling-brukere. For å fortsette uten avbrudd, oppgrader til HVH PDF Team-planen – <strong>100 brukere</strong>, PDF-tekstredigering og full administratorkontroll for $99/md."
 overLimitTitle = "Team-plan nødvendig"
 seePlans = "Se planer →"
 upgrade = "Oppgrader nå →"
 
 [onboarding.tourOverview]
-body = "Stirling PDF V2 leveres med dusinvis av verktøy og et fornyet grensesnitt. Ta en rask omvisning for å se hva som er endret og hvor du finner funksjonene du trenger."
+body = "HVH PDF V2 leveres med dusinvis av verktøy og et fornyet grensesnitt. Ta en rask omvisning for å se hva som er endret og hvor du finner funksjonene du trenger."
 title = "Omvisningsoversikt"
 
 [onboarding.welcomeSlide]
-body = "Stirling PDF er nå klart for team i alle størrelser. Denne oppdateringen inkluderer et nytt oppsett, kraftige nye admin-funksjoner og vår mest etterspurte funksjon – <strong>Rediger tekst</strong>."
-title = "Velkommen til Stirling"
+body = "HVH PDF er nå klart for team i alle størrelser. Denne oppdateringen inkluderer et nytt oppsett, kraftige nye admin-funksjoner og vår mest etterspurte funksjon – <strong>Rediger tekst</strong>."
+title = "Velkommen til HVH PDF"
 
 [onboarding.whatsNew]
 activeFilesView = "Bruk Aktive filer for å se alt du har åpent og velge hva du vil jobbe med."
@@ -7030,7 +7030,7 @@ editorLabel = "PDF-redigerer"
 login = "Logg inn"
 manualToolsPromo = "Ubegrensede gratis manuelle PDF-verktøy"
 processorLabel = "PDF-prosessor"
-processorTitle = "Opprett en konto for å låse opp det beste fra Stirling"
+processorTitle = "Opprett en konto for å låse opp det beste fra HVH PDF"
 readerLabel = "PDF-leser"
 
 [payg.spendCapMeter]
@@ -7070,7 +7070,7 @@ usdNote = "Estimert i USD. Du kan justere taket når som helst etter abonnement,
 [payg.upgrade.checkout]
 capValue = "{{symbol}}{{amount}} / måned"
 edit = "Rediger"
-help = "Stripe håndterer kortopplysningene dine. Stirling ser dem aldri."
+help = "Stripe håndterer kortopplysningene dine. HVH PDF ser dem aldri."
 loading = "Laster checkout…"
 noCap = "Ingen tak"
 title = "Legg til betalingsmetode"
@@ -8000,24 +8000,24 @@ pdfa-3b = "PDF/A-3b"
 ownerRequired = "Bare organisasjonseieren kan koble til eller fra denne serveren."
 
 [portal.accountLink.card]
-billingNote = "Denne serveren deler teamets behandlingskvote i Stirling Cloud."
-connectDescription = "Koble til denne serveren for å bruke teamets behandlingskvote i Stirling Cloud."
-disconnectBody = "Denne serveren slutter å bruke teamets behandlingskvote i Stirling Cloud. De lokale filene dine blir værende på denne serveren. Følg de opprinnelige tilkoblingstrinnene for å koble til igjen."
+billingNote = "Denne serveren deler teamets behandlingskvote i HVH PDF Cloud."
+connectDescription = "Koble til denne serveren for å bruke teamets behandlingskvote i HVH PDF Cloud."
+disconnectBody = "Denne serveren slutter å bruke teamets behandlingskvote i HVH PDF Cloud. De lokale filene dine blir værende på denne serveren. Følg de opprinnelige tilkoblingstrinnene for å koble til igjen."
 disconnectTitle = "Koble fra denne instansen?"
 eyebrow = "Denne instansen"
 linkButton = "Koble til Stirling-kontoen din"
 loading = "Kontrollerer kontotilkobling"
 notLinked = "Ikke tilkoblet"
-signedInAs = "Logget på Stirling Cloud som"
+signedInAs = "Logget på HVH PDF Cloud som"
 statusError = "Kunne ikke kontrollere kontotilkoblingen"
-title = "Stirling Cloud"
+title = "HVH PDF Cloud"
 unlink = "Koble fra denne instansen"
 
 [portal.accountLink.card.error]
 title = "Kunne ikke oppdatere tilkoblingen"
 
 [portal.accountLink.card.loginNotConfigured]
-description = "Be serveradministratoren din om å aktivere tilkoblingen til Stirling Cloud."
+description = "Be serveradministratoren din om å aktivere tilkoblingen til HVH PDF Cloud."
 title = "Kontotilkobling utilgjengelig"
 
 [portal.accountLink.connect]
@@ -8042,9 +8042,9 @@ teamsDetail = "Legg til flere brukere med en betalt Team-plan"
 teamsLabel = "Større team"
 
 [portal.accountLink.connect.callback]
-linkedNotSignedIn = "Du er ikke logget på Stirling i denne nettleseren, så bruk og fakturering vil be deg om å logge på."
+linkedNotSignedIn = "Du er ikke logget på HVH PDF i denne nettleseren, så bruk og fakturering vil be deg om å logge på."
 retry = "Prøv igjen"
-signedInAnyway = "Du er logget på Stirling, så fakturering og bruk lastes inn. Bare serverkoblingen er ufullstendig."
+signedInAnyway = "Du er logget på HVH PDF, så fakturering og bruk lastes inn. Bare serverkoblingen er ufullstendig."
 working = "Fullfører tilkoblingen."
 
 [portal.accountLink.connect.callback.expired]
@@ -8060,7 +8060,7 @@ body = "Denne forespørselen ble avvist eller er allerede brukt. Start en ny hvi
 title = "Tilkobling ikke fullført"
 
 [portal.accountLink.connect.callback.unfinished]
-body = "Stirling bekreftet ikke tilkoblingen. Dette er vanligvis midlertidig."
+body = "HVH PDF bekreftet ikke tilkoblingen. Dette er vanligvis midlertidig."
 title = "Ikke ferdig ennå"
 
 [portal.accountLink.connect.done]
@@ -8082,12 +8082,12 @@ reauthLede = "Stirling-økten din er utløpt. Hvis du logger inn igjen, forblir 
 title = "Kobler til"
 
 [portal.accountLink.connectionNotice]
-expiredBody = "Denne serveren har ikke nådd Stirling Cloud innenfor sin frakoblede kvote. Skybaserte Team-funksjoner og Processor-arbeid er satt på pause. Eksisterende data og installerte lisensrettigheter bevares. Tilgangen kommer automatisk tilbake etter at en vellykket tilkobling bekrefter planen din."
+expiredBody = "Denne serveren har ikke nådd HVH PDF Cloud innenfor sin frakoblede kvote. Skybaserte Team-funksjoner og Processor-arbeid er satt på pause. Eksisterende data og installerte lisensrettigheter bevares. Tilgangen kommer automatisk tilbake etter at en vellykket tilkobling bekrefter planen din."
 expiredTitle = "Skytilgang satt på pause"
 offlineBody = "Den sist bekreftede planen din er tilgjengelig til {{deadline}}. Gjenopprett denne serverens tilkobling før da for å unngå at skybaserte funksjoner og behandling settes på pause."
-offlineTitle = "Stirling Cloud kan ikke nås"
+offlineTitle = "HVH PDF Cloud kan ikke nås"
 retry = "Sjekk tilkobling"
-revokedBody = "Stirling Cloud avviste denne kontotilkoblingen. Koble til kontoen på nytt i Innstillinger for å gjenopprette kvalifiserte skybaserte funksjoner."
+revokedBody = "HVH PDF Cloud avviste denne kontotilkoblingen. Koble til kontoen på nytt i Innstillinger for å gjenopprette kvalifiserte skybaserte funksjoner."
 revokedTitle = "Kontotilkobling tilbakekalt"
 
 [portal.accountLink.failure]
@@ -8118,8 +8118,8 @@ continueReauth = "Logg inn igjen"
 exhaustedTitle = "Hold arbeidsflytene dine i gang"
 identity = "Stirling-konto"
 linkTitle = "Koble til Stirling-kontoen din"
-noAuthorizeUrl = "Stirling returnerte ikke noe sted å fortsette. Prøv igjen om et øyeblikk."
-startFailed = "Kunne ikke nå Stirling for å starte tilkoblingen. Sjekk denne serverens utgående nettverkstilgang, og prøv igjen."
+noAuthorizeUrl = "HVH PDF returnerte ikke noe sted å fortsette. Prøv igjen om et øyeblikk."
+startFailed = "Kunne ikke nå HVH PDF for å starte tilkoblingen. Sjekk denne serverens utgående nettverkstilgang, og prøv igjen."
 transferPending = "En eierskapsoverføring venter. Gå til Innstillinger → Brukere for å fullføre eller avbryte den, og prøv deretter å koble til igjen."
 
 [portal.accountLink.modal.loginNotConfigured]
@@ -8136,11 +8136,11 @@ openFailed = "Kunne ikke åpne nettleseren din. Åpne Bruk og fakturering på de
 instancesSub = "Selvhostede servere koblet til samme team."
 instancesTitle = "Tilkoblede instanser"
 manageCloud = "Administrer på stirling.com"
-otherInstancesSub = "Andre selvhostede servere koblet til samme team i Stirling Cloud."
+otherInstancesSub = "Andre selvhostede servere koblet til samme team i HVH PDF Cloud."
 otherInstancesTitle = "Andre tilkoblede instanser"
 revokeError = "Kunne ikke tilbakekalle instans"
 sessionRequired = "Tilkoblede instanser vises etter at du fornyer faktureringstilgangen."
-sub = "Administrer denne serverens tilkobling til Stirling Cloud-kontoen din."
+sub = "Administrer denne serverens tilkobling til HVH PDF Cloud-kontoen din."
 
 [portal.accountLink.panel.loadError]
 forbidden = "Bare teameieren kan administrere tilkoblede instanser."
@@ -8177,7 +8177,7 @@ malformed = "Vi kunne ikke verifisere dette innloggingssvaret. Start på nytt fr
 malformedTitle = "Kunne ikke verifisere innlogging"
 rejected = "Denne innloggingsforespørselen ble avvist eller er allerede brukt. Prøv igjen for å fornye faktureringstilgangen."
 rejectedTitle = "Innlogging ikke fullført"
-retry = "Stirling kunne ikke fullføre fornyelsen av faktureringstilgangen. Prøv igjen om et øyeblikk; serveren din er fortsatt tilkoblet."
+retry = "HVH PDF kunne ikke fullføre fornyelsen av faktureringstilgangen. Prøv igjen om et øyeblikk; serveren din er fortsatt tilkoblet."
 retryTitle = "Faktureringstilgang ikke gjenopprettet"
 success = "Faktureringstilgangen din er fornyet. Denne serveren er fortsatt koblet til samme Stirling-konto."
 title = "Forny faktureringstilgang"
@@ -8193,7 +8193,7 @@ close = "Lukk assistent"
 error = "Kunne ikke nå assistenten."
 errorWithDetail = "Kunne ikke nå assistenten: {{detail}}"
 inputAriaLabel = "Spør assistenten"
-inputPlaceholder = "Spør om Stirling…"
+inputPlaceholder = "Spør om HVH PDF…"
 open = "Åpne assistent"
 send = "Send"
 title = "Assistent"
@@ -8238,7 +8238,7 @@ title = "Sett forbruksgrensen din"
 [portal.billing.checkout.card]
 fields = "Kortnummer · MM / ÅÅ · CVC · ZIP"
 label = "Kortdetaljer"
-note = "Kortdetaljer samles inn av Stripe. Stirling lagrer aldri PAN eller CVC."
+note = "Kortdetaljer samles inn av Stripe. HVH PDF lagrer aldri PAN eller CVC."
 
 [portal.billing.checkout.error]
 title = "Kunne ikke starte checkout"
@@ -8322,7 +8322,7 @@ pdfsUsed_one = "{{count}} PDF behandlet"
 pdfsUsed_other = "{{count}} PDF-er behandlet"
 period = "Avtaleperiode: {{start}} – {{end}}"
 sub = "Isolert distribusjon, SCIM, datalagring i valgt region, oppetids-SLA-er og en passende avtale."
-title = "Kjører du Stirling i et regulert miljø?"
+title = "Kjører du HVH PDF i et regulert miljø?"
 trial = "{{days}}-dagers prøveperiode · slutter {{date}}"
 usersAgreed = "{{used}} / {{agreed}} avtalte brukere"
 usersOver_one = "{{count}} bruker over avtalt antall"
@@ -8472,7 +8472,7 @@ spendAgainstLimit = "{{spend}} av {{cap}} målt denne syklusen"
 [portal.billing.seats]
 awaitingSync = "Venter på daglig synkronisering; ikke inkludert i flåtetotalen ennå."
 breakdown = "Hvor brukere telles"
-cloud = "Stirling Cloud"
+cloud = "HVH PDF Cloud"
 deployment = "Tilkoblet server"
 lastReported = "Rapportert {{date}}"
 live = "Direkte brukertall"
@@ -8604,7 +8604,7 @@ description = "Der behandlede dokumenter ender opp – en bucket, en disk, en sa
 label = "Fil og legg ved"
 
 [portal.connections.commonFields.accessToken]
-helperText = "Stirling lagrer dette kryptert og viser det aldri igjen."
+helperText = "HVH PDF lagrer dette kryptert og viser det aldri igjen."
 label = "Tilgangstoken"
 
 [portal.connections.commonFields.apiKey]
@@ -9148,7 +9148,7 @@ retry = "Prøv igjen"
 title = "Noe gikk galt på denne siden"
 
 [portal.failures]
-closedBySystem = "Stirling"
+closedBySystem = "HVH PDF"
 noMatches = "Ingenting samsvarer med gjeldende filtre"
 occurrences = "{{count}} forekomster"
 searchPlaceholder = "Søk i problemer, brukere og feil"
@@ -9260,7 +9260,7 @@ description = "Denne serveren mangler programvare som trinnet trenger, så kjør
 title = "Programvare ikke installert"
 
 [portal.failures.kind.unknown]
-description = "Noe gikk galt som Stirling ikke gjenkjenner ennå."
+description = "Noe gikk galt som HVH PDF ikke gjenkjenner ennå."
 title = "Ukjent problem"
 
 [portal.failures.log]
@@ -9298,7 +9298,7 @@ guide = "Åpne {{name}}-veiledningen"
 openInBrowser = "Åpne i nettleseren i stedet"
 sectionDesktop = "Skrivebordsapp"
 sectionSelfHosted = "Selvhostet"
-title = "Installer Stirling PDF Editor"
+title = "Installer HVH PDF Editor"
 
 [portal.home.download.docker]
 detailBody = "Kjør det offisielle imaget på serveren din."
@@ -9380,7 +9380,7 @@ usageMonth = "Bruk denne måneden"
 usageToday = "Bruk i dag"
 
 [portal.infrastructure.apiKeys.empty]
-description = "Opprett en nøkkel for å begynne å kalle Stirling API."
+description = "Opprett en nøkkel for å begynne å kalle HVH PDF API."
 title = "Ingen API-nøkler ennå"
 
 [portal.infrastructure.apiKeys.error]
@@ -9470,7 +9470,7 @@ done = "Ferdig"
 keyNameLabel = "Nøkkelnavn"
 keyNamePlaceholder = "f.eks. Produksjonsinntak"
 secretKeyCaption = "Hemmelig nøkkel"
-secretWarning = "Lagre dette i en secrets manager. Stirling lagrer bare en hash, så det er ingen måte å gjenopprette den senere."
+secretWarning = "Lagre dette i en secrets manager. HVH PDF lagrer bare en hash, så det er ingen måte å gjenopprette den senere."
 subtitle = "Gi nøkkelen et navn slik at du kan kjenne den igjen senere. Du kan tilbakekalle den når som helst."
 subtitleCreated = "Kopier denne hemmeligheten nå — den vises ikke igjen."
 title = "Opprett API-nøkkel"
@@ -9654,7 +9654,7 @@ connectionCount_one = "{{count}} tilkobling"
 connectionCount_other = "{{count}} tilkoblinger"
 customApi = "Tilpasset API"
 searchPlaceholder = "Søk i integrasjoner"
-subtitle = "Alt Stirling kan snakke med. Legitimasjon opprettes én gang her, og refereres deretter av kilder, retningslinjer og pipelines."
+subtitle = "Alt HVH PDF kan snakke med. Legitimasjon opprettes én gang her, og refereres deretter av kilder, retningslinjer og pipelines."
 title = "Integrasjoner"
 typedName = "{{tool}}-navn"
 
@@ -10340,7 +10340,7 @@ saveFailed = "Kunne ikke lagre pipelinen. Prøv igjen."
 [portal.policies.wizard.locations]
 aiSettings = "Åpne AI-innstillinger"
 builtin = "Stirling-kunnskapsbase"
-builtinHelp = "Indekserer søkbare segmenter i Stirling og returnerer den behandlede PDF-en til destinasjonen nedenfor. En embedding-leverandør må være konfigurert i AI-innstillinger."
+builtinHelp = "Indekserer søkbare segmenter i HVH PDF og returnerer den behandlede PDF-en til destinasjonen nedenfor. En embedding-leverandør må være konfigurert i AI-innstillinger."
 checking = "Sjekker tilgjengelighet for inntak..."
 chooseOutput = "Velg en aktivert output-destinasjon før du lagrer."
 chooseSource = "Velg hvor dokumenter kommer fra"
@@ -10432,7 +10432,7 @@ title = "Ingen flyt ennå"
 
 [portal.processorFlow.sources]
 comingSoonTag = "Koble til"
-editor = "Stirling PDF-redigerer"
+editor = "HVH PDF PDF-redigerer"
 heading = "Kilder"
 perDay = "{{n}} / 24 t"
 
@@ -10449,7 +10449,7 @@ title = "Innkjøp"
 agreeCta = "Signer avtale"
 confidential = "Konfidensielt"
 confirm = "Jeg har lest og godtar denne avtalen, og jeg bekrefter at jeg er autorisert til å signere den på vegne av organisasjonen som er oppgitt ovenfor."
-docName = "Stirling Enterprise-avtale"
+docName = "HVH PDF Enterprise-avtale"
 docSub = "MSA, bestillingsskjema, EULA og DPA, kombinert i én signatur."
 download = "Last ned"
 downloadDraftError = "Kunne ikke generere avtale-PDF-en – dokumentgjengiveren er utilgjengelig. Prøv igjen om litt eller kontakt kundestøtte."
@@ -10485,7 +10485,7 @@ contactName = "Kontaktnavn"
 contactNamePlaceholder = "Jane Doe"
 continue = "Fortsett"
 done = "Ferdig"
-eula = "Jeg har lest og godtar Stirling Enterprise EULA. Den styrer avtalen som genereres fra dette tilbudet."
+eula = "Jeg har lest og godtar HVH PDF Enterprise EULA. Den styrer avtalen som genereres fra dette tilbudet."
 generate = "Generer tilbud"
 indemnification = "Utvidet IP-beskyttelse"
 indemnificationSub = "Utvider vårt IP-forsvar til patentkrav. Grunnleggende skadesløsholdelse for opphavsrett, varemerker og forretningshemmeligheter er inkludert gratis."
@@ -10583,7 +10583,7 @@ eyebrowCompany = "{{company}} Enterprise"
 inviteTeammates = "Inviter teammedlemmer"
 licenseKey = "Lisensnøkkel"
 liveSub = "Organisasjonen din er klargjort, og lisensen din er aktiv."
-liveTitle = "Du er live på Stirling Enterprise"
+liveTitle = "Du er live på HVH PDF Enterprise"
 next = "Neste: {{stage}}"
 open = "Åpne innkjøp"
 scheduleCall = "Planlegg en samtale"
@@ -10619,7 +10619,7 @@ gatingAction = "Godta tilbudet ditt"
 label = "Tilbud"
 
 [portal.procurement.journeySteps.trial]
-blurb = "Evaluer Stirling mot dokumentene og arbeidsflytene dine."
+blurb = "Evaluer HVH PDF mot dokumentene og arbeidsflytene dine."
 gatingAction = "Bygg tilbudet ditt"
 label = "Prøveperiode"
 
@@ -10643,7 +10643,7 @@ title = "Koble til kontoen din for å begynne"
 [portal.procurement.live]
 description = "Abonnementet ditt er aktivt og lisensen din er utstedt. Teamet ditt er klargjort, og fakturering har startet."
 eyebrow = "I drift"
-title = "Du er i drift på Stirling Enterprise"
+title = "Du er i drift på HVH PDF Enterprise"
 
 [portal.procurement.milestone]
 downloadError = "Kunne ikke laste ned tilbuds-PDF-en ennå — prøv igjen om et øyeblikk."
@@ -10678,11 +10678,11 @@ airgapSub = "Forseglet, ingen utgående trafikk"
 back = "Tilbake"
 businessName = "Bedriftsnavn"
 businessNamePlaceholder = "Acme Corp"
-cloud = "Stirling Cloud"
+cloud = "HVH PDF Cloud"
 cloudSub = "Administrert, raskest start"
 continue = "Fortsett"
 deployment = "Hvor skal det distribueres?"
-eula = "Jeg godtar Stirling EULA og kommersielle vilkår."
+eula = "Jeg godtar HVH PDF EULA og kommersielle vilkår."
 fullName = "Fullt navn"
 fullNamePlaceholder = "Navnet ditt"
 invites = "Inviter teammedlemmer · valgfritt"
@@ -10731,7 +10731,7 @@ search = "Søk"
 
 [portal.sources]
 processingModeHelp = "Sporing beholder originaler og behandler hver versjon én gang. Øyeblikksbilde beholder originaler og behandler dem ved hver kjøring. Forbruk sletter originaler etter vellykket levering."
-subtitle = "Gjenbrukbare inndatatilkoblinger som mater dokumenter inn i Stirling. Konfigurer en kilde én gang, og referer deretter til den fra et hvilket som helst antall pipelines."
+subtitle = "Gjenbrukbare inndatatilkoblinger som mater dokumenter inn i HVH PDF. Konfigurer en kilde én gang, og referer deretter til den fra et hvilket som helst antall pipelines."
 title = "Kilder"
 
 [portal.sources.actions]
@@ -11285,7 +11285,7 @@ files = "Filer"
 account = "Konto"
 docs = "Dokumentasjon"
 editor = "Redigeringsverktøy"
-home = "Stirling"
+home = "HVH PDF"
 invite = "Inviter"
 landmark = "Hurtignavigasjon"
 noProcessorAccess = "Be en administrator om tilgang til Processor"
@@ -11710,7 +11710,7 @@ yd = "Yards (yd)"
 back = "Tilbake"
 continue = "Fortsett"
 subtitle = "Velg hvor det skal kjøres."
-title = "Hvor vil du kjøre Stirling?"
+title = "Hvor vil du kjøre HVH PDF?"
 
 [runLocation.choice.browser]
 description = "Webappen."
@@ -11941,7 +11941,7 @@ storageSharing = "Fil-lagring og deling"
 systemSettings = "Systeminnstillinger"
 
 [settings.connectedInstances]
-confirmBody = "Dette tilbakekaller instansens tilgang til teamet ditt i Stirling Cloud. Det sletter ikke lokale filer eller fjerner bruk som allerede er registrert. For å koble til igjen, følg de opprinnelige tilkoblingstrinnene på instansen."
+confirmBody = "Dette tilbakekaller instansens tilgang til teamet ditt i HVH PDF Cloud. Det sletter ikke lokale filer eller fjerner bruk som allerede er registrert. For å koble til igjen, følg de opprinnelige tilkoblingstrinnene på instansen."
 confirmTitle = "Fjerne {{name}}?"
 connectedAt = "Tilkoblet: {{date}}"
 connectedDate = "Tilkoblet"
@@ -11985,12 +11985,12 @@ user = "Logget inn som"
 
 [settings.connection.mode]
 local = "Kun lokalt"
-saas = "Stirling Cloud"
+saas = "HVH PDF Cloud"
 selfhosted = "Selvhostet"
 
 [settings.developer]
 apiKeys = "API-nøkler"
-apiKeysDescription = "Personlige nøkler for å kalle Stirling API fra skript og integrasjoner."
+apiKeysDescription = "Personlige nøkler for å kalle HVH PDF API fra skript og integrasjoner."
 title = "Utvikler"
 
 [settings.general]
@@ -11999,7 +11999,7 @@ autoUnzipFileLimit = "Grense for auto-utpakking av filer"
 autoUnzipFileLimitTooltip = "Pakk bare ut hvis ZIP-en inneholder så mange filer eller færre. Sett høyere for å pakke ut større ZIP-er."
 autoUnzipTooltip = "Pakk automatisk ut ZIP-filer returnert fra API-operasjoner. Deaktiver for å beholde ZIP-filer intakte. Dette påvirker ikke automatiseringsarbeidsflyter."
 defaultPdfEditor = "Standard PDF-redigerer"
-defaultPdfEditorActive = "Stirling PDF er din standard PDF-redigerer"
+defaultPdfEditorActive = "HVH PDF er din standard PDF-redigerer"
 defaultPdfEditorChecking = "Sjekker..."
 defaultPdfEditorInactive = "En annen app er satt som standard"
 defaultPdfEditorSet = "Allerede standard"
@@ -12069,7 +12069,7 @@ updateBehavior = "Oppdateringsatferd"
 updateBehaviorDescription = "Velg om du vil bli spurt før installering av oppdateringer, installere dem automatisk, eller hoppe over oppdateringssjekker helt."
 updateBehaviorError = "Kunne ikke endre oppdateringsatferd"
 updateBehaviorErrorLocked = "Denne innstillingen er låst av administratoren din."
-updateBehaviorLockedDescription = "Administratoren din har konfigurert hvordan Stirling-PDF håndterer oppdateringer på denne maskinen. Kontakt dem for å endre dette."
+updateBehaviorLockedDescription = "Administratoren din har konfigurert hvordan HVH PDF håndterer oppdateringer på denne maskinen. Kontakt dem for å endre dette."
 updateBehaviorSaved = "Oppdateringsatferd lagret."
 versionMismatch = "Skrivebordsprogrammet og serveren kjører forskjellige versjoner. Oppdater begge til samme versjon for å unngå kompatibilitetsproblemer."
 viewDetails = "Vis detaljer"
@@ -12161,7 +12161,7 @@ title = "Overvåking"
 [settings.planBilling]
 currentPlan = "Gjeldende plan"
 loading = "Laster faktureringsinformasjon..."
-notAvailable = "Plan og fakturering er bare tilgjengelig når du er koblet til Stirling Cloud (SaaS-modus)."
+notAvailable = "Plan og fakturering er bare tilgjengelig når du er koblet til HVH PDF Cloud (SaaS-modus)."
 title = "Plan og fakturering"
 
 [settings.planBilling.billing]
@@ -12295,7 +12295,7 @@ emptyUsername = "Skriv inn brukernavnet ditt"
 oauthFailed = "OAuth-innlogging mislyktes. Prøv igjen."
 
 [setup.saas]
-title = "Logg inn i Stirling"
+title = "Logg inn i HVH PDF"
 
 [setup.selfhosted]
 changeServerLocked = "Organisasjonen din har begrenset denne appen til en bestemt server"
@@ -12341,7 +12341,7 @@ step3 = "Start serveren på nytt"
 title = "Innlogging ikke aktivert"
 
 [setup.server.url]
-description = "Skriv inn full URL til din selvhostede Stirling PDF-server"
+description = "Skriv inn full URL til din selvhostede HVH PDF PDF-server"
 label = "Server-URL"
 
 [sharedSign]
@@ -12795,7 +12795,7 @@ pleaseFillAllFields = "Vennligst fyll inn alle feltene"
 signUp = "Registrer deg"
 signUpWith = "Registrer deg med"
 skip = "Hopp over"
-subtitle = "Bli med i Stirling PDF for å komme i gang"
+subtitle = "Bli med i HVH PDF for å komme i gang"
 title = "Opprett en konto"
 unableToAccessTool = "Får ikke tilgang til verktøy: {{error}}"
 unexpectedError = "Uventet feil: {{message}}"
@@ -13077,7 +13077,7 @@ download = "Last ned"
 downloaded = "Lastet ned"
 downloadFailed = "Kan ikke laste ned denne filen."
 downloadsCount = "Nedlastinger: {{count}}"
-emailWarningBody = "Dette ser ut som en e-postadresse. Hvis denne personen ikke allerede er Stirling PDF-bruker, vil vedkommende ikke kunne få tilgang til filen."
+emailWarningBody = "Dette ser ut som en e-postadresse. Hvis denne personen ikke allerede er HVH PDF PDF-bruker, vil vedkommende ikke kunne få tilgang til filen."
 emailWarningConfirm = "Del likevel"
 emailWarningTitle = "E-postadresse"
 errorTitle = "Deling mislyktes"
@@ -13108,7 +13108,7 @@ manageTitle = "Administrer deling"
 noActivity = "Ingen aktivitet ennå."
 noLinks = "Ingen aktive delingslenker ennå."
 noSharedUsers = "Ingen brukere har tilgang ennå."
-openInApp = "Åpne i Stirling PDF"
+openInApp = "Åpne i HVH PDF"
 ownerLabel = "Eier"
 ownerUnknown = "Ukjent"
 removeLink = "Fjern lenke"
@@ -13166,7 +13166,7 @@ all = "Alle"
 ariaLabel = "Supersøk"
 filtersAriaLabel = "Søkefiltre"
 hint = "Skriv for å søke"
-placeholder = "Søk i Stirling"
+placeholder = "Søk i HVH PDF"
 placeholderShort = "Søk"
 showLess = "Vis mindre"
 showMore = "Vis {{count}} til"
@@ -13358,7 +13358,7 @@ unfavorite = "Fjern fra favoritter"
 [toolPanel.modePrompt]
 chooseFullscreen = "Bruk fullskjerm-modus"
 chooseSidebar = "Bruk sidepanel-modus"
-description = "Forhåndsvis begge oppsett og bestem hvordan du vil utforske Stirling PDF-verktøyene."
+description = "Forhåndsvis begge oppsett og bestem hvordan du vil utforske HVH PDF PDF-verktøyene."
 dismiss = "Kanskje senere"
 fullscreenDescription = "Bla gjennom alle verktøy i en katalog som dekker arbeidsområdet til du velger ett."
 fullscreenTitle = "Fullskjerm-modus - (eldre)"
@@ -13425,7 +13425,7 @@ loadingDetailedInfo = "Laster detaljert informasjon..."
 migrationGuide = "Migreringsveiledning"
 migrationGuides = "Migreringsveiledninger"
 migrationGuidesDesc = "Gå gjennom viktige endringer før du oppdaterer."
-modalSubtitle = "En ny versjon av Stirling PDF er klar til installasjon."
+modalSubtitle = "En ny versjon av HVH PDF er klar til installasjon."
 modalTitle = "Oppdatering tilgjengelig"
 notes = "Notater"
 releaseNotes = "Versjonsnotater"
@@ -13451,7 +13451,7 @@ urgent = "Kritisk"
 attentionBody = "Adminen din må logge inn for å se mer info. Kontakt dem umiddelbart."
 attentionBodyAdmin = "Gå gjennom lisenskravene for å holde denne serveren i samsvar."
 attentionTitle = "Denne serveren trenger admin-oppmerksomhet"
-message = "Få mest mulig ut av Stirling PDF med 100 brukere, PDF-tekstredigering og avanserte funksjoner"
+message = "Få mest mulig ut av HVH PDF med 100 brukere, PDF-tekstredigering og avanserte funksjoner"
 seeInfo = "Se info"
 title = "Oppgrader til Team-planen"
 upgradeButton = "Oppgrader nå"
@@ -13589,7 +13589,7 @@ authWeb = "Passord"
 create = "Opprett konto"
 createSubtitle = "Opprett en selvdriftet konto med passord eller SSO."
 createTitle = "Opprett konto"
-editorDesc = "Rediger PDF-er i Stirling PDF Editor. Alle får dette."
+editorDesc = "Rediger PDF-er i HVH PDF Editor. Alle får dette."
 email = "E-postadresse"
 emailError = "Angi en gyldig e-postadresse"
 emailPlaceholder2 = "navn@bedrift.no"
@@ -13746,7 +13746,7 @@ downloads = "Nedlastinger"
 entryLabel = "Signaturoppsummering"
 filesEvaluated_one = "{{count}} fil vurdert"
 filesEvaluated_other = "{{count}} filer vurdert"
-footer = "Validert via Stirling PDF"
+footer = "Validert via HVH PDF"
 generatedAt = "Generert"
 noPdf = "PDF-rapport vil være tilgjengelig etter en vellykket validering."
 page = "Side"
@@ -13954,7 +13954,7 @@ text = "Tekst"
 addFile = "Legg til fil"
 count_one = "{{count}} fil i denne porteføljen"
 count_other = "{{count}} filer i denne porteføljen"
-import = "Importer til Stirling"
+import = "Importer til HVH PDF"
 importFailed = "Denne filen kunne ikke legges til i arbeidsområdet ditt."
 memberUnavailable = "Denne filen kunne ikke leses fra porteføljen."
 preview = "Forhåndsvisning"

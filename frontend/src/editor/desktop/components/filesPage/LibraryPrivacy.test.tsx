@@ -10,7 +10,7 @@ vi.mock("react-i18next", () => ({
 import { LibraryTabs } from "@editor/components/filesPage/LibraryTabs";
 import { SignMenu } from "@editor/components/shared/signing/SignMenu";
 
-test("keeps local files accessible without offering Stirling library or shared files", () => {
+test("keeps local files accessible without offering HVH PDF library or shared files", () => {
   render(
     <MantineProvider>
       <LibraryTabs
@@ -23,7 +23,7 @@ test("keeps local files accessible without offering Stirling library or shared f
   );
   expect(screen.getByRole("button", { name: "Local files" })).toBeTruthy();
   expect(screen.getByRole("button", { name: "Recents" })).toBeTruthy();
-  expect(screen.queryByRole("button", { name: "Stirling library" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "HVH PDF library" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Shared with you" })).toBeNull();
 });
 

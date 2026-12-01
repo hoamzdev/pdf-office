@@ -47,7 +47,7 @@ export function DeleteFolderDialog({
       onClose={onClose}
       title={
         isMount
-          ? t("filesPage.unmountFolderTitle", "Unmount from Stirling?")
+          ? t("filesPage.unmountFolderTitle", "Unmount from HVH PDF?")
           : t("filesPage.deleteFolderTitle", "Delete folder?")
       }
       centered
@@ -86,7 +86,7 @@ export function DeleteFolderDialog({
                 )
               : t(
                   "filesPage.deleteFolderKeepHint",
-                  "Files inside will be moved to Stirling library.",
+                  "Files inside will be moved to HVH PDF library.",
                 )}
           </Text>
         )}

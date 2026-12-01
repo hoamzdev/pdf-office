@@ -94,12 +94,12 @@ function SignupPreview() {
       <div className="auth-logo-block">
         <img
           src={loginHeader}
-          alt="Stirling PDF"
+          alt="HVH PDF"
           className="auth-logo-header auth-logo-header--light"
         />
         <img
           src={darkLogo}
-          alt="Stirling PDF"
+          alt="HVH PDF"
           className="auth-logo-header auth-logo-header--dark"
         />
       </div>

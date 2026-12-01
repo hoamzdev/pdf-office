@@ -1,298 +1,285 @@
-# PDF Tools Backend
+# HVH PDF Backend
 
-Backend theo `DINH_HUONG_KIEN_TRUC_PROJECT.pdf`, dùng package hiện tại
-`com.hoamzdev.pdf_tools`. Repository này là backend nên không tạo thêm thư mục
-`backend-java/` bao ngoài.
+Backend Java 21 / Spring Boot, dùng MySQL 8.4, Flyway, PDFBox và LibreOffice.
+Frontend nằm trong [`../frontend`](../frontend/README.md).
+Xem [README gốc](../README.md) để setup cả FE và BE.
 
-Java 21, Spring Boot 3.5.16, MySQL 8.4, PDFBox 3.0.8, BouncyCastle 1.87,
-JJWT 0.13.0 và Springdoc OpenAPI 2.10.1. Spring Boot quản lý phiên bản các
-starter, MySQL driver, Flyway và Testcontainers qua dependency management.
-LibreOffice là chương trình hệ điều hành, không phải dependency Maven.
+Các lệnh trong tài liệu này chạy từ thư mục **`pdf_tools/`**.
 
-## Phạm vi hiện tại
+## 1. Khởi tạo cấu hình
 
-- Đã cấu hình dependencies, profiles, datasource, Flyway, JWT properties,
-  Security stateless, BCrypt, CORS, Actuator, Swagger và thư mục tạm.
-- Đã viết auth local/Google OAuth redirect, JWT filter, refresh cookie, CSRF,
-  refresh rotation, thu hồi phiên, đổi mật khẩu và username theo contract FE.
-- Migration tạo `users`, `refresh_tokens`, `oauth_identities`, `auth_sessions`;
-  refresh token chỉ lưu hash. Logout và đổi mật khẩu thu hồi phiên phía server.
-- Có status, app-config, login UI metadata, footer và proxy OAuth trong mẫu Nginx.
-- Đã có các service xử lý PDF, chuyển đổi Office qua LibreOffice và phục vụ font.
-- Không hỗ trợ chuyển đổi HTML ở cả hai chiều; không nhận HTML/HTM qua endpoint
-  chuyển đổi Office. Frontend cần ẩn các lựa chọn HTML tương ứng.
-- Crop với `removeDataOutsideCrop=true` dựng lại trang được chọn từ ảnh, tối đa
-  200 DPI/24 MP mỗi trang, nên text trên trang đó không còn chọn được. AcroForm
-  được flatten trước thao tác; tài liệu XFA trả 422.
-- Đã loại bỏ auto split bằng QR (`/api/v1/misc/auto-split-pdf`); frontend cần
-  ẩn chế độ chia theo tờ phân cách QR. Các chế độ tách PDF khác vẫn giữ.
-- Đã loại bỏ PDF/A và tùy chọn chuyển attachment sang PDF/A-3b. Attachment
-  chỉ xuất PDF thông thường; frontend cần bỏ tùy chọn PDF/A tương ứng.
-- Không triển khai `enableLogin` hoặc API danh sách tính năng bật/tắt theo quyết
-  định của project. Frontend dùng các API này cần được điều chỉnh khi tích hợp.
-- `job_audit_logs` là tùy chọn trong PDF nên chưa tạo migration.
-
-## Cây thư mục
-
-```text
-.
-├── pom.xml
-├── mvnw / mvnw.cmd
-├── Dockerfile
-├── compose.yml
-├── .dockerignore
-├── .env.example
-├── scripts/init-env.sh
-├── deploy/nginx/default.conf
-└── src/
-    ├── main/
-    │   ├── java/com/hoamzdev/pdf_tools/
-    │   │   ├── PdfToolsApplication.java
-    │   │   ├── config/
-    │   │   │   ├── SecurityConfig.java
-    │   │   │   ├── CorsConfig.java
-    │   │   │   ├── OpenApiConfig.java
-    │   │   │   ├── PdfProcessingConfig.java
-    │   │   │   └── properties/
-    │   │   │       ├── JwtProperties.java
-    │   │   │       ├── GoogleAuthProperties.java
-    │   │   │       ├── CorsProperties.java
-    │   │   │       ├── PdfProperties.java
-    │   │   │       └── LibreOfficeProperties.java
-    │   │   ├── auth/
-    │   │   │   ├── controller/
-    │   │   │   ├── dto/
-    │   │   │   ├── entity/
-    │   │   │   ├── google/
-    │   │   │   ├── repository/
-    │   │   │   ├── security/
-    │   │   │   └── service/
-    │   │   ├── system/
-    │   │   │   ├── controller/
-    │   │   │   └── dto/
-    │   │   ├── pdf/
-    │   │   │   ├── controller/
-    │   │   │   ├── dto/
-    │   │   │   ├── service/
-    │   │   │   └── support/
-    │   │   └── common/exception/
-    │   └── resources/
-    │       ├── application.yml
-    │       ├── application-local.yml
-    │       ├── application-prod.yml
-    │       └── db/migration/
-    │           ├── V1__init_auth.sql
-    │           ├── V2__prepare_google_auth.sql
-    │           └── V3__auth_sessions.sql
-    └── test/
-        ├── java/com/hoamzdev/pdf_tools/
-        │   ├── PdfToolsApplicationTests.java
-        │   └── config/ConfigurationPropertiesTests.java
-        └── resources/application-test.yml
-```
-
-## Khởi tạo môi trường
-
-Chạy tại thư mục gốc project, cần Bash và OpenSSL:
+Cần Bash và OpenSSL:
 
 ```bash
 bash scripts/init-env.sh
 ```
 
-Script sinh `.env` với quyền `600`, mật khẩu MySQL ngẫu nhiên và JWT secret
-256 bit biểu diễn bằng hex. Không ghi đè nếu `.env` đã tồn tại. `.env` được bỏ
-qua bởi Git và Docker build context; không in nội dung file ra log.
+Script sinh `.env` từ `.env.example`, tạo mật khẩu MySQL và JWT secret ngẫu nhiên,
+đặt quyền file `600`. Nếu `.env` đã tồn tại, script không ghi đè.
+Giữ cấu hình đang có nếu database đã được khởi tạo.
 
-Nếu tự copy `.env.example`, cần điền `MYSQL_PASSWORD`, `MYSQL_ROOT_PASSWORD`,
-`SPRING_DATASOURCE_PASSWORD` và `JWT_SECRET`. Hai mật khẩu cho user `pdfuser`
-phải giống nhau. JWT secret tối thiểu 32 ký tự và phải được sinh ngẫu nhiên.
-Thay đổi `MYSQL_PORT` thì sửa cả cổng trong URL datasource cho local.
-Thông tin khởi tạo MySQL chỉ áp dụng khi volume còn trống.
+Nếu tự copy `.env.example`, cần điền các giá trị sau:
 
-## Chạy local
+| Biến | Ý nghĩa |
+| --- | --- |
+| `MYSQL_PASSWORD` | Mật khẩu user MySQL `pdfuser` do Compose tạo |
+| `MYSQL_ROOT_PASSWORD` | Mật khẩu root MySQL |
+| `SPRING_DATASOURCE_PASSWORD` | Mật khẩu khi Java chạy trên host; phải khớp `MYSQL_PASSWORD` nếu dùng MySQL Compose |
+| `JWT_SECRET` | Secret ngẫu nhiên tối thiểu 32 ký tự; script tạo chuỗi hex từ 32 byte ngẫu nhiên |
 
-Cần JDK 21, Docker Compose và LibreOffice (`soffice` trong PATH). Maven Wrapper
-đã có sẵn; lần đầu cần mạng để tải Maven và dependencies.
+Giá trị trong `.env` để không có dấu nháy để dùng được với cả Compose và Spring
+properties import. `.env` không được commit. Không cần cấu hình Google để chạy
+đăng nhập tài khoản/mật khẩu.
+
+## 2. Chọn cách chạy backend
+
+### Cách A: Docker cho cả backend và MySQL
+
+Cần Docker và Docker Compose v2:
+
+```bash
+docker compose up -d --build --wait
+docker compose ps
+docker compose logs -f backend
+```
+
+Image backend đã cài Java runtime, LibreOffice Writer/Calc/Impress, qpdf và font.
+Máy host không cần cài các thành phần này. Backend trong Docker dùng profile
+`prod`, lấy cấu hình qua environment của Compose; Swagger tắt ở profile này.
+
+Cổng mặc định trên host:
+
+- Backend: **http://localhost:8080**.
+- MySQL: **127.0.0.1:3306**, database `pdfapp`, user `pdfuser`.
+- MySQL và backend chỉ bind cổng vào loopback của máy host.
+
+Compose chỉ chứa hai service `mysql` và `backend`. Chạy frontend riêng:
+
+```bash
+cd ../frontend
+npm ci
+npm run dev
+```
+
+### Cách B: Java trên host + MySQL Docker
+
+Cần JDK 21, Docker Compose, LibreOffice và qpdf. Ví dụ cài các công cụ xử lý
+trên Ubuntu/Debian:
+
+```bash
+sudo apt-get update
+sudo apt-get install -y openjdk-21-jdk libreoffice-writer libreoffice-calc libreoffice-impress qpdf fonts-noto-core fonts-noto-cjk fonts-liberation fonts-dejavu-core
+```
+
+Kiểm tra môi trường:
+
+```bash
+java -version
+./mvnw -version
+soffice --version
+qpdf --version
+```
+
+Đảm bảo cả Java và Maven Wrapper dùng JDK 21. Sau đó:
 
 ```bash
 docker compose up -d --wait mysql
 ./mvnw spring-boot:run
 ```
 
-Profile mặc định là `local`, tự đọc `.env` ở thư mục đang chạy project.
-Trong IDE đặt JDK 21, working directory là thư mục gốc project.
-Nếu dùng MySQL cài trực tiếp, tạo database `pdfapp` dùng `utf8mb4_unicode_ci`,
-cấp quyền cho user và chỉnh datasource trong `.env`; bỏ bước chạy container MySQL.
+Nếu backend Docker đang chạy, dừng bằng `docker compose stop backend` trước khi
+chạy Java trực tiếp để tránh trùng cổng.
 
-- Backend: `http://localhost:8080`.
-- Health: `http://localhost:8080/actuator/health`.
-- Swagger local: `http://localhost:8080/swagger-ui.html`.
-- API auth và account đã có code; các API xử lý PDF chưa triển khai.
-- Không có tài khoản mặc định hoặc HTTP Basic. Đăng ký tạo user vai trò USER;
-  đăng nhập Google lần đầu cũng tạo USER, không tự cấp ADMIN cho người đầu tiên.
-- FE cần chạy mode proprietary/Spring auth. Adapter `enableLogin` ở FE vẫn là
-  hạng mục tích hợp trong roadmap, chưa chỉnh source FE ở repository bên cạnh.
+Profile mặc định là `local`; Spring tự đọc `.env` từ working directory hiện tại.
+Khi chạy trong IDE, chọn JDK 21, main class
+`com.hoamzdev.pdf_tools.PdfToolsApplication`, working directory là `pdf_tools/`.
+Maven Wrapper tải Maven và dependencies trong lần chạy đầu.
+Nếu wrapper chưa có quyền thực thi, dùng `chmod +x mvnw`.
 
-Flyway chạy migration khi khởi động. Hibernate dùng `ddl-auto: validate`, không
-tự sửa schema. Không lưu file PDF vào MySQL.
+### Dùng MySQL đã cài sẵn
 
-## API auth đã viết
-
-| Method | URL | Dữ liệu chính |
-|---|---|---|
-| GET | `/api/v1/auth/csrf` | Trả token và set cookie `XSRF-TOKEN` |
-| POST | `/api/v1/auth/register` | JSON `username`, `email`, `password`; luôn tạo USER |
-| POST | `/api/v1/auth/login` | JSON `username` (username hoặc email), `password` |
-| GET | `/api/v1/auth/me` | Bearer JWT; trả `{user: ...}` |
-| POST | `/api/v1/auth/refresh` | Đọc refresh cookie, nhận body rỗng/null hoặc `{}` |
-| POST | `/api/v1/auth/logout` | Thu hồi phiên hiện tại và xóa refresh cookie |
-| GET | `/api/v1/proprietary/ui-data/account` | Thông tin account theo DTO FE |
-| POST | `/api/v1/user/change-password` | Multipart `currentPassword`, `newPassword` |
-| POST | `/api/v1/user/change-password-on-login` | Thêm `confirmPassword` |
-| POST | `/api/v1/user/change-username` | Multipart `currentPasswordChangeUsername`, `newUsername` |
-
-Login/register/refresh/logout cần cookie `XSRF-TOKEN` và header `X-XSRF-TOKEN`
-cùng giá trị. Có thể lấy cookie bằng GET `/api/v1/auth/csrf` hoặc GET login UI
-metadata; interceptor proprietary của FE đã gửi header này. API chỉ dùng Bearer
-không xác thực bằng cookie OAuth và không yêu cầu CSRF token cho PDF upload.
-
-Login/register/refresh trả `user` và `session: {access_token, expires_in}`;
-refresh token được gửi riêng trong cookie HttpOnly `pdf_refresh`, không trả
-trong JSON. JWT chứa ID phiên; server kiểm tra user/phiên trên mỗi request để
-logout hoặc khóa user có hiệu lực với access token đang còn hạn.
-
-Refresh token xoay vòng trong cùng phiên có hạn tuyệt đối theo
-`JWT_REFRESH_TOKEN_TTL`. Dùng lại token đã xoay sẽ thu hồi cả phiên. Đổi mật
-khẩu thu hồi mọi phiên và yêu cầu đăng nhập lại; đổi username giữ phiên hiện tại.
-Password tối thiểu 8 ký tự và tối đa 72 UTF-8 bytes theo giới hạn BCrypt.
-Google trùng email với tài khoản chưa liên kết sẽ bị từ chối, không tự gộp user.
-
-FE hiện chưa nối self-registration local; `/register` là API sẵn để tích hợp.
-MFA, admin management và reset password qua email chưa thuộc phần auth này.
-Source main đã compile với target Java 21. Chưa chạy test theo yêu cầu hiện tại.
-
-## Chuẩn bị đăng nhập Google
-
-Giữ cả đăng nhập tài khoản/mật khẩu và Google. Sau khi đọc FE thực tế,
-luồng được chọn là OAuth2 authorization code/OIDC phía backend:
-
-1. FE điều hướng đến `/oauth2/authorization/google`.
-2. Google trả authorization code về `/login/oauth2/code/google`.
-3. BE đổi code, kiểm tra state/nonce và Google identity, tìm hoặc tạo user đúng
-   chính sách liên kết, rồi cấp JWT của ứng dụng và refresh cookie.
-4. BE redirect về `${FRONTEND_URL}/auth/callback#access_token=<application-jwt>`
-   theo contract FE hiện tại. Refresh token không đưa vào URL.
-
-Đã viết registration, security chain, handlers, JWT và refresh cookie. Handshake
-OAuth dùng session tạm 5 phút cho state/nonce; session này bị hủy sau callback.
-Các API chỉ nhận JWT ứng dụng và không dùng session OAuth để xác thực.
-Hướng Google ID-token POST trước đó đã được thay bằng luồng redirect này.
-
-Điền thông tin OAuth client loại **Web application** vào `.env`:
+Bỏ bước chạy service `mysql`. Tạo database `pdfapp` với charset `utf8mb4`,
+collation `utf8mb4_unicode_ci`, cấp quyền cho user ứng dụng rồi chỉnh `.env`:
 
 ```dotenv
-GOOGLE_CLIENT_ID=your-web-client-id.apps.googleusercontent.com
+SPRING_DATASOURCE_URL=jdbc:mysql://localhost:3306/pdfapp?connectionTimeZone=UTC
+SPRING_DATASOURCE_USERNAME=pdfuser
+SPRING_DATASOURCE_PASSWORD=<mat-khau-user-mysql>
+```
+
+Flyway tự tạo bảng bằng migration khi backend khởi động. Hibernate dùng
+`ddl-auto: validate`, không tự sửa schema. File PDF không được lưu trong MySQL.
+
+## 3. Kiểm tra backend và frontend
+
+```bash
+curl http://localhost:8080/actuator/health
+curl http://localhost:8080/api/v1/info/status
+```
+
+Cả hai trả JSON có `"status":"UP"`. Khi FE chạy, kiểm tra thêm proxy:
+
+```bash
+curl http://localhost:5173/api/v1/info/status
+```
+
+Với profile `local`, mở Swagger tại **http://localhost:8080/swagger-ui.html**;
+OpenAPI JSON ở `/v3/api-docs`. Profile `prod` tắt Swagger.
+
+FE mặc định chạy ở `http://localhost:5173`, dùng mode `proprietary` với Spring
+auth. Đăng ký từ giao diện FE hoặc API `/api/v1/auth/register`. Không có user
+hay mật khẩu mặc định; user mới có vai trò USER, kể cả người đăng ký đầu tiên.
+
+## 4. Cấu hình cổng và URL
+
+Cấu hình mặc định trong `.env.example`:
+
+```dotenv
+MYSQL_PORT=3306
+BACKEND_PORT=8080
+SPRING_DATASOURCE_URL=jdbc:mysql://localhost:3306/pdfapp?connectionTimeZone=UTC
+FRONTEND_URL=http://localhost:5173
+CORS_ALLOWED_ORIGINS=http://localhost:5173
+GOOGLE_REDIRECT_URI=http://localhost:5173/login/oauth2/code/google
+AUTH_COOKIE_SECURE=false
+LIBREOFFICE_EXECUTABLE=soffice
+```
+
+| Trường hợp | Cách thay đổi |
+| --- | --- |
+| Đổi cổng backend Docker | Sửa `BACKEND_PORT`, chạy lại `docker compose up -d backend`; cổng bên trong container vẫn là 8080 |
+| Đổi cổng Java trên host | Thêm `SERVER_PORT` vào `.env`, restart Java; `BACKEND_PORT` không đổi cổng của Java |
+| Đổi cổng MySQL Docker | Sửa `MYSQL_PORT`; nếu Java chạy trên host, sửa cả cổng trong `SPRING_DATASOURCE_URL` |
+| Đổi cổng frontend | Sửa `FRONTEND_URL`, `CORS_ALLOWED_ORIGINS` và `GOOGLE_REDIRECT_URI` theo origin mới, restart BE |
+| Đổi đường dẫn LibreOffice trên host | Sửa `LIBREOFFICE_EXECUTABLE` tới executable thực tế |
+
+Ví dụ BE trên host dùng 8081: thêm `SERVER_PORT=8081` ở BE và
+`BACKEND_URL=http://localhost:8081` vào `frontend/.env.local`, rồi restart cả hai.
+Giữ `VITE_API_BASE_URL=/` ở FE; không thêm `/api/v1` vào base URL.
+
+Trong Compose, datasource của backend luôn trỏ tới `mysql:3306`, không dùng
+`localhost` hoặc cổng publish của host. Các biến từ environment thực tế được ưu
+tiên hơn `.env` khi chạy Spring local.
+
+## 5. Đăng nhập Google (tùy chọn)
+
+Trong `.env`, điền OAuth client loại Web application và giữ URL local như sau:
+
+```dotenv
+GOOGLE_CLIENT_ID=<web-client-id>.apps.googleusercontent.com
 GOOGLE_CLIENT_SECRET=<client-secret>
 GOOGLE_REDIRECT_URI=http://localhost:5173/login/oauth2/code/google
 FRONTEND_URL=http://localhost:5173
 AUTH_COOKIE_SECURE=false
 ```
 
-Đăng ký nguyên giá trị `GOOGLE_REDIRECT_URI` trong **Authorized redirect URIs**
-của Google Cloud. Với local, FE cổng 5173 dùng proxy Vite để chuyển callback BE.
-`/auth/callback` là route FE, khác callback BE `/login/oauth2/code/google`.
-Authorized JavaScript origins có thể giữ `http://localhost` và
-`http://localhost:5173`. Cấu hình branding/consent và Test users khi cần.
+Đăng ký chính xác `GOOGLE_REDIRECT_URI` trong Authorized redirect URIs của
+Google Cloud; thêm tài khoản vào Test users nếu ứng dụng đang ở chế độ testing.
+Restart BE sau khi sửa cấu hình. Với Docker, chạy lại
+`docker compose up -d backend` để áp dụng environment mới.
 
-Khi deploy, đổi biến môi trường, không sửa code Java:
+Luồng đăng nhập:
 
-```dotenv
-GOOGLE_REDIRECT_URI=https://pdf.example.com/login/oauth2/code/google
-FRONTEND_URL=https://pdf.example.com
-AUTH_COOKIE_SECURE=true
-```
+1. FE mở `/oauth2/authorization/google`, Vite chuyển tiếp tới BE.
+2. Google gọi `/login/oauth2/code/google` qua cổng FE; Vite proxy callback tới BE.
+3. BE xác thực Google, tạo/tìm user rồi redirect về
+   `${FRONTEND_URL}/auth/callback#access_token=<application-jwt>`.
+4. FE nhận JWT; refresh token nằm trong cookie HttpOnly, không nằm trong URL.
 
-Thay `pdf.example.com` bằng domain thật, đăng ký URI tương ứng trong Google
-Cloud, cấu hình CORS và reverse proxy theo public origin. Profile prod yêu cầu
-URL được cung cấp qua môi trường. Mẫu Nginx proxy `/api/`, `/oauth2/` và
-`/login/oauth2/`, còn `/auth/callback` về SPA. Khi deploy HTTPS phải dùng
-`AUTH_COOKIE_SECURE=true`; `.env` local hiện dùng false để cookie hoạt động qua HTTP.
-Không lưu client secret trong source hoặc gửi cho FE.
+Không nhầm callback BE `/login/oauth2/code/google` với route FE `/auth/callback`.
+Nếu Google trùng email với user local chưa liên kết, backend từ chối tự gộp tài
+khoản. Google client secret chỉ đặt ở BE.
 
-Migration V2 giữ nguyên V1 và thêm:
-
-- `users.password_hash` nullable cho tài khoản chỉ dùng Google; đăng nhập mật khẩu
-  phải từ chối user chưa có hash. `username` vẫn bắt buộc và cần được backend sinh
-  duy nhất cho user Google mới.
-- `oauth_identities` lưu `provider`, `provider_subject` (Google `sub`) và `user_id`;
-  ràng buộc unique chống gán cùng identity cho hai user. Một user có thể có cả
-  mật khẩu local và một Google identity.
-- Không tự liên kết vào user local chỉ vì trùng email. Nếu email đã tồn tại mà
-  chưa có identity, yêu cầu đăng nhập tài khoản hiện có rồi thực hiện bước liên
-  kết riêng có xác thực. Cập nhật user và identity trong cùng transaction.
-
-Hướng dẫn Google: [OpenID Connect và authorization code flow](https://developers.google.com/identity/openid-connect/openid-connect).
-
-## Build và kiểm tra
+## 6. Build và test
 
 ```bash
 ./mvnw clean verify
 java -jar target/pdf-backend.jar
 ```
 
-Test validation properties không cần DB. `PdfToolsApplicationTests` dùng
-Testcontainers MySQL 8.4 để kiểm tra migration, user Google không mật khẩu,
-liên kết identity/xóa theo user, khởi tạo Spring, health, Security
-và CORS; nhóm này tự skip nếu Docker không khả dụng. Cần Docker để xác minh đủ
-phần tích hợp. Chạy JAR local vẫn cần MySQL và `.env` như ở trên.
+Lệnh `verify` build và chạy test. Test tích hợp dùng Testcontainers MySQL 8.4;
+nhóm này tự skip nếu không có Docker, nên cần Docker để kiểm tra đầy đủ.
+Chạy JAR từ `pdf_tools/` để profile local đọc đúng `.env`; vẫn cần MySQL.
 
-## Chạy backend và MySQL bằng Docker
+Chỉ đóng gói, bỏ qua test:
 
 ```bash
-docker compose up -d --build --wait
-docker compose logs -f backend
+./mvnw package -DskipTests
 ```
 
-Compose hiện có hai service `mysql` và `backend` vì repository chưa có frontend.
-Backend dùng profile `prod`, nhận biến môi trường từ Compose, tắt Swagger,
-chạy user thường và có LibreOffice Writer/Calc/Impress cùng font tiếng Việt.
-MySQL có volume `mysql_data`; cả hai cổng chỉ bind vào localhost.
+## 7. API và giới hạn hiện tại
 
-Mẫu `deploy/nginx/default.conf` dành cho container frontend khi ghép FE sau này:
-phục vụ `dist`, fallback SPA, proxy `/api/` sang `backend:8080`, giới hạn request
-100 MB và timeout proxy 180 giây. Container FE cần chung network với backend.
-Chỉnh `CORS_ALLOWED_ORIGINS` theo địa chỉ FE thực tế; cấu hình HTTPS tại reverse
-proxy khi triển khai. Chưa tạo một service frontend trỏ tới source không tồn tại.
+| Method | Endpoint | Mục đích |
+| --- | --- | --- |
+| GET | `/api/v1/auth/csrf` | Lấy CSRF token và cookie `XSRF-TOKEN` |
+| POST | `/api/v1/auth/register` | Đăng ký: JSON `username`, `email`, `password` |
+| POST | `/api/v1/auth/login` | Đăng nhập: JSON `username` (hoặc email), `password` |
+| GET | `/api/v1/auth/me` | Lấy user bằng Bearer JWT |
+| POST | `/api/v1/auth/refresh` | Xoay refresh token bằng cookie |
+| POST | `/api/v1/auth/logout` | Thu hồi phiên và xóa refresh cookie |
+| GET | `/api/v1/config/app-config` | Cấu hình ứng dụng cho FE |
+| GET | `/api/v1/proprietary/ui-data/login` | Metadata đăng nhập và provider Google |
 
-## Quy ước cho bước viết nghiệp vụ
+Login/register/refresh/logout cần cookie `XSRF-TOKEN` và header `X-XSRF-TOKEN`
+cùng giá trị. FE đã có xử lý này. Nếu tự gọi API, lấy cookie từ endpoint CSRF
+trước. Login/register/refresh trả `user` và `session: {access_token, expires_in}`;
+API nghiệp vụ dùng `Authorization: Bearer <access_token>`. Refresh cookie tên
+`pdf_refresh`. Logout và đổi mật khẩu thu hồi phiên phía backend.
 
-- Giữ URL `/api/v1/...` theo hợp đồng FE; không đặt context path toàn ứng dụng
-  thành `/api/v1` để tránh lặp prefix ở controller.
-- API dùng `Authorization: Bearer <token>` qua JWT filter, kiểm tra user còn
-  enabled và session chưa thu hồi. Refresh dùng cookie với CSRF; session OAuth
-  chỉ tồn tại trong handshake và không xác thực được các API nghiệp vụ.
-- `JwtProperties` kiểm tra secret và thời hạn token khi khởi động. DB chỉ giữ
-  SHA-256 hash của refresh token, không lưu token thô.
-- CORS mặc định cho `http://localhost:5173`, hỗ trợ header `Authorization` và
-  expose `Content-Disposition` để FE lấy tên file tải xuống.
-- Giới hạn 100 MB cho mỗi file và toàn bộ multipart request; nhiều file cộng
-  lại phải nằm trong giới hạn này, có tính cả phần form và multipart overhead.
-- `app.pdf.temp-directory` được tạo và kiểm tra quyền ghi khi khởi động. Mỗi job
-  cần workspace riêng; xóa file, output và profile LibreOffice trong `finally`.
-- Dùng bean `libreOfficeSemaphore`, mặc định 2 permit, tối đa cấu hình 4; chờ
-  permit tối đa 30 giây, trả permit trong `finally` khi đã acquire thành công.
-- Bộ chạy LibreOffice phải dùng `ProcessBuilder` với từng argument riêng,
-  profile `-env:UserInstallation=<URI workspace lo-UUID>`, timeout mặc định 90
-  giây, xử lý stdout/stderr để tránh đầy pipe, kiểm tra exit code và output,
-  hủy tiến trình con khi timeout. Những hành vi này chưa được triển khai.
-- PDFBox xử lý trang, bảo mật, ảnh, text và nén cơ bản. LibreOffice dùng cho
-  chuyển đổi Office; khả năng xuất PDF sang Word/PowerPoint cần thử nghiệm bằng
-  file mẫu trước khi cam kết API. Ghostscript chỉ thêm khi cần nén sâu.
+Đã có API xử lý trang PDF, bảo mật, nội dung, attachment, chuyển đổi và font.
+Xem controller hoặc Swagger local để lấy contract chi tiết. Giới hạn:
 
-## Nguồn đối chiếu phiên bản
+- Mỗi file và tổng multipart request tối đa 100 MB, có tính overhead của form.
+- Chuyển đổi Office cần LibreOffice; linearize PDF cần qpdf.
+- Không hỗ trợ chuyển đổi HTML/HTM, PDF/A, auto split bằng tờ phân cách QR hoặc
+  dịch vụ chuyển đổi Office cloud bên ngoài.
+- Crop với `removeDataOutsideCrop=true` dựng lại trang được chọn từ ảnh; text
+  trên trang đó không còn chọn được. AcroForm được flatten; XFA bị từ chối.
+- MFA, quản trị user và reset password qua email chưa thuộc phần auth hiện tại.
+- Không có API `enableLogin` hay danh sách feature toggles kiểu backend upstream.
 
-- [Spring Boot 3.5: Java và Maven](https://docs.spring.io/spring-boot/3.5/system-requirements.html)
-- [PDFBox và JBIG2 ImageIO](https://pdfbox.apache.org/download)
-- [Bouncy Castle Java](https://www.bouncycastle.org/download/bouncy-castle-java/)
-- [JJWT releases](https://github.com/jwtk/jjwt/releases)
-- [Springdoc v2 và tương thích Spring Boot 3](https://springdoc.org/v2/)
+## 8. Dừng, khởi động lại và xử lý lỗi
+
+```bash
+docker compose logs --tail=100 backend
+docker compose logs --tail=100 mysql
+docker compose down
+docker compose up -d --wait
+```
+
+`docker compose down` giữ volume `mysql_data`. Không dùng `down -v` nếu cần giữ
+user và dữ liệu. Mật khẩu khởi tạo MySQL chỉ áp dụng khi volume trống; đổi
+`MYSQL_PASSWORD` trong `.env` không tự đổi mật khẩu trong database đã tồn tại.
+
+| Lỗi | Cách kiểm tra |
+| --- | --- |
+| `Unsupported class file` hoặc Java sai phiên bản | Kiểm tra `java -version`, `./mvnw -version`, `JAVA_HOME` và JDK trong IDE |
+| Port 3306/8080 đã được dùng | Dừng service trùng hoặc đổi cổng theo mục cấu hình |
+| Không kết nối MySQL | Kiểm tra container healthy, datasource URL và mật khẩu user trong DB |
+| Thiếu JWT secret/datasource password | Chạy init script nếu chưa có `.env`; kiểm tra working directory là `pdf_tools/` |
+| Office conversion không chạy | Kiểm tra `soffice --version`, `LIBREOFFICE_EXECUTABLE`, log backend và quyền ghi thư mục tạm |
+| Linearize PDF thất bại do thiếu công cụ | Cài qpdf trên host, hoặc dùng image Docker đã có sẵn |
+| FE báo proxy `ECONNREFUSED` | Kiểm tra BE chạy, cổng publish và `BACKEND_URL` của FE |
+| Login/refresh lỗi CSRF hoặc cookie | Dùng cùng hostname `localhost`, kiểm tra cookie/header CSRF và `AUTH_COOKIE_SECURE=false` khi chạy HTTP local |
+| Google báo redirect URI không hợp lệ | So khớp nguyên URL trong `.env` với Google Cloud, kể cả cổng và path |
+
+## 9. Triển khai sau reverse proxy
+
+Build FE bằng `npm run build` trong `frontend/`, phục vụ `frontend/dist/` và
+proxy API/OAuth/font tới BE. Mẫu [Nginx](deploy/nginx/default.conf) dùng upstream
+`backend:8080`; Nginx phải cùng Docker network với backend, hoặc đổi upstream
+phù hợp môi trường. Compose hiện chưa đóng gói service frontend.
+
+Với HTTPS, cấu hình public origin thực tế:
+
+```dotenv
+FRONTEND_URL=https://pdf.example.com
+CORS_ALLOWED_ORIGINS=https://pdf.example.com
+GOOGLE_REDIRECT_URI=https://pdf.example.com/login/oauth2/code/google
+AUTH_COOKIE_SECURE=true
+```
+
+Thay domain mẫu bằng domain của bạn và đăng ký lại Google redirect URI tương
+ứng. Route `/auth/callback` phải fallback về SPA; `/oauth2/` và `/login/oauth2/`
+phải tới BE. Profile `prod` nhận cấu hình qua environment, không tự import file
+`.env` như profile local; Compose đã truyền các biến cần thiết.

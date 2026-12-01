@@ -8,7 +8,7 @@ interface BrandMarkProps {
 }
 
 /**
- * The Stirling logo mark, rendered inline (not as an <img>) so its paths can
+ * The HVH PDF logo mark, rendered inline (not as an <img>) so its paths can
  * morph. At rest it is the two-tone red brand mark; when an ancestor marked
  * `[data-brandmark-morph]` is hovered / focused / open (`.is-open`), the two
  * parallelograms slide into a smaller downward chevron in the primary text
@@ -21,7 +21,7 @@ export function BrandMark({ height = "1.6rem", className }: BrandMarkProps) {
       name="stirling-mark"
       size={height}
       className={`sui-brandmark${className ? ` ${className}` : ""}`}
-      title="Stirling"
+      title="HVH PDF"
     />
   );
 }

@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-  "productName": "HHV PDF Desktop Client",
-  "mainBinaryName": "HHV-PDF-Client",
+  "productName": "HVH PDF Desktop Client",
+  "mainBinaryName": "HVH-PDF-Client",
   "version": "3.3.0",
   "identifier": "stirling.pdf.local-client",
   "build": {
@@ -16,7 +16,7 @@
   "bundle": {
     "active": true,
     "createUpdaterArtifacts": false,
-    "publisher": "HHV PDF Inc.",
+    "publisher": "HVH PDF Inc.",
     "targets": ["deb", "rpm", "appimage", "dmg", "app", "msi", "nsis"],
     "icon": [
       "icons/windows/app.ico",

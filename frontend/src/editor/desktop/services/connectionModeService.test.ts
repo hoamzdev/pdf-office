@@ -49,7 +49,7 @@ describe("managed connections", () => {
     const service = new ConnectionModeService();
     await expect(
       service.switchToSelfHosted({ url: "https://example.org" }),
-    ).rejects.toThrow("Stirling Cloud");
+    ).rejects.toThrow("HVH PDF Cloud");
     expect(invoke).toHaveBeenCalledTimes(1);
   });
 

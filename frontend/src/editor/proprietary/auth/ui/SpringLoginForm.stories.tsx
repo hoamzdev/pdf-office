@@ -41,7 +41,7 @@ const meta = {
   args: {
     state: mockState(),
     logoSrc: loginHeader,
-    logoAlt: "Stirling PDF",
+    logoAlt: "HVH PDF",
   },
 } satisfies Meta<typeof SpringLoginForm>;
 

@@ -266,7 +266,7 @@ export function FileDetailsPanel({
                       getFileOrigin(single) === "local" ? (
                       t("filesPage.recentFiles", "Recents")
                     ) : (
-                      t("filesPage.allFiles", "Stirling library")
+                      t("filesPage.allFiles", "HVH PDF library")
                     )
                   }
                 />

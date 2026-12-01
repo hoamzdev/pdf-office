@@ -20,7 +20,7 @@ export const DefaultAppSettings: React.FC = () => {
               {isDefault === true
                 ? t(
                     "settings.general.defaultPdfEditorActive",
-                    "HHV PDF is your default PDF editor",
+                    "HVH PDF is your default PDF editor",
                   )
                 : isDefault === false
                   ? t(

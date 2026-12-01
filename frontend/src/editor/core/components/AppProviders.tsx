@@ -111,7 +111,7 @@ export function AppProviders({ children }: AppProvidersProps) {
       <BannerProvider>
         <AppConfigLoader />
         <ServerDefaultsSync />
-        {/* Auto-popup on startup when a newer Stirling-PDF release is available.
+        {/* Auto-popup on startup when a newer HVH PDF release is available.
               No-ops inside Tauri — the desktop popup handles that flow. */}
         <UpdateStartupPopup />
         <FileContextProvider enableUrlSync={true} enablePersistence={true}>

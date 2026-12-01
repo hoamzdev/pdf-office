@@ -509,7 +509,8 @@ export default defineConfig(async ({ mode, command }) => {
 
   // Backend proxy target: default localhost:8080. Override via BACKEND_URL env var
   // so the top-level dev launcher can wire a dynamically-assigned backend port.
-  const backendUrl = process.env.BACKEND_URL || "http://localhost:8080";
+  const backendUrl =
+    process.env.BACKEND_URL || env.BACKEND_URL || "http://localhost:8080";
   // Allow host header checks to be configured via env so LAN/reverse-proxy
   // dev setups don't require editing this file for each machine.
   const allowedHostsRaw =

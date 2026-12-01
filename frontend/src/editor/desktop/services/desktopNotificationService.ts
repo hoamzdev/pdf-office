@@ -7,7 +7,7 @@ import {
 } from "@tauri-apps/plugin-notification";
 import i18n from "@editor/i18n";
 
-const APP_TITLE = "HHV-PDF";
+const APP_TITLE = "HVH PDF";
 
 async function shouldShowBackgroundNotification(): Promise<boolean> {
   if (!isTauri()) {

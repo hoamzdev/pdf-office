@@ -56,7 +56,7 @@ loading = "A carregar..."
 loginAgreementAccept = "Aceitar"
 loginAgreementDecline = "Recusar"
 loginAgreementLoadFailed = "Não foi possível carregar o acordo de login."
-loginAgreementProvider = "Este aviso é fornecido pelo seu administrador, não pela Stirling PDF Inc."
+loginAgreementProvider = "Este aviso é fornecido pelo seu administrador, não pela HVH PDF Inc."
 loginAgreementRetry = "Tentar novamente"
 loginAgreementTitle = "Acordo de início de sessão"
 logOut = "Terminar sessão"
@@ -663,8 +663,8 @@ description = "Tempo máximo de execução"
 label = "Timeout (minutos)"
 
 [admin.settings.advanced.stirlingOfficeConversion]
-description = "Stirling Office Convert está em beta. Oferece conversões melhores, mais rápidas e com menos memória do que LibreOffice."
-label = "Utilizar a nova conversão Stirling Office"
+description = "HVH PDF Office Convert está em beta. Oferece conversões melhores, mais rápidas e com menos memória do que LibreOffice."
+label = "Utilizar a nova conversão HVH PDF Office"
 
 [admin.settings.advanced.tempFileManagement]
 description = "Configurar armazenamento de ficheiros temporários e comportamento de limpeza"
@@ -731,9 +731,9 @@ permissionNotice = "O caminho tessdata não é gravável. As transferências ser
 
 [admin.settings.ai]
 customProvider = "Personalizado (compatível com OpenAI)"
-description = "Ligue o Stirling ao motor de IA Python, escolha os respetivos modelos e defina as restrições sob as quais é executado."
-managedByCloud = "Gerido pelo Stirling Cloud neste modo."
-managedByCloudShort = "Gerido pelo Stirling Cloud"
+description = "Ligue o HVH PDF ao motor de IA Python, escolha os respetivos modelos e defina as restrições sob as quais é executado."
+managedByCloud = "Gerido pelo HVH PDF Cloud neste modo."
+managedByCloudShort = "Gerido pelo HVH PDF Cloud"
 
 [admin.settings.ai.documents]
 description = "Configure o modelo de embeddings e as definições de recuperação usadas para responder a perguntas sobre documentos. Aplicado ao motor de IA quando guardado."
@@ -784,16 +784,16 @@ description = "Ative ou desative funcionalidades individuais de IA. As funcional
 title = "Capacidades"
 
 [admin.settings.ai.general.cloud]
-note = "Os modelos e as chaves de fornecedor são geridos pelo Stirling Cloud, por isso essas definições não se aplicam neste modo."
+note = "Os modelos e as chaves de fornecedor são geridos pelo HVH PDF Cloud, por isso essas definições não se aplicam neste modo."
 
 [admin.settings.ai.general.cloud.indexing]
-description = "Cada ferramenta de IA envia o texto da página de que precisa para responder. Isto decide se o Stirling Cloud também pode manter esse texto, indexado, para que perguntas posteriores possam pesquisar no documento."
+description = "Cada ferramenta de IA envia o texto da página de que precisa para responder. Isto decide se o HVH PDF Cloud também pode manter esse texto, indexado, para que perguntas posteriores possam pesquisar no documento."
 help = "Desativado significa que as perguntas sobre documentos não estão disponíveis. Não impede o envio de texto — apenas o seu armazenamento."
-label = "Permitir que o Stirling Cloud mantenha documentos indexados"
+label = "Permitir que o HVH PDF Cloud mantenha documentos indexados"
 
 [admin.settings.ai.general.cloudNote]
-body = "O raciocínio é executado na infraestrutura da Stirling, faturado à conta a que este servidor está ligado. Não há nenhum container para executar nem nenhuma chave de fornecedor para guardar aqui. Tudo o que a IA lê é processado pelo Stirling Cloud, e não no seu próprio hardware."
-title = "Sobre a IA do Stirling Cloud"
+body = "O raciocínio é executado na infraestrutura da HVH PDF, faturado à conta a que este servidor está ligado. Não há nenhum container para executar nem nenhuma chave de fornecedor para guardar aqui. Tudo o que a IA lê é processado pelo HVH PDF Cloud, e não no seu próprio hardware."
+title = "Sobre a IA do HVH PDF Cloud"
 
 [admin.settings.ai.general.enabled]
 description = "Interruptor principal. Quando desativado, não estão disponíveis ferramentas de IA, agentes ou chamadas ao motor."
@@ -831,11 +831,11 @@ label = "Tempo limite prolongado (segundos)"
 label = "Onde a IA é executada"
 
 [admin.settings.ai.general.mode.cloud]
-description = "Sem container, sem chave de fornecedor, sem escolha de modelo — o trabalho é executado no Stirling Cloud e faturado à conta a que este servidor está ligado."
-linkCta = "Ligar este servidor a uma conta Stirling"
+description = "Sem container, sem chave de fornecedor, sem escolha de modelo — o trabalho é executado no HVH PDF Cloud e faturado à conta a que este servidor está ligado."
+linkCta = "Ligar este servidor a uma conta HVH PDF"
 notLinked = "Ligue primeiro uma conta"
-ownerOnly = "Apenas o proprietário da organização pode ligar este servidor a uma conta Stirling."
-title = "Usar a IA do Stirling Cloud"
+ownerOnly = "Apenas o proprietário da organização pode ligar este servidor a uma conta HVH PDF."
+title = "Usar a IA do HVH PDF Cloud"
 
 [admin.settings.ai.general.mode.off]
 description = "Sem ferramentas de IA em qualquer parte da aplicação, e nada sai deste servidor."
@@ -847,7 +847,7 @@ title = "Executar o seu próprio motor"
 
 [admin.settings.ai.general.note]
 docs = "Guia de configuração"
-intro = "Um container separado que executa ao lado do Stirling. Faz o raciocínio; o Stirling continua a realizar todas as operações de página por si. Precisa do mesmo"
+intro = "Um container separado que executa ao lado do HVH PDF. Faz o raciocínio; o HVH PDF continua a realizar todas as operações de página por si. Precisa do mesmo"
 outro = "em ambos os containers e de uma chave de fornecedor de modelos. Tudo o que a IA lê é enviado para o fornecedor que escolher — um Ollama alojado por si mantém todas as páginas internamente."
 title = "Sobre o motor de IA"
 
@@ -951,22 +951,22 @@ url = "URL do motor"
 hostDown = "Inativo"
 hostLabel = "Stirling.com"
 hostUp = "Ativo"
-name = "Stirling Cloud"
+name = "HVH PDF Cloud"
 sharingLabel = "Partilha de IA"
 sharingOff = "Desativada"
 sharingOn = "Ativada"
 
 [admin.settings.ai.status.cloud.degraded]
-body = "O Stirling Cloud respondeu, mas recusou este servidor. A ligação da conta pode ter sido revogada."
-title = "O Stirling Cloud está a recusar este servidor"
+body = "O HVH PDF Cloud respondeu, mas recusou este servidor. A ligação da conta pode ter sido revogada."
+title = "O HVH PDF Cloud está a recusar este servidor"
 
 [admin.settings.ai.status.cloud.down]
-body = "Este servidor não conseguiu contactar o Stirling Cloud. Verifique a ligação da conta e se este servidor consegue aceder à internet."
-title = "Stirling Cloud inacessível"
+body = "Este servidor não conseguiu contactar o HVH PDF Cloud. Verifique a ligação da conta e se este servidor consegue aceder à internet."
+title = "HVH PDF Cloud inacessível"
 
 [admin.settings.ai.status.cloud.ok]
-body = "O Stirling Cloud aceitou este servidor. Não há nada para executar ou corrigir aqui."
-title = "Em execução no Stirling Cloud"
+body = "O HVH PDF Cloud aceitou este servidor. Não há nada para executar ou corrigir aqui."
+title = "Em execução no HVH PDF Cloud"
 
 [admin.settings.ai.status.degraded]
 body = "Respondeu à verificação de estado, mas rejeitou um pedido real. Os dois lados estão a usar segredos partilhados diferentes."
@@ -1118,7 +1118,7 @@ confirmCodeLabel = "Introduza o código de confirmação para continuar"
 confirmImport = "Confirmar importação"
 confirmImportTitle = "Confirmar importação da base de dados"
 connection = "Ligação"
-connectionDescription = "Aponte o Stirling para uma base de dados externa em vez da incorporada."
+connectionDescription = "Aponte o HVH PDF para uma base de dados externa em vez da incorporada."
 createBackup = "Criar cópia de segurança"
 created = "Criado"
 delete = "Eliminar"
@@ -1219,11 +1219,11 @@ description = "Configurar funcionalidades e opções opcionais."
 title = "Funcionalidades"
 
 [admin.settings.features.serverCertificate]
-description = "Gere o certificado que suporta a funcionalidade de assinatura \"Assinar com Stirling-PDF\"."
+description = "Gere o certificado que suporta a funcionalidade de assinatura \"Assinar com HVH PDF\"."
 label = "Assinatura de certificado"
 
 [admin.settings.features.serverCertificate.enabled]
-description = "Disponibilizar \"Assinar com Stirling-PDF\" usando um certificado gerado por este servidor"
+description = "Disponibilizar \"Assinar com HVH PDF\" usando um certificado gerado por este servidor"
 label = "Ativar assinatura de certificado"
 
 [admin.settings.features.serverCertificate.organizationName]
@@ -1240,7 +1240,7 @@ label = "Validade do certificado (dias)"
 
 [admin.settings.folderAccess]
 description = "Diretórios dos quais as origens de pastas e as saídas de pastas podem ler e nos quais podem escrever. Isto é um limite de segurança: as automatizações nunca podem apontar para um caminho do servidor fora desta lista."
-securityNote = "Deixe isto vazio para desativar completamente as origens e saídas de pastas. O diretório de configuração do próprio Stirling está sempre interdito."
+securityNote = "Deixe isto vazio para desativar completamente as origens e saídas de pastas. O diretório de configuração do próprio HVH PDF está sempre interdito."
 title = "Acesso a pastas"
 
 [admin.settings.folderAccess.roots]
@@ -1379,7 +1379,7 @@ description = "URL ou nome de ficheiro para a política de cookies"
 label = "Política de Cookies"
 
 [admin.settings.legal.disclaimer]
-message = "Ao personalizar estes documentos legais, assume total responsabilidade por garantir a conformidade com todas as leis e regulamentos aplicáveis, incluindo mas não se limitando ao RGPD e outros requisitos de proteção de dados da UE. Apenas modifique estas definições se: (1) estiver a operar uma instância pessoal/privada, (2) estiver fora da jurisdição da UE e compreender as suas obrigações legais locais, ou (3) tiver obtido aconselhamento jurídico adequado e aceitar responsabilidade exclusiva por todos os dados dos utilizadores e conformidade legal. Stirling-PDF e os seus desenvolvedores não assumem qualquer responsabilidade pelas suas obrigações legais."
+message = "Ao personalizar estes documentos legais, assume total responsabilidade por garantir a conformidade com todas as leis e regulamentos aplicáveis, incluindo mas não se limitando ao RGPD e outros requisitos de proteção de dados da UE. Apenas modifique estas definições se: (1) estiver a operar uma instância pessoal/privada, (2) estiver fora da jurisdição da UE e compreender as suas obrigações legais locais, ou (3) tiver obtido aconselhamento jurídico adequado e aceitar responsabilidade exclusiva por todos os dados dos utilizadores e conformidade legal. HVH PDF e os seus desenvolvedores não assumem qualquer responsabilidade pelas suas obrigações legais."
 title = "Aviso de responsabilidade legal"
 
 [admin.settings.legal.impressum]
@@ -1467,8 +1467,8 @@ description = "Nome de utilizador para autenticação SMTP"
 label = "Nome de utilizador SMTP"
 
 [admin.settings.mcp]
-apikeyNote = "Os clientes enviam uma chave Stirling API no cabeçalho X-API-KEY (ou Authorization: Bearer <key>). A chave é associada ao utilizador Stirling proprietário - apenas contas provisionadas entram, e as ações são auditadas como esse utilizador. Faça a gestão das chaves em Conta > Chaves API."
-description = "Exponha as ferramentas PDF e os agentes AI do Stirling a clientes MCP através de um endpoint protegido por OAuth."
+apikeyNote = "Os clientes enviam uma chave HVH PDF API no cabeçalho X-API-KEY (ou Authorization: Bearer <key>). A chave é associada ao utilizador HVH PDF proprietário - apenas contas provisionadas entram, e as ações são auditadas como esse utilizador. Faça a gestão das chaves em Conta > Chaves API."
+description = "Exponha as ferramentas PDF e os agentes AI do HVH PDF a clientes MCP através de um endpoint protegido por OAuth."
 title = "Servidor MCP"
 
 [admin.settings.mcp.acceptedAudiences]
@@ -1498,7 +1498,7 @@ step3ApiKeyb = "cabeçalho (ou Authorization: Bearer <key>). Não é usada desco
 step4 = "Aprove o início de sessão; o cliente tenta novamente com um token. As ferramentas aparecem agrupadas: convert, pages, misc, security, ai."
 step4ApiKey = "As ferramentas aparecem agrupadas: convert, pages, misc, security, ai - e cada chamada é auditada como o proprietário da chave."
 tip = "Dica: registe o Resource ID como uma audiência permitida no seu IdP. Testado com MCP Inspector e Claude Desktop."
-tipApiKey = "Dica: o modo de chave API não precisa de IdP externo - é o mais simples para self-host. A chave é associada ao utilizador Stirling proprietário."
+tipApiKey = "Dica: o modo de chave API não precisa de IdP externo - é o mais simples para self-host. A chave é associada ao utilizador HVH PDF proprietário."
 title = "Ligar um cliente MCP"
 
 [admin.settings.mcp.issuerUri]
@@ -1511,14 +1511,14 @@ label = "URL JWKS (opcional)"
 placeholder = "Descoberto automaticamente a partir do emissor"
 
 [admin.settings.mcp.mode]
-apikey = "Chave de API (chave por utilizador do Stirling)"
-description = "OAuth precisa de um IdP externo. A chave API usa uma chave API por utilizador do Stirling (X-API-KEY) - o mais simples para self-host."
+apikey = "Chave de API (chave por utilizador do HVH PDF)"
+description = "OAuth precisa de um IdP externo. A chave API usa uma chave API por utilizador do HVH PDF (X-API-KEY) - o mais simples para self-host."
 label = "Modo de autenticação"
 oauth = "OAuth 2.1 (IdP externo)"
 
 [admin.settings.mcp.requireAccount]
-description = "Permitir tokens apenas se o respetivo sujeito corresponder a um utilizador Stirling provisionado e ativado."
-label = "Exigir uma conta Stirling existente"
+description = "Permitir tokens apenas se o respetivo sujeito corresponder a um utilizador HVH PDF provisionado e ativado."
+label = "Exigir uma conta HVH PDF existente"
 
 [admin.settings.mcp.resourceId]
 description = "O URL público /mcp deste servidor. Os tokens têm de o listar na sua audiência (RFC 8707) ou são rejeitados."
@@ -1529,7 +1529,7 @@ description = "Exigir mcp.tools.read para operações de leitura e mcp.tools.wri
 label = "Aplicar scopes OAuth"
 
 [admin.settings.mcp.usernameClaim]
-description = "Claim JWT comparada com um nome de utilizador Stirling (ex.: sub, email, preferred_username)."
+description = "Claim JWT comparada com um nome de utilizador HVH PDF (ex.: sub, email, preferred_username)."
 label = "Claim de nome de utilizador"
 
 [admin.settings.plan.noData]
@@ -1854,7 +1854,7 @@ description = "Quando ativado, apenas os IDs de utilizador listados podem usar o
 label = "Permitir IDs de utilizador específicos"
 
 [admin.settings.telegram.enabled]
-description = "Permitir que os utilizadores interajam com o Stirling PDF através do seu bot Telegram configurado."
+description = "Permitir que os utilizadores interajam com o HVH PDF através do seu bot Telegram configurado."
 label = "Ativar bot do Telegram"
 
 [admin.settings.telegram.feedback]
@@ -1927,7 +1927,7 @@ settingsOverview = "Este é o <strong>Painel de Definições</strong>. As defini
 systemCustomization = "Temos formas extensas de personalizar a UI: as <strong>Definições do sistema</strong> permitem alterar o nome da aplicação e os idiomas, <strong>Funcionalidades</strong> permite a gestão de certificados do servidor e <strong>Endpoints</strong> permite ativar ou desativar ferramentas específicas para os seus utilizadores."
 teamsAndUsers = "Gira <strong>Equipas</strong> e utilizadores individuais aqui. Pode convidar novos utilizadores por email, links partilháveis ou criar contas personalizadas para eles."
 welcome = "Bem-vindo à <strong>Visita de Administrador</strong>! Vamos explorar as poderosas funcionalidades empresariais e definições disponíveis para administradores do sistema."
-wrapUp = "Esta foi a visita guiada de administrador! Viu as funcionalidades empresariais que fazem do Stirling PDF uma solução poderosa e personalizável para organizações. Pode repeti-la a qualquer momento - basta abrir as <strong>Definições</strong> e encontrá-la aqui na secção <strong>Visitas guiadas</strong> em Ajuda."
+wrapUp = "Esta foi a visita guiada de administrador! Viu as funcionalidades empresariais que fazem do HVH PDF uma solução poderosa e personalizável para organizações. Pode repeti-la a qualquer momento - basta abrir as <strong>Definições</strong> e encontrá-la aqui na secção <strong>Visitas guiadas</strong> em Ajuda."
 
 [adminUserSettings]
 admin = "Administrador"
@@ -1943,9 +1943,9 @@ thai = "Tailandês"
 
 [analytics]
 learnMore = "Saiba mais sobre as nossas análises"
-paragraph1 = "O Stirling PDF tem análises opt-in para nos ajudar a melhorar o produto. Não rastreamos quaisquer informações pessoais nem conteúdos de ficheiros."
-paragraph2 = "Por favor considere ativar as análises para ajudar o Stirling-PDF a crescer e permitir-nos compreender melhor os nossos utilizadores."
-title = "Quer ajudar a melhorar o Stirling PDF?"
+paragraph1 = "O HVH PDF tem análises opt-in para nos ajudar a melhorar o produto. Não rastreamos quaisquer informações pessoais nem conteúdos de ficheiros."
+paragraph2 = "Por favor considere ativar as análises para ajudar o HVH PDF a crescer e permitir-nos compreender melhor os nossos utilizadores."
+title = "Quer ajudar a melhorar o HVH PDF?"
 
 [annotate]
 tags = "anotar,realçar,desenhar,marcação,comentário,notas,rever,redline,feedback,ferramentas de marcação,notas adesivas,formas,setas,caixa de texto,mão livre"
@@ -2894,9 +2894,9 @@ typeSignature = "Escreva o seu nome para criar uma assinatura"
 uploadCert = "Carregar um certificado"
 uploadCertDesc = "Use o seu próprio certificado PKCS12, PFX, PEM ou JKS."
 uploadSignature = "Carregar a imagem da sua assinatura"
-usePersonalCert = "Stirling Sign · Pessoal"
+usePersonalCert = "HVH PDF Sign · Pessoal"
 usePersonalCertDesc = "Assine com o certificado criado para a sua conta."
-useServerCert = "Stirling Sign · Organização"
+useServerCert = "HVH PDF Sign · Organização"
 useServerCertDesc = "Assine com o certificado de organização partilhado deste servidor."
 useSignature = "Usar assinatura"
 
@@ -3215,8 +3215,8 @@ copy = "Copiar mensagem"
 
 [chat.dock]
 collapse = "Recolher chat"
-placeholder = "Pergunte ao Stirling Agent"
-title = "Stirling Agent"
+placeholder = "Pergunte ao HVH PDF Agent"
+title = "HVH PDF Agent"
 
 [chat.header]
 clearChat = "Limpar chat"
@@ -3569,9 +3569,9 @@ label = "Documentos por tipo: {{summary}}"
 noTypes = "Estes documentos não corresponderam a um tipo conhecido."
 
 [classificationDemo.defaultApp]
-body = "Torne o Stirling na sua aplicação PDF predefinida. Todos os PDF que abrir, a partir do email, do navegador ou do ambiente de trabalho, chegam aqui, prontos para ler ou editar. Pode alterar isto a qualquer momento nas Definições."
-cta = "Tornar o Stirling predefinido"
-title = "Abra todos os PDF no Stirling"
+body = "Torne o HVH PDF na sua aplicação PDF predefinida. Todos os PDF que abrir, a partir do email, do navegador ou do ambiente de trabalho, chegam aqui, prontos para ler ou editar. Pode alterar isto a qualquer momento nas Definições."
+cta = "Tornar o HVH PDF predefinido"
+title = "Abra todos os PDF no HVH PDF"
 
 [classificationDemo.followUp]
 background = "Isto é executado em segundo plano. O anel à esquerda mostra o progresso."
@@ -3586,7 +3586,7 @@ other = "Outro"
 body = "Classifique e organize por tipo os {{count}} PDF mais recentes na sua pasta Downloads."
 cta = "Processar a minha pasta Downloads"
 privacy = "Os seus PDFs permanecem neste dispositivo. O servidor ligado regista a utilização de processamento."
-title = "Veja o que o Stirling consegue fazer com uma pasta inteira"
+title = "Veja o que o HVH PDF consegue fazer com uma pasta inteira"
 
 [classificationDemo.phase]
 finishing = "A terminar..."
@@ -3600,10 +3600,10 @@ counts = "de {{total}} PDFs processados"
 [classificationDemo.results]
 documentCount_one = "{{count}} PDF"
 documentCount_other = "{{count}} PDFs"
-failedBody = "O Stirling não conseguiu ler a sua pasta Downloads. Nada no seu computador foi alterado."
+failedBody = "O HVH PDF não conseguiu ler a sua pasta Downloads. Nada no seu computador foi alterado."
 failedTitle = "Não foi concluído"
 heading = "Os seus Downloads, organizados"
-summary = "O Stirling leu {{documents}} e organizou-os em {{types}}."
+summary = "O HVH PDF leu {{documents}} e organizou-os em {{types}}."
 typeCount_one = "{{count}} tipo"
 typeCount_other = "{{count}} tipos"
 
@@ -3937,14 +3937,14 @@ upgradeButton = "Atualizar conta"
 
 [config.apiKeys]
 copyKeyAriaLabel = "Copiar chave de API"
-description = "A sua chave de API para aceder ao conjunto de ferramentas PDF do Stirling. Copie-a para o seu projeto ou atualize para gerar uma nova."
-docsDescription = "Saiba mais sobre a integração com o Stirling PDF:"
+description = "A sua chave de API para aceder ao conjunto de ferramentas PDF do HVH PDF. Copie-a para o seu projeto ou atualize para gerar uma nova."
+docsDescription = "Saiba mais sobre a integração com o HVH PDF:"
 docsLink = "Documentação da API"
 docsTitle = "Documentação da API"
 generateError = "Não foi possível gerar a sua chave de API."
 goToAccount = "Ir para Conta"
 guestInfo = "Os utilizadores convidados não recebem chaves de API. Crie uma conta para obter uma chave de API que possa usar nas suas aplicações."
-intro = "Use a sua chave de API para aceder programaticamente às capacidades de processamento do Stirling PDF."
+intro = "Use a sua chave de API para aceder programaticamente às capacidades de processamento do HVH PDF PDF."
 label = "Chave de API"
 publicKeyAriaLabel = "Chave de API pública"
 refreshAriaLabel = "Atualizar chave de API"
@@ -3968,10 +3968,10 @@ title = "Atualizar chaves de API"
 warning = "⚠️ Aviso: Esta ação irá gerar novas chaves de API e tornar as suas chaves anteriores inválidas."
 
 [config.mcp]
-description = "O Model Context Protocol (MCP) permite que assistentes AI como o Claude usem diretamente as suas ferramentas Stirling PDF. Ligue um cliente uma vez e o seu assistente poderá converter, editar, proteger e processar documentos em seu nome."
-guestInfo = "Utilizadores convidados não podem ligar clientes MCP. Crie uma conta para usar o servidor MCP e permitir que o seu assistente AI execute ferramentas Stirling PDF em seu nome."
+description = "O Model Context Protocol (MCP) permite que assistentes AI como o Claude usem diretamente as suas ferramentas HVH PDF PDF. Ligue um cliente uma vez e o seu assistente poderá converter, editar, proteger e processar documentos em seu nome."
+guestInfo = "Utilizadores convidados não podem ligar clientes MCP. Crie uma conta para usar o servidor MCP e permitir que o seu assistente AI execute ferramentas HVH PDF em seu nome."
 navLabel = "Servidor MCP"
-tip = "Every action your assistant runs is performed as your account and counts towards your usage, just like using Stirling PDF directly."
+tip = "Every action your assistant runs is performed as your account and counts towards your usage, just like using HVH PDF directly."
 viewApiKeys = "Ver chaves API"
 
 [config.mcp.copy]
@@ -3987,7 +3987,7 @@ label = "O seu endpoint MCP"
 
 [config.mcp.setup]
 addTo = "Adicionar a"
-hint = "Escolha o seu cliente, cole o snippet no ficheiro indicado e reinicie-o. Irá iniciar sessão com a sua conta Stirling na primeira utilização - sem chaves para copiar."
+hint = "Escolha o seu cliente, cole o snippet no ficheiro indicado e reinicie-o. Irá iniciar sessão com a sua conta HVH PDF na primeira utilização - sem chaves para copiar."
 title = "Ligar o seu assistente AI"
 
 [config.overview]
@@ -4011,10 +4011,10 @@ step = "Passo {{current}} de {{total}}"
 [connect.confirm]
 acknowledge = "Reconheço este endereço e quero ligá-lo à minha equipa"
 approve = "Ligar servidor"
-cannotDecide = "Apenas um proprietário da equipa pode aprovar ou recusar esta ligação. Utilize uma conta diferente ou ignore este aviso para continuar a usar o Stirling."
+cannotDecide = "Apenas um proprietário da equipa pode aprovar ou recusar esta ligação. Utilize uma conta diferente ou ignore este aviso para continuar a usar o HVH PDF."
 deny = "Recusar"
 dismiss = "Ignorar"
-lead = "Um servidor Stirling está a pedir para se ligar à sua equipa. Verifique se o endereço abaixo é seu antes de aprovar."
+lead = "Um servidor HVH PDF está a pedir para se ligar à sua equipa. Verifique se o endereço abaixo é seu antes de aprovar."
 originLabel = "Endereço"
 signedInAs = "Sessão iniciada como"
 switchAccount = "Utilizar uma conta diferente"
@@ -4120,7 +4120,7 @@ selectSourceFormatFirst = "Escolha primeiro um formato de origem"
 settings = "Definições"
 single = "Único"
 sourceFormatPlaceholder = "Formato de origem"
-stirlingOfficeConvert = "Utilizar Stirling Office Convert (beta)"
+stirlingOfficeConvert = "Utilizar HVH PDF Office Convert (beta)"
 stirlingOfficeConvertDescription = "Conversões melhores e mais rápidas com menos memória. Desative para utilizar o conversor padrão."
 strictMode = "Modo estrito"
 strictModeDesc = "Erro se a conversão não for perfeita (usa verificação VeraPDF)"
@@ -4178,7 +4178,7 @@ showPreferencesBtn = "Gerir preferências"
 title = "Como usamos cookies"
 
 [cookieBanner.popUp.description]
-1 = "Usamos cookies e outras tecnologias para que o Stirling PDF funcione melhor para si, ajudando-nos a melhorar as nossas ferramentas e a continuar a criar funcionalidades de que vai gostar."
+1 = "Usamos cookies e outras tecnologias para que o HVH PDF funcione melhor para si, ajudando-nos a melhorar as nossas ferramentas e a continuar a criar funcionalidades de que vai gostar."
 2 = "Se preferir não o fazer, clicar em 'Não, obrigado' ativará apenas os cookies essenciais necessários para manter tudo a funcionar corretamente."
 
 [cookieBanner.preferencesModal]
@@ -4191,12 +4191,12 @@ subtitle = "Utilização de cookies"
 title = "Centro de preferências de consentimento"
 
 [cookieBanner.preferencesModal.analytics]
-description = "Estes cookies ajudam-nos a compreender como as nossas ferramentas são usadas, para que possamos focar-nos em criar as funcionalidades que a nossa comunidade mais valoriza. Fique descansado: o Stirling PDF não pode, e nunca irá, rastrear o conteúdo dos documentos com que trabalha."
+description = "Estes cookies ajudam-nos a compreender como as nossas ferramentas são usadas, para que possamos focar-nos em criar as funcionalidades que a nossa comunidade mais valoriza. Fique descansado: o HVH PDF não pode, e nunca irá, rastrear o conteúdo dos documentos com que trabalha."
 title = "Análises"
 
 [cookieBanner.preferencesModal.description]
-1 = "O Stirling PDF utiliza cookies e tecnologias semelhantes para melhorar a sua experiência e compreender como as nossas ferramentas são utilizadas. Isto ajuda-nos a melhorar o desempenho, desenvolver as funcionalidades que mais valoriza e fornecer suporte contínuo aos nossos utilizadores."
-2 = "O Stirling PDF não pode, e nunca irá, rastrear ou aceder ao conteúdo dos documentos que utiliza."
+1 = "O HVH PDF utiliza cookies e tecnologias semelhantes para melhorar a sua experiência e compreender como as nossas ferramentas são utilizadas. Isto ajuda-nos a melhorar o desempenho, desenvolver as funcionalidades que mais valoriza e fornecer suporte contínuo aos nossos utilizadores."
+2 = "O HVH PDF não pode, e nunca irá, rastrear ou aceder ao conteúdo dos documentos que utiliza."
 3 = "A sua privacidade e confiança estão no centro do que fazemos."
 
 [cookieBanner.preferencesModal.necessary]
@@ -4305,11 +4305,11 @@ message = "Falha ao definir a aplicação de PDF predefinida"
 title = "Erro"
 
 [defaultApp.settingsOpened]
-message = "Nas Definições do Windows, procure por 'PDF' e selecione Stirling PDF como a sua aplicação predefinida"
+message = "Nas Definições do Windows, procure por 'PDF' e selecione HVH PDF como a sua aplicação predefinida"
 title = "Definições abertas"
 
 [defaultApp.success]
-message = "O Stirling PDF é agora o seu editor PDF predefinido"
+message = "O HVH PDF é agora o seu editor PDF predefinido"
 title = "Aplicação definida como predefinida"
 
 [desktop.fileSave]
@@ -4326,7 +4326,7 @@ minimize = "Minimizar"
 restore = "Restaurar"
 
 [desktopBilling]
-description = "Gerir utilização e faturação no seu browser. Inicie sessão com a mesma conta Stirling que usa aqui."
+description = "Gerir utilização e faturação no seu browser. Inicie sessão com a mesma conta HVH PDF que usa aqui."
 open = "Abrir Utilização e Faturação no browser"
 openFailed = "Não foi possível abrir Utilização e Faturação. Verifique a sua ligação e tente novamente."
 selfHostedDescription = "Gerir utilização e faturação no seu servidor ligado, no seu browser. Inicie sessão com a conta de proprietário do servidor."
@@ -4378,7 +4378,7 @@ updateFailedMessage = "Falha ao transferir ou instalar a atualização."
 
 [desktopUpdate.blocked]
 docsLink = "Ver documentação de instalação"
-message = "Stirling-PDF não tem permissão para se atualizar nesta máquina."
+message = "HVH PDF não tem permissão para se atualizar nesta máquina."
 title = "São necessárias permissões de administrador"
 
 [devAirgapped]
@@ -4834,13 +4834,13 @@ save = "Renomear"
 title = "Renomear ficheiro"
 
 [filesPage]
-addedToLibrary = "Adicionado à biblioteca Stirling"
-addingToLibrary = "A adicionar à biblioteca Stirling…"
-addToLibrary = "Adicionar à biblioteca Stirling…"
+addedToLibrary = "Adicionado à biblioteca HVH PDF"
+addingToLibrary = "A adicionar à biblioteca HVH PDF…"
+addToLibrary = "Adicionar à biblioteca HVH PDF…"
 addToLibraryFailed = "Não foi possível adicionar alguns ficheiros"
 addToWorkspace = "Adicionar ao espaço de trabalho"
 addToWorkspaceCount = "Adicionar {{count}} ao espaço de trabalho"
-allFiles = "Biblioteca Stirling"
+allFiles = "Biblioteca HVH PDF"
 back = "Voltar"
 backToFolder = "Voltar a {{folder}}"
 backToMyFiles = "Voltar à biblioteca de ficheiros"
@@ -4868,7 +4868,7 @@ deleteFolderContents_one = "Eliminar também {{count}} ficheiro dentro da pasta"
 deleteFolderContents_other = "Eliminar também {{count}} ficheiros dentro da pasta"
 deleteFolderContentsWarning = "Os ficheiros serão removidos permanentemente e não podem ser recuperados."
 deleteFolderError = "Não foi possível eliminar a pasta. Tente novamente."
-deleteFolderKeepHint = "Os ficheiros no interior serão movidos para a biblioteca Stirling."
+deleteFolderKeepHint = "Os ficheiros no interior serão movidos para a biblioteca HVH PDF."
 deleteFolderTitle = "Eliminar pasta?"
 deselectAll = "Limpar seleção"
 details = "Detalhes"
@@ -4906,7 +4906,7 @@ moveSkippedRemote_other = "Não foi possível mover {{count}} ficheiros no servi
 moveTo = "Mover para…"
 newFolder = "Nova pasta"
 newFolderStorageDisabled = "O armazenamento de pastas no servidor não está ativado."
-newFolderTabUnavailable = "Mude para a biblioteca Stirling para criar pastas."
+newFolderTabUnavailable = "Mude para a biblioteca HVH PDF para criar pastas."
 offlineNoFolderEdits = "A sincronização de pastas do servidor está indisponível - as alterações nas pastas estão desativadas. Verifique o início de sessão e a configuração de armazenamento."
 open = "Abrir"
 openVersionInWorkspace = "Abrir no espaço de trabalho"
@@ -4915,7 +4915,7 @@ recentFiles = "Recentes"
 refresh = "Atualizar"
 refreshNeedsConnection = "Inicie sessão para atualizar a partir do servidor."
 remove = "Eliminar"
-removeLocalFolder = "Desmontar do Stirling"
+removeLocalFolder = "Desmontar do HVH PDF"
 removeVersion = "Remover esta versão"
 rename = "Renomear"
 renamed = "Renomeado"
@@ -4927,7 +4927,7 @@ selectAll = "Selecionar tudo"
 selectedCount = "{{count}} selecionados"
 selectedFile = "{{name}}, selecionado"
 selectFile = "Selecionar ficheiro {{name}}"
-serverFolderNeedsConnection = "Inicie sessão no Stirling Cloud ou ligue um servidor autoalojado para utilizar pastas do servidor."
+serverFolderNeedsConnection = "Inicie sessão no HVH PDF Cloud ou ligue um servidor autoalojado para utilizar pastas do servidor."
 shareDisabledHint = "A partilha de ficheiros não está ativada neste servidor. Peça ao seu administrador para a ativar."
 shareManage = "Gerir partilha"
 showDetails = "Mostrar detalhes"
@@ -4937,7 +4937,7 @@ summary_other = "{{count}} itens"
 tree = "Pastas"
 unmount = "Desmontar"
 unmountFolderBody = "Desmontar \"{{name}}\"? A pasta e os respetivos ficheiros permanecem no seu disco."
-unmountFolderTitle = "Desmontar do Stirling?"
+unmountFolderTitle = "Desmontar do HVH PDF?"
 upload = "Carregar"
 uploadFromMobile = "Carregar a partir do telemóvel"
 versionActions = "Ações da versão"
@@ -4980,7 +4980,7 @@ orphaned = "Não está no disco"
 orphanedHint = "O original em {{path}} desapareceu. Esta cópia está apenas aqui - ao guardá-la, será pedida uma nova localização."
 unavailable = "Indisponível"
 unavailableHintOffline = "A unidade ou partilha onde este ficheiro se encontra não está ligada. Volte a ligá-la para recuperar alterações."
-unavailableHintPermission = "O Stirling não tem permissão para ler esta localização. Conceda acesso nas Definições do Sistema para recuperar alterações."
+unavailableHintPermission = "O HVH PDF não tem permissão para ler esta localização. Conceda acesso nas Definições do Sistema para recuperar alterações."
 unavailableHintUnknown = "Não é possível aceder a este ficheiro neste momento. A cópia aqui permanece inalterada."
 
 [filesPage.diskState]
@@ -5095,7 +5095,7 @@ placeholder = "Nome da pasta"
 
 [filesPage.folderOrigin]
 diskHint = "Uma pasta montada a partir de um diretório no seu disco"
-serverHint = "Uma pasta armazenada no servidor Stirling"
+serverHint = "Uma pasta armazenada no servidor HVH PDF"
 virtualHint = "Uma pasta que existe apenas neste browser"
 
 [filesPage.moveDialog]
@@ -5119,7 +5119,7 @@ serverHint = "Sincronizada com a sua conta, disponível onde quer que inicie ses
 [filesPage.origin]
 all = "Todas as origens"
 cloud = "Nuvem"
-cloudHint = "Armazenado no servidor Stirling"
+cloudHint = "Armazenado no servidor HVH PDF"
 diskFileHint = "Armazenado no seu computador"
 diskHint = "Um ficheiro na pasta montada no seu disco"
 local = "Local"
@@ -5129,7 +5129,7 @@ sharedHint = "Partilhado consigo via ligação"
 
 [filesPage.processing]
 active = "Pasta de processamento"
-blockedNeedsConnection = "Inicie sessão no Stirling Cloud ou ligue um servidor autoalojado para processar pastas."
+blockedNeedsConnection = "Inicie sessão no HVH PDF Cloud ou ligue um servidor autoalojado para processar pastas."
 edit = "Editar processamento..."
 nothingToRestore = "Não há originais para restaurar - estes ficheiros já são os originais."
 paused = "Processamento em pausa"
@@ -5531,7 +5531,7 @@ invisible = "Invisível (apenas metadados)"
 location = "Localização:"
 logo = "Logótipo:"
 logoHidden = "Sem logótipo"
-logoShown = "Logótipo do Stirling PDF mostrado"
+logoShown = "Logótipo do HVH PDF mostrado"
 participantCount_one = "{{count}} participante selecionado"
 participantCount_other = "{{count}} participantes selecionados"
 participants = "Participantes"
@@ -5582,7 +5582,7 @@ title = "Assinar por qualquer ordem"
 dismiss = "Fechar banner"
 message = "Crie uma conta gratuita para guardar o seu trabalho, aceder a mais funcionalidades e apoiar o projeto."
 signUp = "Registar gratuitamente"
-title = "Está a usar o Stirling PDF como convidado!"
+title = "Está a usar o HVH PDF como convidado!"
 
 [home.addAttachments]
 desc = "Ver, adicionar, extrair, renomear ou eliminar anexos PDF incorporados"
@@ -5761,7 +5761,7 @@ tags = "combinar,juntar,unir,mesclar,mesclar PDFs,combinar PDFs,juntar PDFs,conc
 title = "Juntar"
 
 [home.mobile]
-brandAlt = "Logótipo do Stirling PDF"
+brandAlt = "Logótipo do HVH PDF"
 openFiles = "Abrir ficheiros"
 swipeHint = "Passe para a esquerda ou direita para mudar de vista"
 tools = "Ferramentas"
@@ -5795,7 +5795,7 @@ tags = "organizar,reorganizar,reordenar,dispor páginas,ordenar,mover páginas,e
 title = "Organizar"
 
 [home.pdfTextEditor]
-desc = "Revise e edite exportações JSON do Stirling PDF com edição de texto agrupado e regeneração de PDF"
+desc = "Revise e edite exportações JSON do HVH PDF com edição de texto agrupado e regeneração de PDF"
 tags = "editar texto,modificar texto,alterar texto,editar conteúdo,atualizar texto,reescrever,corrigir,emendar,redline,rever,editor de texto,editor de conteúdo"
 title = "Editor de texto PDF"
 
@@ -5973,7 +5973,7 @@ passwordRequired = "A palavra‑passe é obrigatória"
 signIn = "Iniciar sessão"
 validating = "A validar convite..."
 validationError = "Falha ao validar link de convite"
-welcome = "Bem-vindo ao Stirling PDF"
+welcome = "Bem-vindo ao HVH PDF"
 welcomeSubtitle = "Conclua a configuração da sua conta para começar"
 welcomeTitle = "Foi convidado!"
 
@@ -6020,8 +6020,8 @@ terms = "Termos e Condições"
 title = "Licenças de Terceiros"
 
 [localMode]
-automationUnavailable = "Inicie sessão no Stirling Cloud ou num servidor autoalojado para utilizar pastas de processamento e pipelines."
-toolUnavailable = "Esta ferramenta requer uma conta. Inicie sessão no Stirling Cloud ou ligue-se a um servidor autoalojado para a utilizar."
+automationUnavailable = "Inicie sessão no HVH PDF Cloud ou num servidor autoalojado para utilizar pastas de processamento e pipelines."
+toolUnavailable = "Esta ferramenta requer uma conta. Inicie sessão no HVH PDF Cloud ou ligue-se a um servidor autoalojado para a utilizar."
 
 [localMode.toolPicker]
 message = "Inicie sessão para desbloquear todas as ferramentas."
@@ -6261,7 +6261,7 @@ message = "A autenticação não foi bem-sucedida. Pode fechar esta janela e ten
 title = "Falha de autenticação"
 
 [oauth.success]
-message = "Pode fechar esta janela e voltar ao Stirling PDF."
+message = "Pode fechar esta janela e voltar ao HVH PDF PDF."
 title = "Autenticação bem-sucedida"
 
 [oauthConsent]
@@ -6274,17 +6274,17 @@ loadFailed = "This authorisation request is invalid or has expired. Close this t
 loading = "Loading authorisation request..."
 missingId = "Missing authorisation request. Start the connection from your app and try again."
 redirecting = "A regressar à app..."
-requesting = "{{app}} quer aceder à sua conta Stirling PDF"
+requesting = "{{app}} quer aceder à sua conta HVH PDF"
 scopesIntro = "Isto permitirá a {{app}}:"
 signedInAs = "Sessão iniciada como {{name}}"
 signInButton = "Iniciar sessão para continuar"
-signInPrompt = "Inicie sessão na sua conta Stirling PDF para continuar a ligar a app."
+signInPrompt = "Inicie sessão na sua conta HVH PDF para continuar a ligar a app."
 title = "Authorise access"
 unknownApp = "Uma aplicação de terceiros"
 
 [oauthConsent.access]
 actAsYou = "Agir como o utilizador - tudo o que {{app}} fizer é executado na sua conta e conta para a sua utilização"
-tools = "Usar as suas ferramentas Stirling PDF em seu nome - converter, editar, assinar, proteger e processar os seus documentos"
+tools = "Usar as suas ferramentas HVH PDF em seu nome - converter, editar, assinar, proteger e processar os seus documentos"
 
 [oauthConsent.scope]
 email = "Ver o seu endereço de email"
@@ -6414,26 +6414,26 @@ skipTheTour = "Saltar a visita guiada"
 
 [onboarding.checklist]
 dismiss = "Dispensar"
-title = "Configurar o Stirling PDF"
+title = "Configurar o HVH PDF"
 
 [onboarding.checklist.downloadDesktop]
-description = "Execute o Stirling nativamente no seu computador"
-title = "Transferir o Stirling para Desktop"
+description = "Execute o HVH PDF nativamente no seu computador"
+title = "Transferir o HVH PDF para Desktop"
 
 [onboarding.checklist.inviteTeam]
 description = "Colabore com a sua equipa"
 title = "Convidar membros da equipa"
 
 [onboarding.checklist.setDefaultApp]
-description = "Abrir ficheiros PDF no Stirling PDF"
-title = "Tornar o Stirling a sua predefinição"
+description = "Abrir ficheiros PDF no HVH PDF"
+title = "Tornar o HVH PDF a sua predefinição"
 
 [onboarding.checklist.takeTour]
-description = "Veja como o Stirling funciona numa visita guiada rápida"
+description = "Veja como o HVH PDF funciona numa visita guiada rápida"
 title = "Fazer a visita guiada"
 
 [onboarding.desktopInstall]
-body = "O Stirling funciona melhor como aplicação de desktop. Pode usá-lo offline, aceder a documentos mais rapidamente e fazer edições localmente no seu computador."
+body = "O HVH PDF funciona melhor como aplicação de desktop. Pode usá-lo offline, aceder a documentos mais rapidamente e fazer edições localmente no seu computador."
 selectOs = "Selecione o sistema operativo"
 title = "Transferir"
 titleWithOs = "Transferir para {{osLabel}}"
@@ -6441,7 +6441,7 @@ titleWithOs = "Transferir para {{osLabel}}"
 [onboarding.desktopWelcome]
 body = "Há muitas alterações novas para explorar, incluindo <strong>Chat de Agente</strong>, <strong>classificação</strong> automática de documentos e muito mais."
 freeLine = "O editor agora é <free>completamente gratuito</free>."
-title = "Bem-vindo ao Stirling <product>Desktop</product>"
+title = "Bem-vindo ao HVH PDF <product>Desktop</product>"
 
 [onboarding.mfa]
 authenticationCode = "Código de autenticação"
@@ -6462,21 +6462,21 @@ success = "A MFA foi ativada. Pode agora continuar."
 title = "Configuração de autenticação multifator"
 
 [onboarding.planOverview]
-adminBodyLoginDisabled = "Depois de ativar o modo de login, pode gerir utilizadores, configurar definições e monitorizar a saúde do servidor. As primeiras <strong>{{freeTierLimit}}</strong> pessoas no seu servidor podem usar o Stirling gratuitamente."
-adminBodyLoginEnabled = "Como administrador, pode gerir utilizadores, configurar definições e monitorizar a saúde do servidor. As primeiras <strong>{{freeTierLimit}}</strong> pessoas no seu servidor podem usar o Stirling gratuitamente."
+adminBodyLoginDisabled = "Depois de ativar o modo de login, pode gerir utilizadores, configurar definições e monitorizar a saúde do servidor. As primeiras <strong>{{freeTierLimit}}</strong> pessoas no seu servidor podem usar o HVH PDF gratuitamente."
+adminBodyLoginEnabled = "Como administrador, pode gerir utilizadores, configurar definições e monitorizar a saúde do servidor. As primeiras <strong>{{freeTierLimit}}</strong> pessoas no seu servidor podem usar o HVH PDF gratuitamente."
 adminTitle = "Visão geral do administrador"
 userBody = "Convide colegas de equipa, atribua funções e mantenha os documentos organizados num espaço de trabalho seguro. Ative o modo de login quando estiver pronto para crescer além do uso a solo."
 userTitle = "Visão geral do plano"
 
 [onboarding.processorIntro]
-body = "O Stirling agora executa <strong>Políticas</strong> — regras automatizadas que classificam, protegem e processam todos os documentos quando chegam. Configure-as e monitorize as execuções no <strong>Processor</strong>."
+body = "O HVH PDF agora executa <strong>Políticas</strong> — regras automatizadas que classificam, protegem e processam todos os documentos quando chegam. Configure-as e monitorize as execuções no <strong>Processor</strong>."
 cta = "Conheça o Processor"
-title = "Conheça o Stirling Processor"
+title = "Conheça o HVH PDF Processor"
 
 [onboarding.saas.freeEditor]
 freeLine = "O editor é agora <free>completamente gratuito</free>."
 premium = "Adicionámos muitas funcionalidades novas, incluindo <strong>Políticas</strong> e <strong>Agent Chat</strong>."
-title = "Bem-vindo ao Stirling"
+title = "Bem-vindo ao HVH PDF"
 
 [onboarding.saas.team]
 addButton = "Adicionar"
@@ -6497,20 +6497,20 @@ roleUser = "Utilizador"
 title = "Verificação de segurança"
 
 [onboarding.serverLicense]
-freeBody = "A nossa licença <strong>Open-Core</strong> inclui <strong>OAuth SSO</strong> e até <strong>{{freeTierLimit}}</strong> utilizadores gratuitamente. Para crescer sem interrupções, recomendamos o plano Stirling Team — <strong>100 utilizadores</strong> por 99 $/mês."
+freeBody = "A nossa licença <strong>Open-Core</strong> inclui <strong>OAuth SSO</strong> e até <strong>{{freeTierLimit}}</strong> utilizadores gratuitamente. Para crescer sem interrupções, recomendamos o plano HVH PDF Team — <strong>100 utilizadores</strong> por 99 $/mês."
 freeTitle = "Plano Team"
-overLimitBody = "O nosso licenciamento permite até <strong>{{freeTierLimit}}</strong> utilizadores gratuitamente. Tem <strong>{{overLimitUserCopy}}</strong> utilizadores Stirling. Para continuar sem interrupções, atualize para o plano Stirling Team - <strong>100 utilizadores</strong>, edição de texto PDF e controlo administrativo completo por $99/mês."
+overLimitBody = "O nosso licenciamento permite até <strong>{{freeTierLimit}}</strong> utilizadores gratuitamente. Tem <strong>{{overLimitUserCopy}}</strong> utilizadores HVH PDF. Para continuar sem interrupções, atualize para o plano HVH PDF Team - <strong>100 utilizadores</strong>, edição de texto PDF e controlo administrativo completo por $99/mês."
 overLimitTitle = "Plano Team necessário"
 seePlans = "Ver planos →"
 upgrade = "Atualizar agora →"
 
 [onboarding.tourOverview]
-body = "O Stirling PDF V2 inclui dezenas de ferramentas e um layout renovado. Faça uma visita rápida para ver o que mudou e onde encontrar as funcionalidades de que precisa."
+body = "O HVH PDF V2 inclui dezenas de ferramentas e um layout renovado. Faça uma visita rápida para ver o que mudou e onde encontrar as funcionalidades de que precisa."
 title = "Visão geral da visita guiada"
 
 [onboarding.welcomeSlide]
-body = "O Stirling PDF está agora pronto para equipas de todas as dimensões. Esta atualização inclui um novo layout, poderosas capacidades de administração e a funcionalidade mais pedida - <strong>Editar Texto</strong>."
-title = "Bem-vindo ao Stirling"
+body = "O HVH PDF está agora pronto para equipas de todas as dimensões. Esta atualização inclui um novo layout, poderosas capacidades de administração e a funcionalidade mais pedida - <strong>Editar Texto</strong>."
+title = "Bem-vindo ao HVH PDF"
 
 [onboarding.whatsNew]
 activeFilesView = "Use Ficheiros Ativos para ver tudo o que tem aberto e escolher em que trabalhar."
@@ -6597,7 +6597,7 @@ check = "Verificar novamente"
 checkAccount = "Verificar conta"
 chooseEmail = "Escolha a conta deles em {{team}}, ou introduza um email para os convidar."
 close = "Fechar diálogo de transferência"
-cloudAccount = "Conta Stirling"
+cloudAccount = "Conta HVH PDF"
 cloudScopeStyled = "<user>{{name}}</user> irá gerir {{team}}, os seus membros e a faturação."
 cloudTargetChanged = "Escolha outro membro da nuvem. Esta conta já não é elegível para a transferência."
 confirm = "Compreendo as alterações de acesso e propriedade."
@@ -6612,7 +6612,7 @@ inviteAddress = "Convidar <account>{{email}}</account> para {{team}}."
 inviteBlocked = "Não foi possível enviar o convite. Verifique os lugares disponíveis na equipa e se o destinatário já tem uma subscrição paga."
 linkChanged = "A ligação à nuvem do servidor mudou. Peça ao operador do servidor para restaurar a ligação original antes de retomar."
 linkedServerCount = "{{count}} servidores ligados"
-linkRevoked = "A ligação à nuvem deste servidor já não é válida. Cancele a transferência e, em seguida, volte a ligar a sua conta Stirling nas definições. A propriedade não será alterada."
+linkRevoked = "A ligação à nuvem deste servidor já não é válida. Cancele a transferência e, em seguida, volte a ligar a sua conta HVH PDF nas definições. A propriedade não será alterada."
 localScope = "Eles serão proprietários deste servidor e irão gerir a faturação e as ligações à nuvem. Mantém o acesso de administrador, mas perde o acesso a essas definições."
 membershipDetails = "Detalhes de adesão à equipa"
 membershipFirst = "Devem juntar-se à equipa antes de poder confirmar a transferência."
@@ -6940,7 +6940,7 @@ benefit1Body = "encadear ferramentas, agendar execuções, processar em lote"
 benefit1Title = "Pipelines de automação"
 benefit2Body = "summarise, classify, redact, AI-OCR"
 benefit2Title = "Ferramentas AI"
-benefit3Body = "chamar qualquer endpoint Stirling programaticamente"
+benefit3Body = "chamar qualquer endpoint HVH PDF programaticamente"
 benefit3Title = "Acesso API"
 button = "Ativar Processor →"
 reassurance = "Sem mínimo · Defina um limite de $0 para testar · Cancele a qualquer momento"
@@ -7030,7 +7030,7 @@ editorLabel = "Editor de PDF"
 login = "Iniciar sessão"
 manualToolsPromo = "Ferramentas manuais de PDF gratuitas ilimitadas"
 processorLabel = "Processador de PDF"
-processorTitle = "Crie uma conta para desbloquear o melhor do Stirling"
+processorTitle = "Crie uma conta para desbloquear o melhor do HVH PDF"
 readerLabel = "Leitor de PDF"
 
 [payg.spendCapMeter]
@@ -7070,7 +7070,7 @@ usdNote = "Estimado em USD. Pode ajustar o seu limite a qualquer momento após s
 [payg.upgrade.checkout]
 capValue = "{{symbol}}{{amount}} / mês"
 edit = "Editar"
-help = "O Stripe trata dos dados do seu cartão. O Stirling nunca os vê."
+help = "O Stripe trata dos dados do seu cartão. O HVH PDF nunca os vê."
 loading = "A carregar checkout…"
 noCap = "Sem limite"
 title = "Adicione o seu método de pagamento"
@@ -7078,7 +7078,7 @@ title = "Adicione o seu método de pagamento"
 [payg.upgrade.help]
 aiBody = "summarise, classify, redact, AI-OCR"
 aiTitle = "Ferramentas AI"
-apiBody = "acesso programático a qualquer endpoint Stirling"
+apiBody = "acesso programático a qualquer endpoint HVH PDF"
 apiTitle = "Chamadas API"
 automationBody = "ferramentas encadeadas ou execuções agendadas que não precisam de cliques"
 automationTitle = "Pipelines de automação"
@@ -8000,35 +8000,35 @@ pdfa-3b = "PDF/A-3b"
 ownerRequired = "Apenas o proprietário da organização pode associar ou desvincular este servidor."
 
 [portal.accountLink.card]
-billingNote = "Este servidor partilha a franquia de processamento da sua equipa no Stirling Cloud."
-connectDescription = "Ligue este servidor para utilizar a permissão de processamento da sua equipa no Stirling Cloud."
-disconnectBody = "Este servidor deixará de utilizar a permissão de processamento da sua equipa no Stirling Cloud. Os seus ficheiros locais permanecem neste servidor. Para ligar novamente, siga os passos originais de ligação."
+billingNote = "Este servidor partilha a franquia de processamento da sua equipa no HVH PDF Cloud."
+connectDescription = "Ligue este servidor para utilizar a permissão de processamento da sua equipa no HVH PDF Cloud."
+disconnectBody = "Este servidor deixará de utilizar a permissão de processamento da sua equipa no HVH PDF Cloud. Os seus ficheiros locais permanecem neste servidor. Para ligar novamente, siga os passos originais de ligação."
 disconnectTitle = "Desligar esta instância?"
 eyebrow = "Esta instância"
-linkButton = "Ligar a sua conta Stirling"
+linkButton = "Ligar a sua conta HVH PDF"
 loading = "A verificar ligação da conta"
 notLinked = "Não ligado"
-signedInAs = "Sessão iniciada no Stirling Cloud como"
+signedInAs = "Sessão iniciada no HVH PDF Cloud como"
 statusError = "Não foi possível verificar a ligação da conta"
-title = "Stirling Cloud"
+title = "HVH PDF Cloud"
 unlink = "Desligar esta instância"
 
 [portal.accountLink.card.error]
 title = "Não foi possível atualizar a ligação"
 
 [portal.accountLink.card.loginNotConfigured]
-description = "Peça ao administrador do servidor para ativar a ligação ao Stirling Cloud."
+description = "Peça ao administrador do servidor para ativar a ligação ao HVH PDF Cloud."
 title = "Ligação de conta indisponível"
 
 [portal.accountLink.connect]
-adminRequired = "Peça ao administrador do servidor para abrir Utilização e faturação e associar uma conta Stirling para obter mais créditos mensais. As ferramentas manuais de PDF continuam disponíveis."
+adminRequired = "Peça ao administrador do servidor para abrir Utilização e faturação e associar uma conta HVH PDF para obter mais créditos mensais. As ferramentas manuais de PDF continuam disponíveis."
 adminTitle = "Peça ao administrador do servidor"
 close = "Fechar"
 copied = "Copiado"
 copyAdminMessage = "Copiar mensagem para o administrador"
-exhaustedLede = "Este servidor utilizou os seus créditos gratuitos do mês. Associe uma conta Stirling nova ou existente para aceder à permissão mensal da sua equipa."
+exhaustedLede = "Este servidor utilizou os seus créditos gratuitos do mês. Associe uma conta HVH PDF nova ou existente para aceder à permissão mensal da sua equipa."
 notNow = "Agora não"
-start = "Ligar conta Stirling"
+start = "Ligar conta HVH PDF"
 step = "Passo {{current}} de {{total}}"
 
 [portal.accountLink.connect.benefits]
@@ -8042,9 +8042,9 @@ teamsDetail = "Adicione mais utilizadores com um plano Team pago"
 teamsLabel = "Equipas maiores"
 
 [portal.accountLink.connect.callback]
-linkedNotSignedIn = "Não tem sessão iniciada no Stirling neste browser, pelo que utilização e faturação lhe pedirão para iniciar sessão."
+linkedNotSignedIn = "Não tem sessão iniciada no HVH PDF neste browser, pelo que utilização e faturação lhe pedirão para iniciar sessão."
 retry = "Tentar novamente"
-signedInAnyway = "Tem sessão iniciada no Stirling, pelo que a faturação e a utilização serão carregadas. Apenas a ligação do servidor está incompleta."
+signedInAnyway = "Tem sessão iniciada no HVH PDF, pelo que a faturação e a utilização serão carregadas. Apenas a ligação do servidor está incompleta."
 working = "A concluir a ligação."
 
 [portal.accountLink.connect.callback.expired]
@@ -8060,7 +8060,7 @@ body = "Este pedido foi recusado ou já foi utilizado. Inicie outro se não era 
 title = "Ligação não concluída"
 
 [portal.accountLink.connect.callback.unfinished]
-body = "O Stirling não confirmou a ligação. Normalmente, isto é temporário."
+body = "O HVH PDF não confirmou a ligação. Normalmente, isto é temporário."
 title = "Ainda não terminado"
 
 [portal.accountLink.connect.done]
@@ -8071,23 +8071,23 @@ creditsBarLabel = "Créditos gratuitos restantes"
 creditsSuffix = "de {{allowance}} créditos gratuitos restantes"
 cta = "Concluído"
 inviteTeam = "Convidar a sua equipa"
-lede = "Este servidor está agora associado à sua conta Stirling."
+lede = "Este servidor está agora associado à sua conta HVH PDF."
 pendingTitle = "Quase lá"
 switchOnProcessor = "Ativar o Processador"
 title = "Ligado"
 
 [portal.accountLink.connect.handoff]
-opening = "A abrir o início de sessão no Stirling..."
-reauthLede = "A sua sessão Stirling expirou. Iniciar sessão novamente mantém a utilização e a faturação visíveis. Este servidor permanece ligado de qualquer forma."
+opening = "A abrir o início de sessão no HVH PDF..."
+reauthLede = "A sua sessão HVH PDF expirou. Iniciar sessão novamente mantém a utilização e a faturação visíveis. Este servidor permanece ligado de qualquer forma."
 title = "A ligar"
 
 [portal.accountLink.connectionNotice]
-expiredBody = "Este servidor não conseguiu contactar o Stirling Cloud dentro do limite offline permitido. As funcionalidades de Equipa suportadas pela Cloud e o trabalho do Processador estão em pausa. Os dados existentes e os direitos da licença instalada são preservados. O acesso regressa automaticamente após uma ligação bem-sucedida confirmar o seu plano."
+expiredBody = "Este servidor não conseguiu contactar o HVH PDF Cloud dentro do limite offline permitido. As funcionalidades de Equipa suportadas pela Cloud e o trabalho do Processador estão em pausa. Os dados existentes e os direitos da licença instalada são preservados. O acesso regressa automaticamente após uma ligação bem-sucedida confirmar o seu plano."
 expiredTitle = "Acesso à Cloud em pausa"
 offlineBody = "O seu último plano confirmado permanece disponível até {{deadline}}. Restaure a ligação deste servidor antes dessa data para evitar pausar funcionalidades e processamento suportados pela Cloud."
-offlineTitle = "Stirling Cloud inacessível"
+offlineTitle = "HVH PDF Cloud inacessível"
 retry = "Verificar ligação"
-revokedBody = "O Stirling Cloud rejeitou esta ligação de conta. Volte a ligar a conta nas Definições para restaurar as funcionalidades suportadas pela Cloud elegíveis."
+revokedBody = "O HVH PDF Cloud rejeitou esta ligação de conta. Volte a ligar a conta nas Definições para restaurar as funcionalidades suportadas pela Cloud elegíveis."
 revokedTitle = "Ligação da conta revogada"
 
 [portal.accountLink.failure]
@@ -8116,17 +8116,17 @@ callbackMismatch = "O endereço frontend configurado deste servidor não corresp
 cancel = "Cancelar"
 continueReauth = "Iniciar sessão novamente"
 exhaustedTitle = "Mantenha os seus fluxos de trabalho em execução"
-identity = "Conta Stirling"
-linkTitle = "Ligar a sua conta Stirling"
-noAuthorizeUrl = "O Stirling não devolveu um local para continuar. Tente novamente daqui a pouco."
-startFailed = "Não foi possível contactar o Stirling para iniciar a ligação. Verifique o acesso de rede de saída deste servidor e tente novamente."
+identity = "Conta HVH PDF"
+linkTitle = "Ligar a sua conta HVH PDF"
+noAuthorizeUrl = "O HVH PDF não devolveu um local para continuar. Tente novamente daqui a pouco."
+startFailed = "Não foi possível contactar o HVH PDF para iniciar a ligação. Verifique o acesso de rede de saída deste servidor e tente novamente."
 transferPending = "Está pendente uma transferência de propriedade. Aceda a Definições → Utilizadores para a concluir ou cancelar e, em seguida, tente associar novamente."
 
 [portal.accountLink.modal.loginNotConfigured]
 after = "para que este servidor possa concluir a ligação quando voltar."
 and = "e"
 before = "Defina"
-title = "Ligação Stirling não configurada"
+title = "Ligação HVH PDF não configurada"
 
 [portal.accountLink.notice]
 loadFailed = "Não foi possível carregar a janela de ligação de conta."
@@ -8136,11 +8136,11 @@ openFailed = "Não foi possível abrir o seu navegador. Abra Utilização e fatu
 instancesSub = "Servidores autoalojados ligados à mesma equipa."
 instancesTitle = "Instâncias ligadas"
 manageCloud = "Gerir em stirling.com"
-otherInstancesSub = "Outros servidores autoalojados ligados à mesma equipa no Stirling Cloud."
+otherInstancesSub = "Outros servidores autoalojados ligados à mesma equipa no HVH PDF Cloud."
 otherInstancesTitle = "Outras instâncias ligadas"
 revokeError = "Não foi possível revogar a instância"
 sessionRequired = "As instâncias ligadas aparecerão depois de renovar o acesso à faturação."
-sub = "Gerir a ligação deste servidor à sua conta Stirling Cloud."
+sub = "Gerir a ligação deste servidor à sua conta HVH PDF Cloud."
 
 [portal.accountLink.panel.loadError]
 forbidden = "Apenas o proprietário da equipa pode gerir instâncias ligadas."
@@ -8163,7 +8163,7 @@ viewAll = "Ver todas as pipelines"
 
 [portal.accountLink.rail]
 adminCta = "Como obter mais créditos"
-adminSub = "Peça ao administrador do seu servidor para associar uma conta Stirling para obter mais créditos. As ferramentas PDF manuais continuam disponíveis."
+adminSub = "Peça ao administrador do seu servidor para associar uma conta HVH PDF para obter mais créditos. As ferramentas PDF manuais continuam disponíveis."
 exhaustedCta = "Associar conta para obter mais créditos"
 exhaustedSub = "Associe para créditos mensais, faturação partilhada e a opção de crescer com um plano Team."
 exhaustedTitle = "Os créditos gratuitos deste servidor esgotaram"
@@ -8177,9 +8177,9 @@ malformed = "Não foi possível verificar esta resposta de início de sessão. C
 malformedTitle = "Não foi possível verificar o início de sessão"
 rejected = "Este pedido de início de sessão foi recusado ou já foi utilizado. Tente novamente para renovar o acesso à faturação."
 rejectedTitle = "Início de sessão não concluído"
-retry = "O Stirling não conseguiu concluir a renovação do acesso à faturação. Tente novamente daqui a pouco; o seu servidor continua ligado."
+retry = "O HVH PDF não conseguiu concluir a renovação do acesso à faturação. Tente novamente daqui a pouco; o seu servidor continua ligado."
 retryTitle = "Acesso à faturação não restaurado"
-success = "O seu acesso à faturação foi renovado. Este servidor continua ligado à mesma conta Stirling."
+success = "O seu acesso à faturação foi renovado. Este servidor continua ligado à mesma conta HVH PDF."
 title = "Renovar acesso à faturação"
 working = "A restaurar acesso à faturação."
 
@@ -8193,7 +8193,7 @@ close = "Fechar assistente"
 error = "Não foi possível contactar o assistente."
 errorWithDetail = "Não foi possível contactar o assistente: {{detail}}"
 inputAriaLabel = "Perguntar ao assistente"
-inputPlaceholder = "Pergunte sobre Stirling…"
+inputPlaceholder = "Pergunte sobre HVH PDF…"
 open = "Abrir assistente"
 send = "Enviar"
 title = "Assistente"
@@ -8238,7 +8238,7 @@ title = "Defina o seu limite de gastos"
 [portal.billing.checkout.card]
 fields = "Número do cartão · MM / AA · CVC · ZIP"
 label = "Dados do cartão"
-note = "Dados do cartão recolhidos pela Stripe. O Stirling nunca armazena PAN ou CVC."
+note = "Dados do cartão recolhidos pela Stripe. O HVH PDF nunca armazena PAN ou CVC."
 
 [portal.billing.checkout.error]
 title = "Não foi possível iniciar o checkout"
@@ -8322,7 +8322,7 @@ pdfsUsed_one = "{{count}} PDF processado"
 pdfsUsed_other = "{{count}} PDFs processados"
 period = "Período do acordo: {{start}} – {{end}}"
 sub = "Implementação air-gapped, SCIM, residência de dados, SLAs de disponibilidade e um acordo à medida."
-title = "Está a executar o Stirling num ambiente regulado?"
+title = "Está a executar o HVH PDF num ambiente regulado?"
 trial = "Teste de {{days}} dias · termina em {{date}}"
 usersAgreed = "{{used}} / {{agreed}} utilizadores acordados"
 usersOver_one = "{{count}} utilizador acima da quantidade acordada"
@@ -8472,7 +8472,7 @@ spendAgainstLimit = "{{spend}} de {{cap}} medidos neste ciclo"
 [portal.billing.seats]
 awaitingSync = "A aguardar a sincronização diária; ainda não incluído no total da frota."
 breakdown = "Onde os utilizadores são contabilizados"
-cloud = "Stirling Cloud"
+cloud = "HVH PDF Cloud"
 deployment = "Servidor associado"
 lastReported = "Reportado em {{date}}"
 live = "Contagem de utilizadores em tempo real"
@@ -8604,7 +8604,7 @@ description = "Onde os documentos processados ficam - um bucket, uma drive, um t
 label = "Ficheiro e anexar"
 
 [portal.connections.commonFields.accessToken]
-helperText = "O Stirling armazena isto encriptado e nunca volta a mostrá-lo."
+helperText = "O HVH PDF armazena isto encriptado e nunca volta a mostrá-lo."
 label = "Token de acesso"
 
 [portal.connections.commonFields.apiKey]
@@ -9148,7 +9148,7 @@ retry = "Tentar novamente"
 title = "Algo correu mal nesta página"
 
 [portal.failures]
-closedBySystem = "Stirling"
+closedBySystem = "HVH PDF"
 noMatches = "Nada corresponde aos filtros atuais"
 occurrences = "{{count}} ocorrências"
 searchPlaceholder = "Pesquisar problemas, utilizadores e erros"
@@ -9260,7 +9260,7 @@ description = "Falta software neste servidor de que o passo necessita, pelo que 
 title = "Software não instalado"
 
 [portal.failures.kind.unknown]
-description = "Algo correu mal que o Stirling ainda não reconhece."
+description = "Algo correu mal que o HVH PDF ainda não reconhece."
 title = "Problema não reconhecido"
 
 [portal.failures.log]
@@ -9298,7 +9298,7 @@ guide = "Abrir o guia {{name}}"
 openInBrowser = "Abrir no navegador em vez disso"
 sectionDesktop = "Aplicação de desktop"
 sectionSelfHosted = "Autoalojado"
-title = "Instalar o Stirling PDF Editor"
+title = "Instalar o HVH PDF Editor"
 
 [portal.home.download.docker]
 detailBody = "Execute a imagem oficial no seu servidor."
@@ -9380,7 +9380,7 @@ usageMonth = "Utilização este mês"
 usageToday = "Utilização hoje"
 
 [portal.infrastructure.apiKeys.empty]
-description = "Crie uma chave para começar a chamar a Stirling API."
+description = "Crie uma chave para começar a chamar a HVH PDF API."
 title = "Ainda não há chaves API"
 
 [portal.infrastructure.apiKeys.error]
@@ -9470,7 +9470,7 @@ done = "Concluído"
 keyNameLabel = "Nome da chave"
 keyNamePlaceholder = "ex.: Ingestão de produção"
 secretKeyCaption = "Chave secreta"
-secretWarning = "Guarde isto num gestor de segredos. O Stirling guarda apenas um hash, por isso não há forma de o recuperar mais tarde."
+secretWarning = "Guarde isto num gestor de segredos. O HVH PDF guarda apenas um hash, por isso não há forma de o recuperar mais tarde."
 subtitle = "Dê um nome à chave para a poder reconhecer mais tarde. Pode revogá-la a qualquer momento."
 subtitleCreated = "Copie este segredo agora — não será mostrado novamente."
 title = "Criar chave API"
@@ -9654,7 +9654,7 @@ connectionCount_one = "{{count}} ligação"
 connectionCount_other = "{{count}} ligações"
 customApi = "API personalizada"
 searchPlaceholder = "Pesquisar integrações"
-subtitle = "Tudo com que o Stirling pode comunicar. As credenciais são criadas aqui uma vez e depois referenciadas por fontes, políticas e pipelines."
+subtitle = "Tudo com que o HVH PDF pode comunicar. As credenciais são criadas aqui uma vez e depois referenciadas por fontes, políticas e pipelines."
 title = "Integrações"
 typedName = "Nome de {{tool}}"
 
@@ -10339,8 +10339,8 @@ saveFailed = "Não foi possível guardar a pipeline. Tente novamente."
 
 [portal.policies.wizard.locations]
 aiSettings = "Abrir definições de IA"
-builtin = "Base de conhecimento Stirling"
-builtinHelp = "Indexa fragmentos pesquisáveis no Stirling e devolve o PDF processado ao destino abaixo. Deve ser configurado um fornecedor de embeddings nas definições de IA."
+builtin = "Base de conhecimento HVH PDF"
+builtinHelp = "Indexa fragmentos pesquisáveis no HVH PDF e devolve o PDF processado ao destino abaixo. Deve ser configurado um fornecedor de embeddings nas definições de IA."
 checking = "A verificar disponibilidade de ingestão..."
 chooseOutput = "Escolha um destino de saída ativado antes de guardar."
 chooseSource = "Escolha de onde vêm os documentos"
@@ -10432,7 +10432,7 @@ title = "Ainda sem fluxo"
 
 [portal.processorFlow.sources]
 comingSoonTag = "Ligar"
-editor = "Editor Stirling PDF"
+editor = "Editor HVH PDF"
 heading = "Fontes"
 perDay = "{{n}} / 24h"
 
@@ -10449,7 +10449,7 @@ title = "Aprovisionamento"
 agreeCta = "Assinar acordo"
 confidential = "Confidencial"
 confirm = "Li e concordo com este Acordo, e declaro que estou autorizado a assiná-lo em nome da organização acima indicada."
-docName = "Contrato Stirling Enterprise"
+docName = "Contrato HVH PDF Enterprise"
 docSub = "MSA, Formulário de Encomenda, EULA e DPA, combinados numa assinatura."
 download = "Transferir"
 downloadDraftError = "Não foi possível gerar o PDF do contrato - o renderizador de documentos está indisponível. Tente novamente em breve ou contacte o suporte."
@@ -10485,7 +10485,7 @@ contactName = "Nome do contacto"
 contactNamePlaceholder = "Jane Doe"
 continue = "Continuar"
 done = "Concluído"
-eula = "Li e aceito o EULA do Stirling Enterprise. Este rege o acordo gerado a partir desta proposta."
+eula = "Li e aceito o EULA do HVH PDF Enterprise. Este rege o acordo gerado a partir desta proposta."
 generate = "Gerar proposta"
 indemnification = "Proteção de IP reforçada"
 indemnificationSub = "Estende a nossa defesa de IP a reivindicações de patentes. A indemnização básica por direitos de autor, marcas comerciais e segredos comerciais está incluída gratuitamente."
@@ -10583,7 +10583,7 @@ eyebrowCompany = "{{company}} Enterprise"
 inviteTeammates = "Convidar colegas de equipa"
 licenseKey = "Chave de licença"
 liveSub = "A sua organização está provisionada e a sua licença está ativa."
-liveTitle = "Está em direto no Stirling Enterprise"
+liveTitle = "Está em direto no HVH PDF Enterprise"
 next = "Seguinte: {{stage}}"
 open = "Abrir aprovisionamento"
 scheduleCall = "Agendar uma chamada"
@@ -10619,7 +10619,7 @@ gatingAction = "Aceitar a sua proposta"
 label = "Proposta"
 
 [portal.procurement.journeySteps.trial]
-blurb = "Avalie o Stirling com os seus documentos e fluxos de trabalho."
+blurb = "Avalie o HVH PDF com os seus documentos e fluxos de trabalho."
 gatingAction = "Crie a sua proposta"
 label = "Teste"
 
@@ -10636,14 +10636,14 @@ trialFileHint = "Este é o seu ficheiro de licença de avaliação. Assim que o 
 
 [portal.procurement.link]
 cta = "Associar conta"
-description = "O aprovisionamento funciona na sua conta Stirling associada: é assim que provisionamos o teste, calculamos o preço da sua proposta e iniciamos a faturação. Associe uma conta para começar."
+description = "O aprovisionamento funciona na sua conta HVH PDF associada: é assim que provisionamos o teste, calculamos o preço da sua proposta e iniciamos a faturação. Associe uma conta para começar."
 eyebrow = "Enterprise"
 title = "Associe a sua conta para começar"
 
 [portal.procurement.live]
 description = "A sua subscrição está ativa e a sua licença foi emitida. A sua equipa está provisionada e a faturação foi iniciada."
 eyebrow = "Ativo"
-title = "Está ativo no Stirling Enterprise"
+title = "Está ativo no HVH PDF Enterprise"
 
 [portal.procurement.milestone]
 downloadError = "Ainda não foi possível fazer download do PDF da proposta — tente novamente dentro de momentos."
@@ -10678,11 +10678,11 @@ airgapSub = "Selado, sem saída"
 back = "Voltar"
 businessName = "Nome da empresa"
 businessNamePlaceholder = "Acme Corp"
-cloud = "Stirling Cloud"
+cloud = "HVH PDF Cloud"
 cloudSub = "Gerido, início mais rápido"
 continue = "Continuar"
 deployment = "Onde deve ser implementado?"
-eula = "Concordo com o EULA e os Termos Comerciais do Stirling."
+eula = "Concordo com o EULA e os Termos Comerciais do HVH PDF."
 fullName = "Nome completo"
 fullNamePlaceholder = "O seu nome"
 invites = "Convidar colegas de equipa · opcional"
@@ -10721,7 +10721,7 @@ account-link = "Ligação de conta"
 [portal.shell.sidebar]
 appEditor = "Editor"
 appProcessor = "Processador"
-linkAccount = "Associar conta Stirling"
+linkAccount = "Associar conta HVH PDF"
 primaryNav = "Navegação principal"
 
 [portal.shell.topbar]
@@ -10731,7 +10731,7 @@ search = "Pesquisar"
 
 [portal.sources]
 processingModeHelp = "Track mantém os originais e processa cada versão uma vez. Snapshot mantém os originais e processa-os em cada execução. Consume elimina os originais após a entrega bem-sucedida."
-subtitle = "Ligações de entrada reutilizáveis que alimentam documentos no Stirling. Configure uma origem uma vez e, em seguida, referencie-a a partir de qualquer número de pipelines."
+subtitle = "Ligações de entrada reutilizáveis que alimentam documentos no HVH PDF. Configure uma origem uma vez e, em seguida, referencie-a a partir de qualquer número de pipelines."
 title = "Origens"
 
 [portal.sources.actions]
@@ -10952,15 +10952,15 @@ adminOnly = "Os créditos mensais deste servidor são partilhados por todos nele
 barAria = "Créditos gratuitos restantes"
 capSuffix_one = "de {{allowance}} crédito gratuito restante este mês"
 capSuffix_other = "de {{allowance}} créditos gratuitos restantes este mês"
-connect = "Ligar uma conta Stirling"
+connect = "Ligar uma conta HVH PDF"
 connectBody = "A ligação adiciona uma segunda quota mensal, aumenta o número de utilizadores que este servidor pode ter e ativa o Processador."
-connectTitle = "Este servidor não tem conta Stirling"
+connectTitle = "Este servidor não tem conta HVH PDF"
 loadError = "Não foi possível ler a utilização de créditos deste servidor. Tente novamente dentro de momentos."
 loadErrorTitle = "Não foi possível carregar a utilização de créditos"
 resets = "Reinicia a {{date}}"
 
 [portal.usage.sessionExpired]
-body = "A sessão da sua conta Stirling expirou. Inicie sessão novamente para ver a faturação — a sua instância permanece associada."
+body = "A sessão da sua conta HVH PDF expirou. Inicie sessão novamente para ver a faturação — a sua instância permanece associada."
 
 [portal.users]
 title = "Utilizadores"
@@ -11285,7 +11285,7 @@ files = "Fich."
 account = "Conta"
 docs = "Documentação"
 editor = "Editor"
-home = "Stirling"
+home = "HVH PDF"
 invite = "Convidar"
 landmark = "Navegação rápida"
 noProcessorAccess = "Peça acesso ao processador a um administrador"
@@ -11710,7 +11710,7 @@ yd = "Jardas (yd)"
 back = "Voltar"
 continue = "Continuar"
 subtitle = "Escolha onde é executado."
-title = "Onde pretende executar o Stirling?"
+title = "Onde pretende executar o HVH PDF?"
 
 [runLocation.choice.browser]
 description = "A aplicação web."
@@ -11902,8 +11902,8 @@ hideTools = "Ocultar ferramentas indisponíveis ▴"
 messageNoFallback = "As ferramentas ficam indisponíveis até o seu servidor voltar a estar online."
 messageWithFallback = "Algumas ferramentas requerem ligação ao servidor."
 showTools = "Ver ferramentas indisponíveis ▾"
-title = "O seu servidor Stirling-PDF está inacessível"
-toolNotAvailableLocally = "O seu servidor Stirling-PDF está offline e \"{{endpoint}}\" não está disponível no backend local."
+title = "O seu servidor HVH PDF está inacessível"
+toolNotAvailableLocally = "O seu servidor HVH PDF está offline e \"{{endpoint}}\" não está disponível no backend local."
 
 [session]
 expired = "A sua sessão expirou. Por favor atualize a página e tente novamente."
@@ -11941,7 +11941,7 @@ storageSharing = "Armazenamento de Ficheiros e Partilha"
 systemSettings = "Definições do sistema"
 
 [settings.connectedInstances]
-confirmBody = "Isto revoga o acesso da instância à sua equipa no Stirling Cloud. Não elimina ficheiros locais nem remove a utilização já registada. Para voltar a ligar, siga os passos de ligação originais na instância."
+confirmBody = "Isto revoga o acesso da instância à sua equipa no HVH PDF Cloud. Não elimina ficheiros locais nem remove a utilização já registada. Para voltar a ligar, siga os passos de ligação originais na instância."
 confirmTitle = "Remover {{name}}?"
 connectedAt = "Ligado: {{date}}"
 connectedDate = "Ligado"
@@ -11975,7 +11975,7 @@ unknown = "Não disponível"
 yourTeam = "A sua equipa"
 
 [settings.connection]
-description = "Trabalhe localmente nesta máquina ou ligue a aplicação a um servidor Stirling."
+description = "Trabalhe localmente nesta máquina ou ligue a aplicação a um servidor HVH PDF."
 localDescription = "Está a utilizar o backend local sem uma conta. Algumas ferramentas que exigem processamento na cloud ou um servidor autoalojado estão indisponíveis."
 logout = "Terminar sessão"
 server = "Servidor"
@@ -11985,12 +11985,12 @@ user = "Sessão iniciada como"
 
 [settings.connection.mode]
 local = "Apenas local"
-saas = "Stirling Cloud"
+saas = "HVH PDF Cloud"
 selfhosted = "Autoalojado"
 
 [settings.developer]
 apiKeys = "Chaves API"
-apiKeysDescription = "Chaves pessoais para chamar a Stirling API a partir de scripts e integrações."
+apiKeysDescription = "Chaves pessoais para chamar a HVH PDF API a partir de scripts e integrações."
 title = "Programador"
 
 [settings.general]
@@ -11999,7 +11999,7 @@ autoUnzipFileLimit = "Limite de descompactação automática"
 autoUnzipFileLimitTooltip = "Só descompactar se o ZIP contiver este número de ficheiros ou menos. Aumente para extrair ZIPs maiores."
 autoUnzipTooltip = "Extrai automaticamente ficheiros ZIP devolvidos por operações da API. Desative para manter ZIPs intactos. Isto não afeta fluxos de automação."
 defaultPdfEditor = "Editor PDF predefinido"
-defaultPdfEditorActive = "O Stirling PDF é o seu editor PDF predefinido"
+defaultPdfEditorActive = "O HVH PDF é o seu editor PDF predefinido"
 defaultPdfEditorChecking = "A verificar..."
 defaultPdfEditorInactive = "Outra aplicação está definida como predefinida"
 defaultPdfEditorSet = "Já é predefinido"
@@ -12069,7 +12069,7 @@ updateBehavior = "Comportamento de atualização"
 updateBehaviorDescription = "Escolha se deve perguntar antes de instalar atualizações, instalá-las automaticamente ou ignorar completamente as verificações de atualização."
 updateBehaviorError = "Não foi possível alterar o comportamento de atualização"
 updateBehaviorErrorLocked = "Esta definição está bloqueada pelo seu administrador."
-updateBehaviorLockedDescription = "O seu administrador configurou como o Stirling-PDF lida com as atualizações nesta máquina. Contacte-o para alterar isto."
+updateBehaviorLockedDescription = "O seu administrador configurou como o HVH PDF lida com as atualizações nesta máquina. Contacte-o para alterar isto."
 updateBehaviorSaved = "Comportamento de atualização guardado."
 versionMismatch = "A sua aplicação de desktop e o servidor estão a executar versões diferentes. Atualize ambos para a mesma versão para evitar problemas de compatibilidade."
 viewDetails = "Ver detalhes"
@@ -12161,7 +12161,7 @@ title = "Monitorização"
 [settings.planBilling]
 currentPlan = "Plano Atual"
 loading = "A carregar informações de faturação..."
-notAvailable = "Planos e Faturação só estão disponíveis quando ligado ao Stirling Cloud (modo SaaS)."
+notAvailable = "Planos e Faturação só estão disponíveis quando ligado ao HVH PDF Cloud (modo SaaS)."
 title = "Planos e Faturação"
 
 [settings.planBilling.billing]
@@ -12295,7 +12295,7 @@ emptyUsername = "Introduza o seu nome de utilizador"
 oauthFailed = "Falha no login OAuth. Tente novamente."
 
 [setup.saas]
-title = "Iniciar sessão no Stirling"
+title = "Iniciar sessão no HVH PDF"
 
 [setup.selfhosted]
 changeServerLocked = "A sua organização restringiu esta aplicação a um servidor específico"
@@ -12341,7 +12341,7 @@ step3 = "Reinicie o servidor"
 title = "Início de sessão não ativado"
 
 [setup.server.url]
-description = "Introduza o URL completo do seu servidor Stirling PDF autoalojado"
+description = "Introduza o URL completo do seu servidor HVH PDF autoalojado"
 label = "URL do servidor"
 
 [sharedSign]
@@ -12795,7 +12795,7 @@ pleaseFillAllFields = "Preencha todos os campos"
 signUp = "Registar"
 signUpWith = "Registar com"
 skip = "Ignorar"
-subtitle = "Junte-se ao Stirling PDF para começar"
+subtitle = "Junte-se ao HVH PDF para começar"
 title = "Criar uma conta"
 unableToAccessTool = "Não é possível aceder à ferramenta: {{error}}"
 unexpectedError = "Erro inesperado: {{message}}"
@@ -13077,7 +13077,7 @@ download = "Transferir"
 downloaded = "Transferido"
 downloadFailed = "Não foi possível transferir este ficheiro."
 downloadsCount = "Transferências: {{count}}"
-emailWarningBody = "Isto parece um endereço de e-mail. Se esta pessoa não for já utilizadora do Stirling PDF, não poderá aceder ao ficheiro."
+emailWarningBody = "Isto parece um endereço de e-mail. Se esta pessoa não for já utilizadora do HVH PDF, não poderá aceder ao ficheiro."
 emailWarningConfirm = "Partilhar mesmo assim"
 emailWarningTitle = "Endereço de e-mail"
 errorTitle = "Falha na partilha"
@@ -13108,7 +13108,7 @@ manageTitle = "Gerir partilha"
 noActivity = "Ainda sem atividade."
 noLinks = "Ainda não existem ligações de partilha ativas."
 noSharedUsers = "Ainda não há utilizadores com acesso."
-openInApp = "Abrir no Stirling PDF"
+openInApp = "Abrir no HVH PDF"
 ownerLabel = "Proprietário"
 ownerUnknown = "Desconhecido"
 removeLink = "Remover ligação"
@@ -13166,7 +13166,7 @@ all = "Tudo"
 ariaLabel = "Super pesquisa"
 filtersAriaLabel = "Filtros de pesquisa"
 hint = "Digite para pesquisar"
-placeholder = "Pesquisar no Stirling"
+placeholder = "Pesquisar no HVH PDF"
 placeholderShort = "Pesquisar"
 showLess = "Mostrar menos"
 showMore = "Mostrar mais {{count}}"
@@ -13180,7 +13180,7 @@ settings = "Definições"
 tools = "Ferramentas"
 
 [survey]
-title = "Inquérito Stirling-PDF"
+title = "Inquérito HVH PDF"
 
 [swagger]
 clickHere = "clique aqui"
@@ -13349,7 +13349,7 @@ favorites = "Favoritos"
 heading = "Todas as ferramentas (vista de ecrã inteiro)"
 noResults = "Tente ajustar a pesquisa ou alternar as descrições para encontrar o que precisa."
 recommended = "Recomendado"
-selfHostedOffline = "Requer o seu servidor Stirling-PDF (atualmente offline):"
+selfHostedOffline = "Requer o seu servidor HVH PDF (atualmente offline):"
 showDetails = "Mostrar detalhes"
 unavailable = "Desativado pelo administrador do servidor:"
 unavailableDependency = "Indisponível - ferramenta necessária em falta no servidor:"
@@ -13358,7 +13358,7 @@ unfavorite = "Remover dos favoritos"
 [toolPanel.modePrompt]
 chooseFullscreen = "Usar modo de ecrã inteiro"
 chooseSidebar = "Usar modo de barra lateral"
-description = "Pré-visualize ambos os layouts e decida como quer explorar as ferramentas do Stirling PDF."
+description = "Pré-visualize ambos os layouts e decida como quer explorar as ferramentas do HVH PDF PDF."
 dismiss = "Talvez mais tarde"
 fullscreenDescription = "Navegue por todas as ferramentas num catálogo que cobre a área de trabalho até escolher uma."
 fullscreenTitle = "Modo de ecrã inteiro - (legado)"
@@ -13425,7 +13425,7 @@ loadingDetailedInfo = "A carregar informação detalhada..."
 migrationGuide = "Guia de migração"
 migrationGuides = "Guias de migração"
 migrationGuidesDesc = "Revise alterações importantes antes de atualizar."
-modalSubtitle = "Uma nova versão do Stirling PDF está pronta para instalar."
+modalSubtitle = "Uma nova versão do HVH PDF está pronta para instalar."
 modalTitle = "Atualização disponível"
 notes = "Notas"
 releaseNotes = "Notas de versão"
@@ -13451,7 +13451,7 @@ urgent = "Urgente"
 attentionBody = "O seu administrador precisa de iniciar sessão para ver mais informações. Contacte-o de imediato."
 attentionBodyAdmin = "Analise os requisitos da licença para manter este servidor em conformidade."
 attentionTitle = "Este servidor precisa de atenção do administrador"
-message = "Tire o máximo partido do Stirling PDF com 100 utilizadores, edição de texto PDF e funcionalidades avançadas"
+message = "Tire o máximo partido do HVH PDF com 100 utilizadores, edição de texto PDF e funcionalidades avançadas"
 seeInfo = "Ver informações"
 title = "Atualize para o plano Team"
 upgradeButton = "Atualizar agora"
@@ -13589,7 +13589,7 @@ authWeb = "Palavra-passe"
 create = "Criar conta"
 createSubtitle = "Crie uma conta self-hosted com uma palavra-passe ou SSO."
 createTitle = "Criar conta"
-editorDesc = "Edite PDFs no Editor Stirling PDF. Todos recebem isto."
+editorDesc = "Edite PDFs no Editor HVH PDF PDF. Todos recebem isto."
 email = "Endereço de email"
 emailError = "Introduza um endereço de email válido"
 emailPlaceholder2 = "nome@empresa.com"
@@ -13604,7 +13604,7 @@ processorDeferred = "Convite enviado, mas ainda não foi possível conceder aces
 processorDesc = "A superfície de governação, executar pipelines, agentes e a API."
 role = "Função"
 send2 = "Enviar convite"
-subtitle2 = "Receberão um email para aderir à sua área de trabalho Stirling."
+subtitle2 = "Receberão um email para aderir à sua área de trabalho HVH PDF."
 team = "Equipa"
 title = "Convidar pessoas"
 username = "Nome de utilizador"
@@ -13746,7 +13746,7 @@ downloads = "Transferências"
 entryLabel = "Resumo da assinatura"
 filesEvaluated_one = "{{count}} ficheiro avaliado"
 filesEvaluated_other = "{{count}} ficheiros avaliados"
-footer = "Validado através do Stirling PDF"
+footer = "Validado através do HVH PDF"
 generatedAt = "Gerado"
 noPdf = "O relatório PDF estará disponível após uma validação bem-sucedida."
 page = "Página"
@@ -13954,7 +13954,7 @@ text = "Texto"
 addFile = "Adicionar ficheiro"
 count_one = "{{count}} ficheiro neste portefólio"
 count_other = "{{count}} ficheiros neste portefólio"
-import = "Importar para o Stirling"
+import = "Importar para o HVH PDF"
 importFailed = "Não foi possível adicionar este ficheiro ao seu espaço de trabalho."
 memberUnavailable = "Não foi possível ler este ficheiro do portefólio."
 preview = "Pré-visualização"

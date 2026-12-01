@@ -56,7 +56,7 @@ loading = "Yükleniyor..."
 loginAgreementAccept = "Kabul et"
 loginAgreementDecline = "Reddet"
 loginAgreementLoadFailed = "Giriş sözleşmesi yüklenemedi."
-loginAgreementProvider = "Bu bildirim Stirling PDF Inc. tarafından değil, yöneticiniz tarafından sağlanmıştır."
+loginAgreementProvider = "Bu bildirim HVH PDF Inc. tarafından değil, yöneticiniz tarafından sağlanmıştır."
 loginAgreementRetry = "Yeniden dene"
 loginAgreementTitle = "Giriş Sözleşmesi"
 logOut = "Oturumu kapat"
@@ -663,8 +663,8 @@ description = "Azami yürütme süresi"
 label = "Zaman Aşımı (dakika)"
 
 [admin.settings.advanced.stirlingOfficeConversion]
-description = "Stirling Office Convert beta aşamasındadır. LibreOffice'e göre daha iyi, daha hızlı ve daha az bellek kullanan dönüşümler sunar."
-label = "Yeni Stirling Office dönüşümünü kullan"
+description = "HVH PDF Office Convert beta aşamasındadır. LibreOffice'e göre daha iyi, daha hızlı ve daha az bellek kullanan dönüşümler sunar."
+label = "Yeni HVH PDF Office dönüşümünü kullan"
 
 [admin.settings.advanced.tempFileManagement]
 description = "Geçici dosya depolama ve temizleme davranışını yapılandırın"
@@ -731,9 +731,9 @@ permissionNotice = "tessdata yolu yazılabilir değil. İndirmeler tarayıcıda 
 
 [admin.settings.ai]
 customProvider = "Özel (OpenAI uyumlu)"
-description = "Stirling'i Python AI motoruna bağlayın, modellerini seçin ve altında çalışacağı koruma kurallarını ayarlayın."
-managedByCloud = "Bu modda Stirling Cloud tarafından yönetilir."
-managedByCloudShort = "Stirling Cloud tarafından yönetilir"
+description = "HVH PDF'i Python AI motoruna bağlayın, modellerini seçin ve altında çalışacağı koruma kurallarını ayarlayın."
+managedByCloud = "Bu modda HVH PDF Cloud tarafından yönetilir."
+managedByCloudShort = "HVH PDF Cloud tarafından yönetilir"
 
 [admin.settings.ai.documents]
 description = "Belgeler üzerinden soruları yanıtlamak için kullanılan embedding modelini ve getirme ayarlarını yapılandırın. Kaydedildiğinde AI engine'e uygulanır."
@@ -784,16 +784,16 @@ description = "Tek tek AI özelliklerini açın veya kapatın. Devre dışı bı
 title = "Yetenekler"
 
 [admin.settings.ai.general.cloud]
-note = "Modeller ve sağlayıcı anahtarları Stirling Cloud tarafından yönetilir, bu nedenle bu ayarlar bu modda geçerli değildir."
+note = "Modeller ve sağlayıcı anahtarları HVH PDF Cloud tarafından yönetilir, bu nedenle bu ayarlar bu modda geçerli değildir."
 
 [admin.settings.ai.general.cloud.indexing]
-description = "Her AI aracı, yanıtlamak için ihtiyaç duyduğu sayfa metnini gönderir. Bu, Stirling Cloud'un bu metni daha sonraki soruların belgede arama yapabilmesi için dizine eklenmiş olarak saklayıp saklayamayacağını belirler."
+description = "Her AI aracı, yanıtlamak için ihtiyaç duyduğu sayfa metnini gönderir. Bu, HVH PDF Cloud'un bu metni daha sonraki soruların belgede arama yapabilmesi için dizine eklenmiş olarak saklayıp saklayamayacağını belirler."
 help = "Kapalı, belge sorularının kullanılamayacağı anlamına gelir. Metnin gönderilmesini durdurmaz - yalnızca saklanmasını durdurur."
-label = "Stirling Cloud'un dizine eklenmiş belgeleri saklamasına izin ver"
+label = "HVH PDF Cloud'un dizine eklenmiş belgeleri saklamasına izin ver"
 
 [admin.settings.ai.general.cloudNote]
-body = "Akıl yürütme Stirling'in altyapısında çalışır ve bu sunucunun bağlı olduğu hesaba ücretlendirilir. Burada çalıştırılacak konteyner veya tutulacak sağlayıcı anahtarı yoktur. AI'ın okuduğu her şey kendi donanımınız yerine Stirling Cloud tarafından işlenir."
-title = "Stirling Cloud AI hakkında"
+body = "Akıl yürütme HVH PDF'in altyapısında çalışır ve bu sunucunun bağlı olduğu hesaba ücretlendirilir. Burada çalıştırılacak konteyner veya tutulacak sağlayıcı anahtarı yoktur. AI'ın okuduğu her şey kendi donanımınız yerine HVH PDF Cloud tarafından işlenir."
+title = "HVH PDF Cloud AI hakkında"
 
 [admin.settings.ai.general.enabled]
 description = "Ana anahtar. Kapalıyken hiçbir AI aracı, agent veya engine çağrısı kullanılamaz."
@@ -831,11 +831,11 @@ label = "Uzun süreli zaman aşımı (saniye)"
 label = "AI nerede çalışır"
 
 [admin.settings.ai.general.mode.cloud]
-description = "Konteyner yok, sağlayıcı anahtarı yok, model seçimi yok - iş Stirling Cloud üzerinde çalışır ve bu sunucunun bağlı olduğu hesaba ücretlendirilir."
-linkCta = "Bu sunucuyu bir Stirling hesabına bağla"
+description = "Konteyner yok, sağlayıcı anahtarı yok, model seçimi yok - iş HVH PDF Cloud üzerinde çalışır ve bu sunucunun bağlı olduğu hesaba ücretlendirilir."
+linkCta = "Bu sunucuyu bir HVH PDF hesabına bağla"
 notLinked = "Önce bir hesap bağlayın"
-ownerOnly = "Yalnızca kuruluş sahibi bu sunucuyu bir Stirling hesabına bağlayabilir."
-title = "Stirling Cloud AI kullan"
+ownerOnly = "Yalnızca kuruluş sahibi bu sunucuyu bir HVH PDF hesabına bağlayabilir."
+title = "HVH PDF Cloud AI kullan"
 
 [admin.settings.ai.general.mode.off]
 description = "Uygulamanın hiçbir yerinde AI aracı yoktur ve hiçbir şey bu sunucudan ayrılmaz."
@@ -847,7 +847,7 @@ title = "Kendi motorunuzu çalıştırın"
 
 [admin.settings.ai.general.note]
 docs = "Kurulum kılavuzu"
-intro = "Stirling'in yanında çalıştırdığınız ayrı bir konteyner. Akıl yürütmeyi o yapar; Stirling tüm sayfa işlemlerini yine kendisi yapar. Aynısını gerektirir"
+intro = "HVH PDF'in yanında çalıştırdığınız ayrı bir konteyner. Akıl yürütmeyi o yapar; HVH PDF tüm sayfa işlemlerini yine kendisi yapar. Aynısını gerektirir"
 outro = "her iki konteynerde ve bir model sağlayıcı anahtarında. AI'ın okuduğu her şey seçtiğiniz sağlayıcıya gönderilir - barındırdığınız bir Ollama her sayfayı kurum içinde tutar."
 title = "AI engine hakkında"
 
@@ -951,22 +951,22 @@ url = "Motor URL"
 hostDown = "Kapalı"
 hostLabel = "Stirling.com"
 hostUp = "Açık"
-name = "Stirling Cloud"
+name = "HVH PDF Cloud"
 sharingLabel = "AI paylaşımı"
 sharingOff = "Devre dışı"
 sharingOn = "Etkin"
 
 [admin.settings.ai.status.cloud.degraded]
-body = "Stirling Cloud yanıt verdi ancak bu sunucuyu reddetti. Hesap bağlantısı iptal edilmiş olabilir."
-title = "Stirling Cloud bu sunucuyu reddediyor"
+body = "HVH PDF Cloud yanıt verdi ancak bu sunucuyu reddetti. Hesap bağlantısı iptal edilmiş olabilir."
+title = "HVH PDF Cloud bu sunucuyu reddediyor"
 
 [admin.settings.ai.status.cloud.down]
-body = "Bu sunucu Stirling Cloud'a ulaşamadı. Hesap bağlantısını ve bu sunucunun internete erişebildiğini kontrol edin."
-title = "Stirling Cloud'a ulaşılamıyor"
+body = "Bu sunucu HVH PDF Cloud'a ulaşamadı. Hesap bağlantısını ve bu sunucunun internete erişebildiğini kontrol edin."
+title = "HVH PDF Cloud'a ulaşılamıyor"
 
 [admin.settings.ai.status.cloud.ok]
-body = "Stirling Cloud bu sunucuyu kabul etti. Burada çalıştırılacak veya yamalanacak bir şey yok."
-title = "Stirling Cloud üzerinde çalışıyor"
+body = "HVH PDF Cloud bu sunucuyu kabul etti. Burada çalıştırılacak veya yamalanacak bir şey yok."
+title = "HVH PDF Cloud üzerinde çalışıyor"
 
 [admin.settings.ai.status.degraded]
 body = "Sağlık kontrolüne yanıt verdi ancak gerçek bir isteği reddetti. İki taraf farklı paylaşılan gizli anahtarlar kullanıyor."
@@ -1118,7 +1118,7 @@ confirmCodeLabel = "Devam etmek için onay kodunu girin"
 confirmImport = "İçe aktarımı onayla"
 confirmImportTitle = "Veritabanı içe aktarımını onayla"
 connection = "Bağlantı"
-connectionDescription = "Stirling'i yerleşik veritabanı yerine harici bir veritabanına yönlendirin."
+connectionDescription = "HVH PDF'i yerleşik veritabanı yerine harici bir veritabanına yönlendirin."
 createBackup = "Yedek oluştur"
 created = "Oluşturulma"
 delete = "Sil"
@@ -1219,11 +1219,11 @@ description = "İsteğe bağlı özellikleri ve işlevleri yapılandırın."
 title = "Özellikler"
 
 [admin.settings.features.serverCertificate]
-description = "\"Stirling-PDF ile İmzala\" imzalama özelliğini destekleyen sertifikayı oluşturun."
+description = "\"HVH PDF ile İmzala\" imzalama özelliğini destekleyen sertifikayı oluşturun."
 label = "Sertifika İmzalama"
 
 [admin.settings.features.serverCertificate.enabled]
-description = "Bu sunucunun oluşturduğu bir sertifikayı kullanarak \"Stirling-PDF ile İmzala\" seçeneğini sun"
+description = "Bu sunucunun oluşturduğu bir sertifikayı kullanarak \"HVH PDF ile İmzala\" seçeneğini sun"
 label = "Sertifika İmzalamayı Etkinleştir"
 
 [admin.settings.features.serverCertificate.organizationName]
@@ -1240,7 +1240,7 @@ label = "Sertifika Geçerliliği (gün)"
 
 [admin.settings.folderAccess]
 description = "Klasör kaynaklarının ve klasör çıktılarının okuma ve yazma izni olan dizinler. Bu bir güvenlik sınırıdır: otomasyonlar asla bu listenin dışındaki bir sunucu yoluna yönlendirilemez."
-securityNote = "Klasör kaynaklarını ve çıktılarını tamamen devre dışı bırakmak için bunu boş bırakın. Stirling'in kendi yapılandırma dizini her zaman erişime kapalıdır."
+securityNote = "Klasör kaynaklarını ve çıktılarını tamamen devre dışı bırakmak için bunu boş bırakın. HVH PDF'in kendi yapılandırma dizini her zaman erişime kapalıdır."
 title = "Klasör Erişimi"
 
 [admin.settings.folderAccess.roots]
@@ -1379,7 +1379,7 @@ description = "Çerez politikası için URL veya dosya adı"
 label = "Çerez Politikası"
 
 [admin.settings.legal.disclaimer]
-message = "Bu hukuki belgeleri özelleştirerek, GDPR ve diğer AB veri koruma gereksinimleri dahil olmak üzere yürürlükteki tüm yasa ve yönetmeliklere uygunluğu sağlamaktan tamamen siz sorumlu olursunuz. Yalnızca şu durumlarda bu ayarları değiştirin: (1) kişisel/özel bir örnek çalıştırıyorsanız, (2) AB yargı yetkisi dışında bulunuyor ve yerel yasal yükümlülüklerinizi anlıyorsanız veya (3) uygun hukuki danışmanlık aldıysanız ve tüm kullanıcı verileri ile yasal uyumluluktan yalnızca sizin sorumlu olduğunuzu kabul ediyorsanız. Stirling-PDF ve geliştiricileri yasal yükümlülüklerinizden sorumlu değildir."
+message = "Bu hukuki belgeleri özelleştirerek, GDPR ve diğer AB veri koruma gereksinimleri dahil olmak üzere yürürlükteki tüm yasa ve yönetmeliklere uygunluğu sağlamaktan tamamen siz sorumlu olursunuz. Yalnızca şu durumlarda bu ayarları değiştirin: (1) kişisel/özel bir örnek çalıştırıyorsanız, (2) AB yargı yetkisi dışında bulunuyor ve yerel yasal yükümlülüklerinizi anlıyorsanız veya (3) uygun hukuki danışmanlık aldıysanız ve tüm kullanıcı verileri ile yasal uyumluluktan yalnızca sizin sorumlu olduğunuzu kabul ediyorsanız. HVH PDF ve geliştiricileri yasal yükümlülüklerinizden sorumlu değildir."
 title = "Hukuki Sorumluluk Uyarısı"
 
 [admin.settings.legal.impressum]
@@ -1467,8 +1467,8 @@ description = "SMTP kimlik doğrulama kullanıcı adı"
 label = "SMTP Kullanıcı Adı"
 
 [admin.settings.mcp]
-apikeyNote = "İstemciler, X-API-KEY üst bilgisinde (veya Authorization: Bearer <key> biçiminde) bir Stirling API anahtarı gönderir. Anahtar, sahibi olan Stirling kullanıcısıyla eşleştirilir; yalnızca tanımlanmış hesaplar erişebilir ve işlemler o kullanıcı adına denetlenir. Anahtarları Hesap > API Anahtarları bölümünden yönetin."
-description = "Stirling'in PDF araçlarını ve yapay zekâ ajanlarını OAuth korumalı bir uç nokta üzerinden MCP istemcilerine sunun."
+apikeyNote = "İstemciler, X-API-KEY üst bilgisinde (veya Authorization: Bearer <key> biçiminde) bir HVH PDF API anahtarı gönderir. Anahtar, sahibi olan HVH PDF kullanıcısıyla eşleştirilir; yalnızca tanımlanmış hesaplar erişebilir ve işlemler o kullanıcı adına denetlenir. Anahtarları Hesap > API Anahtarları bölümünden yönetin."
+description = "HVH PDF'in PDF araçlarını ve yapay zekâ ajanlarını OAuth korumalı bir uç nokta üzerinden MCP istemcilerine sunun."
 title = "MCP Sunucusu"
 
 [admin.settings.mcp.acceptedAudiences]
@@ -1498,7 +1498,7 @@ step3ApiKeyb = "üst bilgisinde gönderin (veya Authorization: Bearer <key>). OA
 step4 = "Oturum açmayı onaylayın; istemci bir belirteçle yeniden dener. Araçlar şu gruplarda görünür: dönüştürme, sayfalar, çeşitli, güvenlik, yapay zekâ."
 step4ApiKey = "Araçlar dönüştürme, sayfalar, çeşitli, güvenlik ve yapay zekâ gruplarında görünür; her çağrı anahtarın sahibi adına denetlenir."
 tip = "İpucu: Kaynak kimliğini, kimlik sağlayıcınızda izin verilen hedef kitle olarak kaydedin. MCP Inspector ve Claude Desktop ile test edilmiştir."
-tipApiKey = "İpucu: API anahtarı modu harici bir kimlik sağlayıcı gerektirmez ve kendi sunucunuzda barındırma için en basit seçenektir. Anahtar, sahibi olan Stirling kullanıcısıyla eşleştirilir."
+tipApiKey = "İpucu: API anahtarı modu harici bir kimlik sağlayıcı gerektirmez ve kendi sunucunuzda barındırma için en basit seçenektir. Anahtar, sahibi olan HVH PDF kullanıcısıyla eşleştirilir."
 title = "Bir MCP istemcisi bağlayın"
 
 [admin.settings.mcp.issuerUri]
@@ -1511,14 +1511,14 @@ label = "JWKS URL'si (isteğe bağlı)"
 placeholder = "Sağlayıcıdan otomatik keşfedilir"
 
 [admin.settings.mcp.mode]
-apikey = "API anahtarı (Stirling kullanıcı başına anahtar)"
-description = "OAuth harici bir kimlik sağlayıcı gerektirir. API anahtarı, kullanıcı başına bir Stirling API anahtarı (X-API-KEY) kullanır ve kendi sunucunuzda barındırma için en basit seçenektir."
+apikey = "API anahtarı (HVH PDF kullanıcı başına anahtar)"
+description = "OAuth harici bir kimlik sağlayıcı gerektirir. API anahtarı, kullanıcı başına bir HVH PDF API anahtarı (X-API-KEY) kullanır ve kendi sunucunuzda barındırma için en basit seçenektir."
 label = "Kimlik doğrulama modu"
 oauth = "OAuth 2.1 (harici kimlik sağlayıcı)"
 
 [admin.settings.mcp.requireAccount]
-description = "Yalnızca konusu tanımlanmış ve etkin bir Stirling kullanıcısıyla eşleşen belirteçlere izin verin."
-label = "Mevcut bir Stirling hesabı gerektir"
+description = "Yalnızca konusu tanımlanmış ve etkin bir HVH PDF kullanıcısıyla eşleşen belirteçlere izin verin."
+label = "Mevcut bir HVH PDF hesabı gerektir"
 
 [admin.settings.mcp.resourceId]
 description = "Bu sunucunun herkese açık /mcp URL'si. Belirteçler bunu hedef kitlelerinde (RFC 8707) listelemelidir; aksi takdirde reddedilir."
@@ -1529,7 +1529,7 @@ description = "Okuma işlemleri için mcp.tools.read, yazma/yapay zekâ işlemle
 label = "OAuth kapsamlarını zorunlu tut"
 
 [admin.settings.mcp.usernameClaim]
-description = "Bir Stirling kullanıcı adıyla eşleştirilen JWT talebi (ör. sub, email, preferred_username)."
+description = "Bir HVH PDF kullanıcı adıyla eşleştirilen JWT talebi (ör. sub, email, preferred_username)."
 label = "Kullanıcı adı talebi"
 
 [admin.settings.plan.noData]
@@ -1854,7 +1854,7 @@ description = "Etkinleştirildiğinde yalnızca listelenen kullanıcı kimlikler
 label = "Belirli Kullanıcı Kimliklerine İzin Ver"
 
 [admin.settings.telegram.enabled]
-description = "Kullanıcıların yapılandırdığınız Telegram botu üzerinden Stirling PDF ile etkileşim kurmasına izin verin."
+description = "Kullanıcıların yapılandırdığınız Telegram botu üzerinden HVH PDF ile etkileşim kurmasına izin verin."
 label = "Telegram Botunu Etkinleştir"
 
 [admin.settings.telegram.feedback]
@@ -1927,7 +1927,7 @@ settingsOverview = "Burası <strong>Ayarlar Paneli</strong>. Yönetici ayarları
 systemCustomization = "UI'yi özelleştirmenin kapsamlı yolları var: <strong>Sistem Ayarları</strong> uygulama adını ve dilleri değiştirmenizi sağlar, <strong>Özellikler</strong> sunucu sertifikası yönetimine olanak tanır ve <strong>Uç Noktalar</strong> kullanıcılarınız için belirli araçları etkinleştirip devre dışı bırakmanızı sağlar."
 teamsAndUsers = "Buradan <strong>Takımları</strong> ve bireysel kullanıcıları yönetin. Yeni kullanıcıları e-posta, paylaşılabilir bağlantılarla davet edebilir veya onlar için özel hesaplar oluşturabilirsiniz."
 welcome = "<strong>Yönetici Turu</strong>'na hoş geldiniz! Sistem yöneticileri için mevcut güçlü kurumsal özellikleri ve ayarları keşfedelim."
-wrapUp = "Yönetici turu bu kadar! Stirling PDF'yi kuruluşlar için güçlü ve özelleştirilebilir bir çözüm yapan enterprise özellikleri gördünüz. Bunu istediğiniz zaman yeniden oynatabilirsiniz; sadece <strong>Ayarlar</strong>'ı açın ve Yardım altındaki <strong>Turlar</strong> bölümünde bulun."
+wrapUp = "Yönetici turu bu kadar! HVH PDF'yi kuruluşlar için güçlü ve özelleştirilebilir bir çözüm yapan enterprise özellikleri gördünüz. Bunu istediğiniz zaman yeniden oynatabilirsiniz; sadece <strong>Ayarlar</strong>'ı açın ve Yardım altındaki <strong>Turlar</strong> bölümünde bulun."
 
 [adminUserSettings]
 admin = "Yönetici"
@@ -1943,9 +1943,9 @@ thai = "Tayca"
 
 [analytics]
 learnMore = "Analytics hakkında daha fazla bilgi edinin"
-paragraph1 = "Stirling PDF, ürünü geliştirmemize yardımcı olmak için isteğe bağlı analytics kullanır. Hiçbir kişisel bilgiyi veya dosya içeriğini izlemeyiz."
-paragraph2 = "Stirling PDF’in büyümesine destek olmak ve kullanıcılarımızı daha iyi anlayabilmemiz için analizleri etkinleştirmeyi düşünebilirsiniz."
-title = "Stirling PDF'yi daha iyi hale getirmeye yardımcı olmak ister misiniz?"
+paragraph1 = "HVH PDF, ürünü geliştirmemize yardımcı olmak için isteğe bağlı analytics kullanır. Hiçbir kişisel bilgiyi veya dosya içeriğini izlemeyiz."
+paragraph2 = "HVH PDF’in büyümesine destek olmak ve kullanıcılarımızı daha iyi anlayabilmemiz için analizleri etkinleştirmeyi düşünebilirsiniz."
+title = "HVH PDF'yi daha iyi hale getirmeye yardımcı olmak ister misiniz?"
 
 [annotate]
 tags = "açıklama ekle,vurgula,çiz,işaretle,yorum,notlar,incele,düzeltme,geri bildirim,işaretleme araçları,yapışkan notlar,şekiller,oklar,metin kutusu,serbest çizim"
@@ -2894,9 +2894,9 @@ typeSignature = "İmza oluşturmak için adınızı yazın"
 uploadCert = "Sertifika yükle"
 uploadCertDesc = "Kendi PKCS12, PFX, PEM veya JKS sertifikanızı kullanın."
 uploadSignature = "İmza görselinizi yükleyin"
-usePersonalCert = "Stirling Sign · Kişisel"
+usePersonalCert = "HVH PDF Sign · Kişisel"
 usePersonalCertDesc = "Hesabınız için oluşturulan sertifikayla imzalayın."
-useServerCert = "Stirling Sign · Kuruluş"
+useServerCert = "HVH PDF Sign · Kuruluş"
 useServerCertDesc = "Bu sunucunun paylaşılan kuruluş sertifikasıyla imzalayın."
 useSignature = "İmzayı kullan"
 
@@ -3215,8 +3215,8 @@ copy = "Mesajı kopyala"
 
 [chat.dock]
 collapse = "Sohbeti daralt"
-placeholder = "Stirling Agent'a sor"
-title = "Stirling Agent"
+placeholder = "HVH PDF Agent'a sor"
+title = "HVH PDF Agent"
 
 [chat.header]
 clearChat = "Sohbeti temizle"
@@ -3569,9 +3569,9 @@ label = "Türe göre belgeler: {{summary}}"
 noTypes = "Bu belgeler bilinen bir türle eşleşmedi."
 
 [classificationDemo.defaultApp]
-body = "Stirling'i varsayılan PDF uygulamanız yapın. Email, tarayıcınız veya masaüstünüzden açtığınız her PDF buraya gelir; okumaya veya düzenlemeye hazır olur. Bunu istediğiniz zaman Ayarlar'dan değiştirebilirsiniz."
-cta = "Stirling'i varsayılanım yap"
-title = "Her PDF'yi Stirling'de aç"
+body = "HVH PDF'i varsayılan PDF uygulamanız yapın. Email, tarayıcınız veya masaüstünüzden açtığınız her PDF buraya gelir; okumaya veya düzenlemeye hazır olur. Bunu istediğiniz zaman Ayarlar'dan değiştirebilirsiniz."
+cta = "HVH PDF'i varsayılanım yap"
+title = "Her PDF'yi HVH PDF'de aç"
 
 [classificationDemo.followUp]
 background = "Bu arka planda çalışır. Soldaki halka ilerlemeyi gösterir."
@@ -3586,7 +3586,7 @@ other = "Diğer"
 body = "Downloads klasörünüzdeki en son {{count}} PDF'yi türe göre sınıflandırın ve düzenleyin."
 cta = "Downloads klasörümü işle"
 privacy = "PDF'leriniz bu cihazda kalır. Bağlı sunucunuz işleme kullanımını kaydeder."
-title = "Stirling'in tüm bir klasörle neler yapabileceğini görün"
+title = "HVH PDF'in tüm bir klasörle neler yapabileceğini görün"
 
 [classificationDemo.phase]
 finishing = "Tamamlanıyor..."
@@ -3600,10 +3600,10 @@ counts = "{{total}} PDF içinden işlendi"
 [classificationDemo.results]
 documentCount_one = "{{count}} PDF"
 documentCount_other = "{{count}} PDF"
-failedBody = "Stirling, Downloads klasörünüzü okuyamadı. Bilgisayarınızda hiçbir şey değiştirilmedi."
+failedBody = "HVH PDF, Downloads klasörünüzü okuyamadı. Bilgisayarınızda hiçbir şey değiştirilmedi."
 failedTitle = "Bu tamamlanmadı"
 heading = "Downloads klasörünüz, sıralanmış"
-summary = "Stirling {{documents}} okudu ve bunları {{types}} içine sıraladı."
+summary = "HVH PDF {{documents}} okudu ve bunları {{types}} içine sıraladı."
 typeCount_one = "{{count}} tür"
 typeCount_other = "{{count}} tür"
 
@@ -3937,14 +3937,14 @@ upgradeButton = "Hesabı Yükselt"
 
 [config.apiKeys]
 copyKeyAriaLabel = "API anahtarını kopyala"
-description = "Stirling'in PDF araç paketine erişmek için API anahtarınız. Projenize kopyalayın veya yenisini üretmek için yenileyin."
-docsDescription = "Stirling PDF ile entegrasyon hakkında daha fazla bilgi edinin:"
+description = "HVH PDF'in PDF araç paketine erişmek için API anahtarınız. Projenize kopyalayın veya yenisini üretmek için yenileyin."
+docsDescription = "HVH PDF ile entegrasyon hakkında daha fazla bilgi edinin:"
 docsLink = "API Dokümantasyonu"
 docsTitle = "API Dokümantasyonu"
 generateError = "API anahtarınızı oluşturamadık."
 goToAccount = "Hesaba Git"
 guestInfo = "Misafir kullanıcılar API anahtarı alamaz. Uygulamalarınızda kullanabileceğiniz bir API anahtarı almak için bir hesap oluşturun."
-intro = "API anahtarınızı kullanarak Stirling PDF'in işleme yeteneklerine programatik olarak erişin."
+intro = "API anahtarınızı kullanarak HVH PDF'in işleme yeteneklerine programatik olarak erişin."
 label = "API Anahtarı"
 publicKeyAriaLabel = "Genel API anahtarı"
 refreshAriaLabel = "API anahtarını yenile"
@@ -3968,10 +3968,10 @@ title = "API Anahtarlarını Yenile"
 warning = "⚠️ Uyarı: Bu işlem yeni API anahtarları oluşturur ve önceki anahtarlarınızı geçersiz kılar."
 
 [config.mcp]
-description = "Model Context Protocol (MCP), Claude gibi AI asistanlarının Stirling PDF araçlarınızı doğrudan kullanmasını sağlar. Bir istemciyi bir kez bağlayın; asistanınız sizin adınıza belgeleri dönüştürebilir, düzenleyebilir, güvenceye alabilir ve işleyebilir."
-guestInfo = "Misafir kullanıcılar MCP istemcilerini bağlayamaz. MCP server'ı kullanmak ve AI asistanınızın sizin adınıza Stirling PDF araçlarını çalıştırmasını sağlamak için bir hesap oluşturun."
+description = "Model Context Protocol (MCP), Claude gibi AI asistanlarının HVH PDF araçlarınızı doğrudan kullanmasını sağlar. Bir istemciyi bir kez bağlayın; asistanınız sizin adınıza belgeleri dönüştürebilir, düzenleyebilir, güvenceye alabilir ve işleyebilir."
+guestInfo = "Misafir kullanıcılar MCP istemcilerini bağlayamaz. MCP server'ı kullanmak ve AI asistanınızın sizin adınıza HVH PDF araçlarını çalıştırmasını sağlamak için bir hesap oluşturun."
 navLabel = "MCP Sunucusu"
-tip = "Asistanınızın çalıştırdığı her işlem sizin hesabınız üzerinden yapılır ve tıpkı Stirling PDF'i doğrudan kullanmak gibi kullanımınıza sayılır."
+tip = "Asistanınızın çalıştırdığı her işlem sizin hesabınız üzerinden yapılır ve tıpkı HVH PDF'i doğrudan kullanmak gibi kullanımınıza sayılır."
 viewApiKeys = "API key'leri görüntüle"
 
 [config.mcp.copy]
@@ -3987,7 +3987,7 @@ label = "MCP endpoint'iniz"
 
 [config.mcp.setup]
 addTo = "Şuna ekle"
-hint = "İstemcinizi seçin, parçacığı gösterilen dosyaya yapıştırın ve ardından yeniden başlatın. İlk kullanımda Stirling hesabınızla oturum açacaksınız; kopyalanacak anahtar yok."
+hint = "İstemcinizi seçin, parçacığı gösterilen dosyaya yapıştırın ve ardından yeniden başlatın. İlk kullanımda HVH PDF hesabınızla oturum açacaksınız; kopyalanacak anahtar yok."
 title = "AI asistanınızı bağlayın"
 
 [config.overview]
@@ -4011,10 +4011,10 @@ step = "Adım {{current}} / {{total}}"
 [connect.confirm]
 acknowledge = "Bu adresi tanıyorum ve ekibime bağlamak istiyorum"
 approve = "Sunucuyu bağla"
-cannotDecide = "Bu bağlantıyı yalnızca bir ekip sahibi onaylayabilir veya reddedebilir. Farklı bir hesap kullanın ya da Stirling'i kullanmaya devam etmek için bu istemi kapatın."
+cannotDecide = "Bu bağlantıyı yalnızca bir ekip sahibi onaylayabilir veya reddedebilir. Farklı bir hesap kullanın ya da HVH PDF'i kullanmaya devam etmek için bu istemi kapatın."
 deny = "Reddet"
 dismiss = "Kapat"
-lead = "Bir Stirling sunucusu ekibinize bağlanmak istiyor. Onaylamadan önce aşağıdaki adresin size ait olduğunu kontrol edin."
+lead = "Bir HVH PDF sunucusu ekibinize bağlanmak istiyor. Onaylamadan önce aşağıdaki adresin size ait olduğunu kontrol edin."
 originLabel = "Adres"
 signedInAs = "Oturum açan"
 switchAccount = "Farklı bir hesap kullan"
@@ -4120,7 +4120,7 @@ selectSourceFormatFirst = "Önce bir kaynak biçim seçin"
 settings = "Ayarlar"
 single = "Tek"
 sourceFormatPlaceholder = "Kaynak biçim"
-stirlingOfficeConvert = "Stirling Office Convert'i kullan (beta)"
+stirlingOfficeConvert = "HVH PDF Office Convert'i kullan (beta)"
 stirlingOfficeConvertDescription = "Daha az bellekle daha iyi ve daha hızlı dönüşümler. Standart dönüştürücüyü kullanmak için kapatın."
 strictMode = "Katı Mod"
 strictModeDesc = "Dönüştürme mükemmel değilse hata ver (VeraPDF doğrulaması kullanır)"
@@ -4178,7 +4178,7 @@ showPreferencesBtn = "Tercihleri Yönet"
 title = "Çerezleri Nasıl Kullanıyoruz"
 
 [cookieBanner.popUp.description]
-1 = "Stirling PDF'nin sizin için daha iyi çalışmasını sağlamak, araçlarımızı geliştirmemize yardımcı olmak ve seveceğiniz özellikler geliştirmeyi sürdürmek için çerezler ve diğer teknolojileri kullanıyoruz."
+1 = "HVH PDF'nin sizin için daha iyi çalışmasını sağlamak, araçlarımızı geliştirmemize yardımcı olmak ve seveceğiniz özellikler geliştirmeyi sürdürmek için çerezler ve diğer teknolojileri kullanıyoruz."
 2 = "Tercih etmezseniz, 'Hayır Teşekkürler'e tıklamak yalnızca işlerin sorunsuz çalışması için gereken temel çerezleri etkinleştirir."
 
 [cookieBanner.preferencesModal]
@@ -4191,12 +4191,12 @@ subtitle = "Çerez Kullanımı"
 title = "Onay Tercih Merkezi"
 
 [cookieBanner.preferencesModal.analytics]
-description = "Bu çerezler araçlarımızın nasıl kullanıldığını anlamamıza yardımcı olur; böylece topluluğumuzun en çok değer verdiği özellikleri geliştirmeye odaklanabiliriz. İçiniz rahat olsun; Stirling PDF üzerinde çalıştığınız belgelerin içeriğini izleyemez ve asla izlemeyecektir."
+description = "Bu çerezler araçlarımızın nasıl kullanıldığını anlamamıza yardımcı olur; böylece topluluğumuzun en çok değer verdiği özellikleri geliştirmeye odaklanabiliriz. İçiniz rahat olsun; HVH PDF üzerinde çalıştığınız belgelerin içeriğini izleyemez ve asla izlemeyecektir."
 title = "Analitik"
 
 [cookieBanner.preferencesModal.description]
-1 = "Stirling PDF, deneyiminizi geliştirmek ve araçlarımızın nasıl kullanıldığını anlamak için çerezler ve benzeri teknolojiler kullanır. Bu, performansı iyileştirmemize, önemsediğiniz özellikleri geliştirmemize ve kullanıcılarımıza sürekli destek sağlamamıza yardımcı olur."
-2 = "Stirling PDF, kullandığınız belgelerin içeriğini izleyemez veya erişemez ve bunu asla yapmayacaktır."
+1 = "HVH PDF, deneyiminizi geliştirmek ve araçlarımızın nasıl kullanıldığını anlamak için çerezler ve benzeri teknolojiler kullanır. Bu, performansı iyileştirmemize, önemsediğiniz özellikleri geliştirmemize ve kullanıcılarımıza sürekli destek sağlamamıza yardımcı olur."
+2 = "HVH PDF, kullandığınız belgelerin içeriğini izleyemez veya erişemez ve bunu asla yapmayacaktır."
 3 = "Gizliliğiniz ve güveniniz bizim için en önemli şeydir."
 
 [cookieBanner.preferencesModal.necessary]
@@ -4305,11 +4305,11 @@ message = "Varsayılan PDF işleyicisi ayarlanamadı"
 title = "Hata"
 
 [defaultApp.settingsOpened]
-message = "Windows Ayarları'nda 'PDF' arayın ve varsayılan uygulamanız olarak Stirling PDF'yi seçin"
+message = "Windows Ayarları'nda 'PDF' arayın ve varsayılan uygulamanız olarak HVH PDF'yi seçin"
 title = "Ayarlar Açıldı"
 
 [defaultApp.success]
-message = "Stirling PDF artık varsayılan PDF düzenleyiciniz"
+message = "HVH PDF artık varsayılan PDF düzenleyiciniz"
 title = "Varsayılan Uygulama Ayarlandı"
 
 [desktop.fileSave]
@@ -4326,7 +4326,7 @@ minimize = "Küçült"
 restore = "Geri yükle"
 
 [desktopBilling]
-description = "Kullanımı ve faturalandırmayı tarayıcınızda yönetin. Burada kullandığınız aynı Stirling hesabıyla oturum açın."
+description = "Kullanımı ve faturalandırmayı tarayıcınızda yönetin. Burada kullandığınız aynı HVH PDF hesabıyla oturum açın."
 open = "Kullanım ve Faturalandırmayı tarayıcıda aç"
 openFailed = "Kullanım ve Faturalandırma açılamadı. Bağlantınızı kontrol edip tekrar deneyin."
 selfHostedDescription = "Bağlı sunucunuzdaki kullanımı ve faturalandırmayı tarayıcınızda yönetin. Sunucu sahibi hesabınızla oturum açın."
@@ -4378,7 +4378,7 @@ updateFailedMessage = "Güncelleme indirilemedi veya yüklenemedi."
 
 [desktopUpdate.blocked]
 docsLink = "Kurulum belgelerini görüntüle"
-message = "Stirling-PDF bu makinede kendini güncelleme iznine sahip değil."
+message = "HVH PDF bu makinede kendini güncelleme iznine sahip değil."
 title = "Yönetici izinleri gerekli"
 
 [devAirgapped]
@@ -4834,13 +4834,13 @@ save = "Yeniden adlandır"
 title = "Dosyayı yeniden adlandır"
 
 [filesPage]
-addedToLibrary = "Stirling kütüphanesine eklendi"
-addingToLibrary = "Stirling kütüphanesine ekleniyor…"
-addToLibrary = "Stirling kütüphanesine ekle…"
+addedToLibrary = "HVH PDF kütüphanesine eklendi"
+addingToLibrary = "HVH PDF kütüphanesine ekleniyor…"
+addToLibrary = "HVH PDF kütüphanesine ekle…"
 addToLibraryFailed = "Bazı dosyalar eklenemedi"
 addToWorkspace = "Çalışma alanına ekle"
 addToWorkspaceCount = "{{count}} öğeyi çalışma alanına ekle"
-allFiles = "Stirling kitaplığı"
+allFiles = "HVH PDF kitaplığı"
 back = "Geri"
 backToFolder = "{{folder}} klasörüne geri dön"
 backToMyFiles = "Dosya kitaplığına geri dön"
@@ -4868,7 +4868,7 @@ deleteFolderContents_one = "Klasör içindeki {{count}} dosyayı da sil"
 deleteFolderContents_other = "Klasör içindeki {{count}} dosyayı da sil"
 deleteFolderContentsWarning = "Dosyalar kalıcı olarak kaldırılacak ve kurtarılamaz."
 deleteFolderError = "Klasör silinemedi. Tekrar deneyin."
-deleteFolderKeepHint = "İçindeki dosyalar Stirling kitaplığına taşınır."
+deleteFolderKeepHint = "İçindeki dosyalar HVH PDF kitaplığına taşınır."
 deleteFolderTitle = "Klasör silinsin mi?"
 deselectAll = "Seçimi temizle"
 details = "Ayrıntılar"
@@ -4906,7 +4906,7 @@ moveSkippedRemote_other = "{{count}} dosya sunucuda taşınamadı (izin yok veya
 moveTo = "Şuraya taşı…"
 newFolder = "Yeni klasör"
 newFolderStorageDisabled = "Sunucu klasör depolaması etkin değil."
-newFolderTabUnavailable = "Klasör oluşturmak için Stirling kitaplığına geçin."
+newFolderTabUnavailable = "Klasör oluşturmak için HVH PDF kitaplığına geçin."
 offlineNoFolderEdits = "Sunucu klasör eşitlemesi kullanılamıyor - klasör değişiklikleri devre dışı. Oturum açmayı ve depolama yapılandırmasını kontrol edin."
 open = "Aç"
 openVersionInWorkspace = "Çalışma alanında aç"
@@ -4915,7 +4915,7 @@ recentFiles = "Son kullanılanlar"
 refresh = "Yenile"
 refreshNeedsConnection = "Sunucudan yenilemek için oturum açın."
 remove = "Sil"
-removeLocalFolder = "Stirling'den bağlantısını kaldır"
+removeLocalFolder = "HVH PDF'den bağlantısını kaldır"
 removeVersion = "Bu sürümü sil"
 rename = "Yeniden adlandır"
 renamed = "Yeniden adlandırıldı"
@@ -4927,7 +4927,7 @@ selectAll = "Tümünü seç"
 selectedCount = "{{count}} seçildi"
 selectedFile = "{{name}}, seçildi"
 selectFile = "{{name}} dosyasını seç"
-serverFolderNeedsConnection = "Sunucu klasörlerini kullanmak için Stirling Cloud'da oturum açın veya kendi barındırdığınız bir sunucuya bağlanın."
+serverFolderNeedsConnection = "Sunucu klasörlerini kullanmak için HVH PDF Cloud'da oturum açın veya kendi barındırdığınız bir sunucuya bağlanın."
 shareDisabledHint = "Bu sunucuda dosya paylaşımı etkin değil. Yöneticinizden etkinleştirmesini isteyin."
 shareManage = "Paylaşımı yönet"
 showDetails = "Ayrıntıları göster"
@@ -4937,7 +4937,7 @@ summary_other = "{{count}} öğe"
 tree = "Klasörler"
 unmount = "Bağlantısını kaldır"
 unmountFolderBody = "\"{{name}}\" bağlantısı kaldırılsın mı? Klasör ve dosyaları diskinizde kalır."
-unmountFolderTitle = "Stirling'den bağlantısı kaldırılsın mı?"
+unmountFolderTitle = "HVH PDF'den bağlantısı kaldırılsın mı?"
 upload = "Yükle"
 uploadFromMobile = "Mobil'den yükle"
 versionActions = "Sürüm eylemleri"
@@ -4980,7 +4980,7 @@ orphaned = "Diskte değil"
 orphanedHint = "{{path}} konumundaki özgün dosya yok. Bu kopya yalnızca burada - kaydetmek yeni bir konum soracak."
 unavailable = "Kullanılamıyor"
 unavailableHintOffline = "Bu dosyanın bulunduğu sürücü veya paylaşım bağlı değil. Değişiklikleri tekrar almak için yeniden bağlayın."
-unavailableHintPermission = "Stirling'in bu konumu okumasına izin verilmiyor. Değişiklikleri tekrar almak için Sistem Ayarları'ndan erişim izni verin."
+unavailableHintPermission = "HVH PDF'in bu konumu okumasına izin verilmiyor. Değişiklikleri tekrar almak için Sistem Ayarları'ndan erişim izni verin."
 unavailableHintUnknown = "Bu dosyaya şu anda ulaşılamıyor. Buradaki kopya değişmedi."
 
 [filesPage.diskState]
@@ -5095,7 +5095,7 @@ placeholder = "Klasör adı"
 
 [filesPage.folderOrigin]
 diskHint = "Diskinizdeki bir dizinden bağlanmış klasör"
-serverHint = "Stirling sunucusunda depolanan klasör"
+serverHint = "HVH PDF sunucusunda depolanan klasör"
 virtualHint = "Yalnızca bu tarayıcıda bulunan klasör"
 
 [filesPage.moveDialog]
@@ -5119,7 +5119,7 @@ serverHint = "Hesabınızla senkronize edilir, oturum açtığınız her yerde k
 [filesPage.origin]
 all = "Tüm kaynaklar"
 cloud = "Bulut"
-cloudHint = "Stirling sunucusunda depolanır"
+cloudHint = "HVH PDF sunucusunda depolanır"
 diskFileHint = "Bilgisayarınızda depolanır"
 diskHint = "Diskinizdeki bağlı klasörde bulunan dosya"
 local = "Yerel"
@@ -5129,7 +5129,7 @@ sharedHint = "Bağlantıyla sizinle paylaşılmış"
 
 [filesPage.processing]
 active = "Klasör işleniyor"
-blockedNeedsConnection = "Klasörleri işlemek için Stirling Cloud'da oturum açın veya kendi barındırdığınız bir sunucuya bağlanın."
+blockedNeedsConnection = "Klasörleri işlemek için HVH PDF Cloud'da oturum açın veya kendi barındırdığınız bir sunucuya bağlanın."
 edit = "İşlemeyi düzenle..."
 nothingToRestore = "Geri yüklenecek özgün yok - bu dosyalar zaten özgün halleri."
 paused = "İşleme duraklatıldı"
@@ -5531,7 +5531,7 @@ invisible = "Görünmez (yalnızca metaveri)"
 location = "Konum:"
 logo = "Logo:"
 logoHidden = "Logo yok"
-logoShown = "Stirling PDF logosu gösteriliyor"
+logoShown = "HVH PDF logosu gösteriliyor"
 participantCount_one = "{{count}} katılımcı seçildi"
 participantCount_other = "{{count}} katılımcı seçildi"
 participants = "Katılımcılar"
@@ -5582,7 +5582,7 @@ title = "Herhangi Bir Sırada İmzalama"
 dismiss = "Afişi kapat"
 message = "Çalışmanızı kaydetmek, daha fazla özelliğe erişmek ve projeyi desteklemek için ücretsiz bir hesap oluşturun."
 signUp = "Ücretsiz Kaydol"
-title = "Misafir olarak Stirling PDF kullanıyorsunuz!"
+title = "Misafir olarak HVH PDF kullanıyorsunuz!"
 
 [home.addAttachments]
 desc = "Gömülü PDF eklerini görüntüleyin, ekleyin, çıkarın, yeniden adlandırın veya silin"
@@ -5761,7 +5761,7 @@ tags = "birleştir,kat,bir araya getir,birleştir,PDF'leri birleştir,PDF'leri b
 title = "Birleştir"
 
 [home.mobile]
-brandAlt = "Stirling PDF logosu"
+brandAlt = "HVH PDF logosu"
 openFiles = "Dosyaları aç"
 swipeHint = "Görünümler arasında geçmek için sola veya sağa kaydırın"
 tools = "Araçlar"
@@ -5795,7 +5795,7 @@ tags = "düzenle,yeniden düzenle,sırala,sayfaları düzenle,sayfaları sırala
 title = "Düzenle"
 
 [home.pdfTextEditor]
-desc = "Gruplu metin düzenleme ve PDF yeniden oluşturma ile Stirling PDF JSON dışa aktarımlarını gözden geçirin ve düzenleyin"
+desc = "Gruplu metin düzenleme ve PDF yeniden oluşturma ile HVH PDF JSON dışa aktarımlarını gözden geçirin ve düzenleyin"
 tags = "metni düzenle,metni değiştir,metni güncelle,içeriği düzenle,metni güncelle,yeniden yaz,düzelt,değişiklik yap,redline,revize et,metin düzenleyici,içerik düzenleyici"
 title = "PDF Metin Düzenleyici"
 
@@ -5973,7 +5973,7 @@ passwordRequired = "Parola gerekli"
 signIn = "Giriş yap"
 validating = "Davet doğrulanıyor..."
 validationError = "Davet bağlantısı doğrulanamadı"
-welcome = "Stirling PDF'ye hoş geldiniz"
+welcome = "HVH PDF'ye hoş geldiniz"
 welcomeSubtitle = "Başlamak için hesap kurulumunuzu tamamlayın"
 welcomeTitle = "Davet edildiniz!"
 
@@ -6020,8 +6020,8 @@ terms = "Şartlar ve koşullar"
 title = "3. Taraf Lisansları"
 
 [localMode]
-automationUnavailable = "İşleme klasörleri ve pipeline'ları kullanmak için Stirling Cloud'da veya kendi barındırdığınız bir sunucuda oturum açın."
-toolUnavailable = "Bu araç bir hesap gerektirir. Kullanmak için Stirling Cloud'da oturum açın veya kendi barındırılan bir sunucuya bağlanın."
+automationUnavailable = "İşleme klasörleri ve pipeline'ları kullanmak için HVH PDF Cloud'da veya kendi barındırdığınız bir sunucuda oturum açın."
+toolUnavailable = "Bu araç bir hesap gerektirir. Kullanmak için HVH PDF Cloud'da oturum açın veya kendi barındırılan bir sunucuya bağlanın."
 
 [localMode.toolPicker]
 message = "Tüm araçların kilidini açmak için oturum açın."
@@ -6261,7 +6261,7 @@ message = "Kimlik doğrulama başarılı olmadı. Bu pencereyi kapatıp tekrar d
 title = "Kimlik Doğrulama Başarısız"
 
 [oauth.success]
-message = "Bu pencereyi kapatabilir ve Stirling PDF'ye dönebilirsiniz."
+message = "Bu pencereyi kapatabilir ve HVH PDF'ye dönebilirsiniz."
 title = "Kimlik Doğrulama Başarılı"
 
 [oauthConsent]
@@ -6274,17 +6274,17 @@ loadFailed = "Bu yetkilendirme isteği geçersiz veya süresi dolmuş. Bu sekmey
 loading = "Yetkilendirme isteği yükleniyor..."
 missingId = "Yetkilendirme isteği eksik. Bağlantıyı uygulamanızdan başlatın ve tekrar deneyin."
 redirecting = "Uygulamaya geri döndürülüyorsunuz..."
-requesting = "{{app}} Stirling PDF hesabınıza erişmek istiyor"
+requesting = "{{app}} HVH PDF hesabınıza erişmek istiyor"
 scopesIntro = "Bu, {{app}} uygulamasına şunları yapma izni verir:"
 signedInAs = "{{name}} olarak oturum açıldı"
 signInButton = "Devam etmek için oturum aç"
-signInPrompt = "Uygulamayı bağlamaya devam etmek için Stirling PDF hesabınızda oturum açın."
+signInPrompt = "Uygulamayı bağlamaya devam etmek için HVH PDF hesabınızda oturum açın."
 title = "Erişimi yetkilendir"
 unknownApp = "Üçüncü taraf bir uygulama"
 
 [oauthConsent.access]
 actAsYou = "Sizin adınıza hareket eder - {{app}} tarafından yapılan her şey hesabınız altında çalışır ve kullanımınıza dahil edilir"
-tools = "Stirling PDF araçlarınızı sizin adınıza kullanır - belgelerinizi dönüştürür, düzenler, imzalar, güvenceye alır ve işler"
+tools = "HVH PDF araçlarınızı sizin adınıza kullanır - belgelerinizi dönüştürür, düzenler, imzalar, güvenceye alır ve işler"
 
 [oauthConsent.scope]
 email = "Email adresinizi görme"
@@ -6414,26 +6414,26 @@ skipTheTour = "Turu atla"
 
 [onboarding.checklist]
 dismiss = "Kapat"
-title = "Stirling PDF'yi kurun"
+title = "HVH PDF'yi kurun"
 
 [onboarding.checklist.downloadDesktop]
-description = "Stirling'i makinenizde yerel olarak çalıştırın"
-title = "Masaüstü için Stirling'i indir"
+description = "HVH PDF'i makinenizde yerel olarak çalıştırın"
+title = "Masaüstü için HVH PDF'i indir"
 
 [onboarding.checklist.inviteTeam]
 description = "Ekibinizle iş birliği yapın"
 title = "Ekip üyelerini davet et"
 
 [onboarding.checklist.setDefaultApp]
-description = "PDF dosyalarını Stirling PDF ile aç"
-title = "Stirling'i varsayılan yap"
+description = "PDF dosyalarını HVH PDF ile aç"
+title = "HVH PDF'i varsayılan yap"
 
 [onboarding.checklist.takeTour]
-description = "Kısa bir gezintiyle Stirling'in nasıl çalıştığını görün"
+description = "Kısa bir gezintiyle HVH PDF'in nasıl çalıştığını görün"
 title = "Tura katıl"
 
 [onboarding.desktopInstall]
-body = "Stirling, bir masaüstü uygulaması olarak en iyi şekilde çalışır. Çevrimdışı kullanabilir, belgelere daha hızlı erişebilir ve düzenlemeleri bilgisayarınızda yerel olarak yapabilirsiniz."
+body = "HVH PDF, bir masaüstü uygulaması olarak en iyi şekilde çalışır. Çevrimdışı kullanabilir, belgelere daha hızlı erişebilir ve düzenlemeleri bilgisayarınızda yerel olarak yapabilirsiniz."
 selectOs = "İşletim sistemini seç"
 title = "İndir"
 titleWithOs = "{{osLabel}} için indir"
@@ -6441,7 +6441,7 @@ titleWithOs = "{{osLabel}} için indir"
 [onboarding.desktopWelcome]
 body = "<strong>Agent Chat</strong>, otomatik belge <strong>sınıflandırması</strong> ve daha fazlası dahil keşfedilecek pek çok yeni değişiklik var."
 freeLine = "Düzenleyici artık <free>tamamen ücretsiz</free>."
-title = "Stirling <product>Desktop</product>'a hoş geldiniz"
+title = "HVH PDF <product>Desktop</product>'a hoş geldiniz"
 
 [onboarding.mfa]
 authenticationCode = "Kimlik doğrulama kodu"
@@ -6462,21 +6462,21 @@ success = "MFA etkinleştirildi. Şimdi devam edebilirsiniz."
 title = "Çok Faktörlü Kimlik Doğrulama Kurulumu"
 
 [onboarding.planOverview]
-adminBodyLoginDisabled = "Oturum açma modunu etkinleştirdiğinizde kullanıcıları yönetebilir, ayarları yapılandırabilir ve sunucu sağlığını izleyebilirsiniz. Sunucunuzdaki ilk <strong>{{freeTierLimit}}</strong> kişi Stirling'i ücretsiz kullanır."
-adminBodyLoginEnabled = "Bir yönetici olarak kullanıcıları yönetebilir, ayarları yapılandırabilir ve sunucu sağlığını izleyebilirsiniz. Sunucunuzdaki ilk <strong>{{freeTierLimit}}</strong> kişi Stirling'i ücretsiz kullanır."
+adminBodyLoginDisabled = "Oturum açma modunu etkinleştirdiğinizde kullanıcıları yönetebilir, ayarları yapılandırabilir ve sunucu sağlığını izleyebilirsiniz. Sunucunuzdaki ilk <strong>{{freeTierLimit}}</strong> kişi HVH PDF'i ücretsiz kullanır."
+adminBodyLoginEnabled = "Bir yönetici olarak kullanıcıları yönetebilir, ayarları yapılandırabilir ve sunucu sağlığını izleyebilirsiniz. Sunucunuzdaki ilk <strong>{{freeTierLimit}}</strong> kişi HVH PDF'i ücretsiz kullanır."
 adminTitle = "Yönetici Özeti"
 userBody = "Ekip arkadaşlarını davet edin, roller atayın ve belgelerinizi tek bir güvenli çalışma alanında düzenli tutun. Tek başına kullanımdan büyümeye hazır olduğunuzda oturum açma modunu etkinleştirin."
 userTitle = "Plan Özeti"
 
 [onboarding.processorIntro]
-body = "Stirling artık <strong>İlkeler</strong> çalıştırıyor — her belge geldiğinde onu sınıflandıran, güvenceye alan ve işleyen otomatik kurallar. Bunları ayarlayın ve çalışmaları <strong>Processor</strong> içinde izleyin."
+body = "HVH PDF artık <strong>İlkeler</strong> çalıştırıyor — her belge geldiğinde onu sınıflandıran, güvenceye alan ve işleyen otomatik kurallar. Bunları ayarlayın ve çalışmaları <strong>Processor</strong> içinde izleyin."
 cta = "Processor'ı incele"
-title = "Stirling Processor'ı inceleyin"
+title = "HVH PDF Processor'ı inceleyin"
 
 [onboarding.saas.freeEditor]
 freeLine = "Düzenleyici artık <free>tamamen ücretsiz</free>."
 premium = "<strong>Policies</strong> ve <strong>Agent Chat</strong> dahil birçok yeni özellik ekledik."
-title = "Stirling'e hoş geldiniz"
+title = "HVH PDF'e hoş geldiniz"
 
 [onboarding.saas.team]
 addButton = "Ekle"
@@ -6497,20 +6497,20 @@ roleUser = "Kullanıcı"
 title = "Güvenlik Kontrolü"
 
 [onboarding.serverLicense]
-freeBody = "<strong>Open-Core</strong> lisansımız, <strong>OAuth SSO</strong> ve en fazla <strong>{{freeTierLimit}}</strong> kullanıcıyı ücretsiz olarak içerir. Kesintisiz büyümek için Stirling Team planını öneririz — ayda 99 ABD doları karşılığında <strong>100 kullanıcı</strong>."
+freeBody = "<strong>Open-Core</strong> lisansımız, <strong>OAuth SSO</strong> ve en fazla <strong>{{freeTierLimit}}</strong> kullanıcıyı ücretsiz olarak içerir. Kesintisiz büyümek için HVH PDF Team planını öneririz — ayda 99 ABD doları karşılığında <strong>100 kullanıcı</strong>."
 freeTitle = "Team planı"
-overLimitBody = "Lisansımız ücretsiz olarak en fazla <strong>{{freeTierLimit}}</strong> kullanıcıya izin verir. <strong>{{overLimitUserCopy}}</strong> Stirling kullanıcınız var. Kesintisiz devam etmek için Stirling Team planına yükseltin - <strong>100 kullanıcı</strong>, PDF metin düzenleme ve tam yönetici kontrolü $99/ay."
+overLimitBody = "Lisansımız ücretsiz olarak en fazla <strong>{{freeTierLimit}}</strong> kullanıcıya izin verir. <strong>{{overLimitUserCopy}}</strong> HVH PDF kullanıcınız var. Kesintisiz devam etmek için HVH PDF Team planına yükseltin - <strong>100 kullanıcı</strong>, PDF metin düzenleme ve tam yönetici kontrolü $99/ay."
 overLimitTitle = "Team planı gerekli"
 seePlans = "Planlara Bak →"
 upgrade = "Şimdi yükselt →"
 
 [onboarding.tourOverview]
-body = "Stirling PDF V2 onlarca araç ve yenilenmiş bir düzenle gelir. Nelerin değiştiğini ve ihtiyaç duyduğunuz özellikleri nerede bulacağınızı görmek için kısa bir tura çıkın."
+body = "HVH PDF V2 onlarca araç ve yenilenmiş bir düzenle gelir. Nelerin değiştiğini ve ihtiyaç duyduğunuz özellikleri nerede bulacağınızı görmek için kısa bir tura çıkın."
 title = "Tur Genel Bakış"
 
 [onboarding.welcomeSlide]
-body = "Stirling PDF artık her boyuttan ekip için hazır. Bu güncelleme yeni bir düzen, güçlü yeni yönetici yetenekleri ve en çok istenen özelliği içerir - <strong>Metni Düzenle</strong>."
-title = "Stirling'e hoş geldiniz"
+body = "HVH PDF artık her boyuttan ekip için hazır. Bu güncelleme yeni bir düzen, güçlü yeni yönetici yetenekleri ve en çok istenen özelliği içerir - <strong>Metni Düzenle</strong>."
+title = "HVH PDF'e hoş geldiniz"
 
 [onboarding.whatsNew]
 activeFilesView = "Açık olan her şeyi görmek ve üzerinde çalışılacak dosyayı seçmek için Aktif Dosyaları kullanın."
@@ -6597,7 +6597,7 @@ check = "Tekrar kontrol et"
 checkAccount = "Hesabı kontrol et"
 chooseEmail = "{{team}} içinde hesaplarını seçin veya davet etmek için bir e-posta girin."
 close = "Devir iletişim kutusunu kapat"
-cloudAccount = "Stirling hesabı"
+cloudAccount = "HVH PDF hesabı"
 cloudScopeStyled = "<user>{{name}}</user>, {{team}}, üyelerini ve faturalandırmayı yönetecek."
 cloudTargetChanged = "Başka bir bulut üyesi seçin. Bu hesap artık devir için uygun değil."
 confirm = "Erişim ve sahiplik değişikliklerini anlıyorum."
@@ -6612,7 +6612,7 @@ inviteAddress = "<account>{{email}}</account> adresini {{team}} ekibine davet et
 inviteBlocked = "Davet gönderilemedi. Kullanılabilir ekip koltuklarını ve alıcının zaten ücretli aboneliği olup olmadığını kontrol edin."
 linkChanged = "Sunucunun bulut bağlantısı değişti. Sürdürmeden önce sunucu operatöründen özgün bağlantıyı geri yüklemesini isteyin."
 linkedServerCount = "{{count}} bağlı sunucu"
-linkRevoked = "Bu sunucunun bulut bağlantısı artık geçerli değil. Devri iptal edin, ardından Stirling hesabınızı ayarlardan yeniden bağlayın. Sahiplik değişmeyecek."
+linkRevoked = "Bu sunucunun bulut bağlantısı artık geçerli değil. Devri iptal edin, ardından HVH PDF hesabınızı ayarlardan yeniden bağlayın. Sahiplik değişmeyecek."
 localScope = "Bu sunucunun sahibi olacak ve faturalandırmayı ve bulut bağlantılarını yönetecekler. Yönetici erişiminiz devam eder, ancak bu ayarlara erişiminizi kaybedersiniz."
 membershipDetails = "Ekip üyeliği ayrıntıları"
 membershipFirst = "Devri onaylayabilmeniz için önce ekibe katılmaları gerekir."
@@ -6940,7 +6940,7 @@ benefit1Body = "araçları zincirleyin, çalıştırmaları zamanlayın, toplu i
 benefit1Title = "Otomasyon pipeline'ları"
 benefit2Body = "özetleme, sınıflandırma, sansürleme, AI-OCR"
 benefit2Title = "AI araçları"
-benefit3Body = "herhangi bir Stirling endpoint'ini programatik olarak çağırın"
+benefit3Body = "herhangi bir HVH PDF endpoint'ini programatik olarak çağırın"
 benefit3Title = "API erişimi"
 button = "Processor'ı aç →"
 reassurance = "Minimum yok · Test için $0 limit ayarlayın · İstediğiniz zaman iptal edin"
@@ -7030,7 +7030,7 @@ editorLabel = "PDF Düzenleyici"
 login = "Oturum aç"
 manualToolsPromo = "Sınırsız ücretsiz manuel PDF araçları"
 processorLabel = "PDF İşleyici"
-processorTitle = "Stirling'in en iyi özelliklerinin kilidini açmak için bir hesap oluşturun"
+processorTitle = "HVH PDF'in en iyi özelliklerinin kilidini açmak için bir hesap oluşturun"
 readerLabel = "PDF Okuyucu"
 
 [payg.spendCapMeter]
@@ -7070,7 +7070,7 @@ usdNote = "USD cinsinden tahmin edilir. Abone olduktan sonra limitinizi istediğ
 [payg.upgrade.checkout]
 capValue = "{{symbol}}{{amount}} / ay"
 edit = "Düzenle"
-help = "Stripe kart bilgilerinizi yönetir. Stirling bunları asla görmez."
+help = "Stripe kart bilgilerinizi yönetir. HVH PDF bunları asla görmez."
 loading = "Checkout yükleniyor…"
 noCap = "Limit yok"
 title = "Ödeme yönteminizi ekleyin"
@@ -7078,7 +7078,7 @@ title = "Ödeme yönteminizi ekleyin"
 [payg.upgrade.help]
 aiBody = "özetleme, sınıflandırma, sansürleme, AI-OCR"
 aiTitle = "AI araçları"
-apiBody = "herhangi bir Stirling endpoint'ine programatik erişim"
+apiBody = "herhangi bir HVH PDF endpoint'ine programatik erişim"
 apiTitle = "API çağrıları"
 automationBody = "tıklama gerektirmeyen zincirlenmiş araçlar veya zamanlanmış çalıştırmalar"
 automationTitle = "Otomasyon pipeline'ları"
@@ -8000,35 +8000,35 @@ pdfa-3b = "PDF/A-3b"
 ownerRequired = "Bu sunucuyu yalnızca org sahibi bağlayabilir veya bağlantısını kaldırabilir."
 
 [portal.accountLink.card]
-billingNote = "Bu sunucu, ekibinizin Stirling Cloud'daki işleme hakkını paylaşır."
-connectDescription = "Stirling Cloud'da ekibinizin işleme hakkını kullanmak için bu sunucuyu bağlayın."
-disconnectBody = "Bu sunucu, Stirling Cloud'da ekibinizin işleme hakkını kullanmayı durduracak. Yerel dosyalarınız bu sunucuda kalır. Yeniden bağlanmak için özgün bağlantı adımlarını izleyin."
+billingNote = "Bu sunucu, ekibinizin HVH PDF Cloud'daki işleme hakkını paylaşır."
+connectDescription = "HVH PDF Cloud'da ekibinizin işleme hakkını kullanmak için bu sunucuyu bağlayın."
+disconnectBody = "Bu sunucu, HVH PDF Cloud'da ekibinizin işleme hakkını kullanmayı durduracak. Yerel dosyalarınız bu sunucuda kalır. Yeniden bağlanmak için özgün bağlantı adımlarını izleyin."
 disconnectTitle = "Bu instance bağlantısı kesilsin mi?"
 eyebrow = "Bu örnek"
-linkButton = "Stirling hesabınızı bağlayın"
+linkButton = "HVH PDF hesabınızı bağlayın"
 loading = "Hesap bağlantısı kontrol ediliyor"
 notLinked = "Bağlı değil"
-signedInAs = "Stirling Cloud'da şu kullanıcı olarak oturum açıldı"
+signedInAs = "HVH PDF Cloud'da şu kullanıcı olarak oturum açıldı"
 statusError = "Hesap bağlantısı kontrol edilemedi"
-title = "Stirling Cloud"
+title = "HVH PDF Cloud"
 unlink = "Bu örneğin bağlantısını kes"
 
 [portal.accountLink.card.error]
 title = "Bağlantı güncellenemedi"
 
 [portal.accountLink.card.loginNotConfigured]
-description = "Sunucu yöneticinizden Stirling Cloud bağlantısını etkinleştirmesini isteyin."
+description = "Sunucu yöneticinizden HVH PDF Cloud bağlantısını etkinleştirmesini isteyin."
 title = "Hesap bağlantısı kullanılamıyor"
 
 [portal.accountLink.connect]
-adminRequired = "Sunucu yöneticinizden Usage & billing bölümünü açmasını ve daha fazla aylık kredi için bir Stirling hesabı bağlamasını isteyin. Manuel PDF araçları hâlâ kullanılabilir."
+adminRequired = "Sunucu yöneticinizden Usage & billing bölümünü açmasını ve daha fazla aylık kredi için bir HVH PDF hesabı bağlamasını isteyin. Manuel PDF araçları hâlâ kullanılabilir."
 adminTitle = "Sunucu yöneticinize sorun"
 close = "Kapat"
 copied = "Kopyalandı"
 copyAdminMessage = "Yönetici için mesajı kopyala"
-exhaustedLede = "Bu sunucu bu ay ücretsiz kredilerini kullandı. Ekibinizin aylık hakkına erişmek için yeni veya mevcut bir Stirling hesabı bağlayın."
+exhaustedLede = "Bu sunucu bu ay ücretsiz kredilerini kullandı. Ekibinizin aylık hakkına erişmek için yeni veya mevcut bir HVH PDF hesabı bağlayın."
 notNow = "Şimdi değil"
-start = "Stirling hesabını bağla"
+start = "HVH PDF hesabını bağla"
 step = "{{total}} adımdan {{current}}."
 
 [portal.accountLink.connect.benefits]
@@ -8042,9 +8042,9 @@ teamsDetail = "Ücretli Team planıyla daha fazla kullanıcı ekleyin"
 teamsLabel = "Daha büyük ekipler"
 
 [portal.accountLink.connect.callback]
-linkedNotSignedIn = "Bu tarayıcıda Stirling'de oturum açmadınız, bu yüzden kullanım ve faturalandırma oturum açmanızı isteyecek."
+linkedNotSignedIn = "Bu tarayıcıda HVH PDF'de oturum açmadınız, bu yüzden kullanım ve faturalandırma oturum açmanızı isteyecek."
 retry = "Tekrar dene"
-signedInAnyway = "Stirling'de oturum açtınız, bu yüzden faturalandırma ve kullanım yüklenecek. Yalnızca sunucu bağlantısı eksik."
+signedInAnyway = "HVH PDF'de oturum açtınız, bu yüzden faturalandırma ve kullanım yüklenecek. Yalnızca sunucu bağlantısı eksik."
 working = "Bağlantı tamamlanıyor."
 
 [portal.accountLink.connect.callback.expired]
@@ -8060,7 +8060,7 @@ body = "Bu istek reddedildi veya zaten kullanılmış. Amaç bu değilse başka 
 title = "Bağlantı tamamlanmadı"
 
 [portal.accountLink.connect.callback.unfinished]
-body = "Stirling bağlantıyı onaylamadı. Bu genellikle geçicidir."
+body = "HVH PDF bağlantıyı onaylamadı. Bu genellikle geçicidir."
 title = "Henüz bitmedi"
 
 [portal.accountLink.connect.done]
@@ -8071,23 +8071,23 @@ creditsBarLabel = "Kalan ücretsiz krediler"
 creditsSuffix = "{{allowance}} ücretsiz krediden kaldı"
 cta = "Tamam"
 inviteTeam = "Ekibinizi davet edin"
-lede = "Bu sunucu artık Stirling hesabınızla çalışıyor."
+lede = "Bu sunucu artık HVH PDF hesabınızla çalışıyor."
 pendingTitle = "Neredeyse tamam"
 switchOnProcessor = "Processor'ı aç"
 title = "Bağlandı"
 
 [portal.accountLink.connect.handoff]
-opening = "Stirling oturumu açma sayfası açılıyor..."
-reauthLede = "Stirling oturumunuzun süresi doldu. Tekrar oturum açmak, kullanım ve faturalandırmanın görünür kalmasını sağlar. Bu sunucu her durumda bağlı kalır."
+opening = "HVH PDF oturumu açma sayfası açılıyor..."
+reauthLede = "HVH PDF oturumunuzun süresi doldu. Tekrar oturum açmak, kullanım ve faturalandırmanın görünür kalmasını sağlar. Bu sunucu her durumda bağlı kalır."
 title = "Bağlanıyor"
 
 [portal.accountLink.connectionNotice]
-expiredBody = "Bu sunucu, çevrimdışı hakkı dahilinde Stirling Cloud'a ulaşamadı. Cloud destekli Team özellikleri ve Processor işleri duraklatıldı. Mevcut veriler ve kurulu lisans hakları korunur. Planınız başarılı bir bağlantıyla doğrulandıktan sonra erişim otomatik olarak geri döner."
+expiredBody = "Bu sunucu, çevrimdışı hakkı dahilinde HVH PDF Cloud'a ulaşamadı. Cloud destekli Team özellikleri ve Processor işleri duraklatıldı. Mevcut veriler ve kurulu lisans hakları korunur. Planınız başarılı bir bağlantıyla doğrulandıktan sonra erişim otomatik olarak geri döner."
 expiredTitle = "Cloud erişimi duraklatıldı"
 offlineBody = "Son onaylanan planınız {{deadline}} tarihine kadar kullanılabilir kalır. Cloud destekli özelliklerin ve işlemenin duraklatılmasını önlemek için bu sunucunun bağlantısını o zamandan önce geri yükleyin."
-offlineTitle = "Stirling Cloud'a ulaşılamıyor"
+offlineTitle = "HVH PDF Cloud'a ulaşılamıyor"
 retry = "Bağlantıyı kontrol et"
-revokedBody = "Stirling Cloud bu hesap bağlantısını reddetti. Uygun cloud destekli özellikleri geri yüklemek için Ayarlar'da hesabı yeniden bağlayın."
+revokedBody = "HVH PDF Cloud bu hesap bağlantısını reddetti. Uygun cloud destekli özellikleri geri yüklemek için Ayarlar'da hesabı yeniden bağlayın."
 revokedTitle = "Hesap bağlantısı iptal edildi"
 
 [portal.accountLink.failure]
@@ -8116,17 +8116,17 @@ callbackMismatch = "Bu sunucunun yapılandırılmış frontend adresi açtığı
 cancel = "İptal"
 continueReauth = "Tekrar oturum aç"
 exhaustedTitle = "İş akışlarınız çalışmaya devam etsin"
-identity = "Stirling hesabı"
-linkTitle = "Stirling hesabınızı bağlayın"
-noAuthorizeUrl = "Stirling devam etmek için bir yer döndürmedi. Birazdan tekrar deneyin."
-startFailed = "Bağlantıyı başlatmak için Stirling'e ulaşılamadı. Bu sunucunun dış ağ erişimini kontrol edin, ardından tekrar deneyin."
+identity = "HVH PDF hesabı"
+linkTitle = "HVH PDF hesabınızı bağlayın"
+noAuthorizeUrl = "HVH PDF devam etmek için bir yer döndürmedi. Birazdan tekrar deneyin."
+startFailed = "Bağlantıyı başlatmak için HVH PDF'e ulaşılamadı. Bu sunucunun dış ağ erişimini kontrol edin, ardından tekrar deneyin."
 transferPending = "Bekleyen bir sahiplik devri var. Bitirmek veya iptal etmek için Ayarlar → Kullanıcılar bölümüne gidin, ardından bağlamayı tekrar deneyin."
 
 [portal.accountLink.modal.loginNotConfigured]
 after = "böylece geri geldiğinizde bu sunucu bağlantıyı tamamlayabilir."
 and = "ve"
 before = "Ayarla"
-title = "Stirling bağlantısı yapılandırılmamış"
+title = "HVH PDF bağlantısı yapılandırılmamış"
 
 [portal.accountLink.notice]
 loadFailed = "Hesap bağlama iletişim kutusu yüklenemedi."
@@ -8136,11 +8136,11 @@ openFailed = "Tarayıcınız açılamadı. Bir hesap bağlamak için bağlı sun
 instancesSub = "Aynı ekibe bağlı kendi barındırılan sunucular."
 instancesTitle = "Bağlı örnekler"
 manageCloud = "stirling.com üzerinde yönet"
-otherInstancesSub = "Stirling Cloud'da aynı ekibe bağlı diğer self-hosted sunucular."
+otherInstancesSub = "HVH PDF Cloud'da aynı ekibe bağlı diğer self-hosted sunucular."
 otherInstancesTitle = "Diğer bağlı örnekler"
 revokeError = "Örnek iptal edilemedi"
 sessionRequired = "Bağlı örnekler, faturalandırma erişimini yeniledikten sonra görünecek."
-sub = "Bu sunucunun Stirling Cloud hesabınızla bağlantısını yönetin."
+sub = "Bu sunucunun HVH PDF Cloud hesabınızla bağlantısını yönetin."
 
 [portal.accountLink.panel.loadError]
 forbidden = "Bağlı örnekleri yalnızca ekip sahibi yönetebilir."
@@ -8163,7 +8163,7 @@ viewAll = "Tüm iş hatlarını görüntüle"
 
 [portal.accountLink.rail]
 adminCta = "Daha fazla kredi nasıl alınır"
-adminSub = "Daha fazla kredi için sunucu yöneticinizden bir Stirling hesabı bağlamasını isteyin. Manuel PDF araçları hâlâ kullanılabilir."
+adminSub = "Daha fazla kredi için sunucu yöneticinizden bir HVH PDF hesabı bağlamasını isteyin. Manuel PDF araçları hâlâ kullanılabilir."
 exhaustedCta = "Daha fazla kredi için hesap bağla"
 exhaustedSub = "Aylık krediler, paylaşılan faturalandırma ve Team planıyla büyüme seçeneği için bağlayın."
 exhaustedTitle = "Bu sunucunun ücretsiz kredileri tükendi"
@@ -8177,9 +8177,9 @@ malformed = "Bu oturum açma yanıtını doğrulayamadık. Kullanım ve faturala
 malformedTitle = "Oturum açma doğrulanamadı"
 rejected = "Bu oturum açma isteği reddedildi veya zaten kullanılmış. Faturalandırma erişimini yenilemek için tekrar deneyin."
 rejectedTitle = "Oturum açma tamamlanmadı"
-retry = "Stirling, faturalandırma erişimini yenilemeyi tamamlayamadı. Birazdan tekrar deneyin; sunucunuz hâlâ bağlı."
+retry = "HVH PDF, faturalandırma erişimini yenilemeyi tamamlayamadı. Birazdan tekrar deneyin; sunucunuz hâlâ bağlı."
 retryTitle = "Faturalandırma erişimi geri yüklenmedi"
-success = "Faturalandırma erişiminiz yenilendi. Bu sunucu hâlâ aynı Stirling hesabına bağlı."
+success = "Faturalandırma erişiminiz yenilendi. Bu sunucu hâlâ aynı HVH PDF hesabına bağlı."
 title = "Faturalandırma erişimini yenile"
 working = "Faturalandırma erişimi geri yükleniyor."
 
@@ -8193,7 +8193,7 @@ close = "Asistanı kapat"
 error = "Asistana ulaşılamadı."
 errorWithDetail = "Asistana ulaşılamadı: {{detail}}"
 inputAriaLabel = "Asistana sor"
-inputPlaceholder = "Stirling hakkında sorun…"
+inputPlaceholder = "HVH PDF hakkında sorun…"
 open = "Asistanı aç"
 send = "Gönder"
 title = "Asistan"
@@ -8238,7 +8238,7 @@ title = "Harcama limitinizi belirleyin"
 [portal.billing.checkout.card]
 fields = "Kart numarası · AA / YY · CVC · ZIP"
 label = "Kart bilgileri"
-note = "Kart bilgileri Stripe tarafından toplanır. Stirling hiçbir zaman PAN veya CVC saklamaz."
+note = "Kart bilgileri Stripe tarafından toplanır. HVH PDF hiçbir zaman PAN veya CVC saklamaz."
 
 [portal.billing.checkout.error]
 title = "Checkout başlatılamadı"
@@ -8322,7 +8322,7 @@ pdfsUsed_one = "{{count}} PDF işlendi"
 pdfsUsed_other = "{{count}} PDF işlendi"
 period = "Sözleşme dönemi: {{start}} – {{end}}"
 sub = "Air-gapped dağıtım, SCIM, veri yerleşimi, çalışma süresi SLA'ları ve buna uygun bir sözleşme."
-title = "Stirling'i düzenlemeye tabi bir ortamda mı çalıştırıyorsunuz?"
+title = "HVH PDF'i düzenlemeye tabi bir ortamda mı çalıştırıyorsunuz?"
 trial = "{{days}} günlük deneme · {{date}} tarihinde sona erer"
 usersAgreed = "{{used}} / {{agreed}} kararlaştırılmış kullanıcı"
 usersOver_one = "{{count}} kullanıcı kararlaştırılmış sayının üzerinde"
@@ -8472,7 +8472,7 @@ spendAgainstLimit = "Bu döngüde {{cap}} içinden {{spend}} ölçümlü"
 [portal.billing.seats]
 awaitingSync = "Günlük senkronizasyonu bekleniyor; henüz filo toplamına dahil edilmedi."
 breakdown = "Kullanıcıların sayıldığı yerler"
-cloud = "Stirling Cloud"
+cloud = "HVH PDF Cloud"
 deployment = "Bağlı sunucu"
 lastReported = "{{date}} tarihinde bildirildi"
 live = "Canlı kullanıcı sayısı"
@@ -8604,7 +8604,7 @@ description = "İşlenen belgelerin sona erdiği yer - bir bucket, drive, ticket
 label = "Dosya ve ek"
 
 [portal.connections.commonFields.accessToken]
-helperText = "Stirling bunu şifreli olarak saklar ve bir daha asla göstermez."
+helperText = "HVH PDF bunu şifreli olarak saklar ve bir daha asla göstermez."
 label = "Erişim token'ı"
 
 [portal.connections.commonFields.apiKey]
@@ -9148,7 +9148,7 @@ retry = "Tekrar dene"
 title = "Bu sayfada bir şeyler ters gitti"
 
 [portal.failures]
-closedBySystem = "Stirling"
+closedBySystem = "HVH PDF"
 noMatches = "Geçerli filtrelerle eşleşen bir şey yok"
 occurrences = "{{count}} oluşum"
 searchPlaceholder = "Sorunları, kullanıcıları ve hataları ara"
@@ -9260,7 +9260,7 @@ description = "Bu sunucuda adımın ihtiyaç duyduğu yazılım eksik, bu nedenl
 title = "Yazılım kurulu değil"
 
 [portal.failures.kind.unknown]
-description = "Stirling'in henüz tanımadığı bir şey ters gitti."
+description = "HVH PDF'in henüz tanımadığı bir şey ters gitti."
 title = "Tanınmayan sorun"
 
 [portal.failures.log]
@@ -9298,7 +9298,7 @@ guide = "{{name}} kılavuzunu aç"
 openInBrowser = "Bunun yerine tarayıcıda aç"
 sectionDesktop = "Masaüstü uygulaması"
 sectionSelfHosted = "Kendi barındırılan"
-title = "Stirling PDF Editor'ı yükleyin"
+title = "HVH PDF Editor'ı yükleyin"
 
 [portal.home.download.docker]
 detailBody = "Resmi image'ı sunucunuzda çalıştırın."
@@ -9380,7 +9380,7 @@ usageMonth = "Bu ay kullanım"
 usageToday = "Bugünkü kullanım"
 
 [portal.infrastructure.apiKeys.empty]
-description = "Stirling API çağrılarına başlamak için bir anahtar oluşturun."
+description = "HVH PDF API çağrılarına başlamak için bir anahtar oluşturun."
 title = "Henüz API anahtarı yok"
 
 [portal.infrastructure.apiKeys.error]
@@ -9470,7 +9470,7 @@ done = "Tamam"
 keyNameLabel = "Anahtar adı"
 keyNamePlaceholder = "örn. Üretim alımı"
 secretKeyCaption = "Gizli anahtar"
-secretWarning = "Bunu bir sır yöneticisinde saklayın. Stirling yalnızca hash saklar, bu nedenle daha sonra kurtarmanın bir yolu yoktur."
+secretWarning = "Bunu bir sır yöneticisinde saklayın. HVH PDF yalnızca hash saklar, bu nedenle daha sonra kurtarmanın bir yolu yoktur."
 subtitle = "Daha sonra tanıyabilmeniz için anahtara bir ad verin. İstediğiniz zaman iptal edebilirsiniz."
 subtitleCreated = "Bu sırrı şimdi kopyalayın — tekrar gösterilmeyecek."
 title = "API anahtarı oluştur"
@@ -9654,7 +9654,7 @@ connectionCount_one = "{{count}} bağlantı"
 connectionCount_other = "{{count}} bağlantı"
 customApi = "Özel API"
 searchPlaceholder = "Entegrasyonlarda ara"
-subtitle = "Stirling'in konuşabileceği her şey. Kimlik bilgileri burada bir kez oluşturulur, ardından kaynaklar, politikalar ve işlem hatları tarafından referans verilir."
+subtitle = "HVH PDF'in konuşabileceği her şey. Kimlik bilgileri burada bir kez oluşturulur, ardından kaynaklar, politikalar ve işlem hatları tarafından referans verilir."
 title = "Entegrasyonlar"
 typedName = "{{tool}} adı"
 
@@ -10339,8 +10339,8 @@ saveFailed = "İşlem hattı kaydedilemedi. Lütfen tekrar deneyin."
 
 [portal.policies.wizard.locations]
 aiSettings = "AI ayarlarını aç"
-builtin = "Stirling bilgi tabanı"
-builtinHelp = "Stirling'de aranabilir parçaları indeksler ve işlenmiş PDF'i aşağıdaki hedefe döndürür. AI ayarlarında bir embedding sağlayıcısı yapılandırılmalıdır."
+builtin = "HVH PDF bilgi tabanı"
+builtinHelp = "HVH PDF'de aranabilir parçaları indeksler ve işlenmiş PDF'i aşağıdaki hedefe döndürür. AI ayarlarında bir embedding sağlayıcısı yapılandırılmalıdır."
 checking = "Ingestion kullanılabilirliği kontrol ediliyor..."
 chooseOutput = "Kaydetmeden önce etkin bir çıktı hedefi seçin."
 chooseSource = "Belgelerin nereden geleceğini seçin"
@@ -10432,7 +10432,7 @@ title = "Henüz akış yok"
 
 [portal.processorFlow.sources]
 comingSoonTag = "Bağlan"
-editor = "Stirling PDF Düzenleyici"
+editor = "HVH PDF Düzenleyici"
 heading = "Kaynaklar"
 perDay = "{{n}} / 24s"
 
@@ -10449,7 +10449,7 @@ title = "Satın alma"
 agreeCta = "Sözleşmeyi imzala"
 confidential = "Gizli"
 confirm = "Bu Sözleşmeyi okudum ve kabul ediyorum; yukarıda adı belirtilen kuruluş adına imzalama yetkim olduğunu beyan ederim."
-docName = "Stirling Kurumsal Sözleşmesi"
+docName = "HVH PDF Kurumsal Sözleşmesi"
 docSub = "MSA, Sipariş Formu, EULA ve DPA, tek bir imzada birleştirildi."
 download = "İndir"
 downloadDraftError = "Sözleşme PDF'i oluşturulamadı - belge renderer kullanılamıyor. Lütfen kısa süre sonra tekrar deneyin veya destekle iletişime geçin."
@@ -10485,7 +10485,7 @@ contactName = "İletişim adı"
 contactNamePlaceholder = "Jane Doe"
 continue = "Devam"
 done = "Tamam"
-eula = "Stirling Enterprise EULA'yı okudum ve kabul ediyorum. Bu tekliften oluşturulan anlaşmayı yönetir."
+eula = "HVH PDF Enterprise EULA'yı okudum ve kabul ediyorum. Bu tekliften oluşturulan anlaşmayı yönetir."
 generate = "Teklif oluştur"
 indemnification = "Gelişmiş IP Koruması"
 indemnificationSub = "IP savunmamızı patent taleplerine genişletir. Temel telif hakkı, ticari marka ve ticari sır tazminatı ücretsiz olarak dahildir."
@@ -10583,7 +10583,7 @@ eyebrowCompany = "{{company}} Kurumsal"
 inviteTeammates = "Takım arkadaşlarını davet et"
 licenseKey = "Lisans anahtarı"
 liveSub = "Kuruluşunuz provision edildi ve lisansınız aktif."
-liveTitle = "Stirling Enterprise'ta canlıdasınız"
+liveTitle = "HVH PDF Enterprise'ta canlıdasınız"
 next = "Sonraki: {{stage}}"
 open = "Satın almayı aç"
 scheduleCall = "Görüşme planla"
@@ -10619,7 +10619,7 @@ gatingAction = "Teklifinizi kabul edin"
 label = "Teklif"
 
 [portal.procurement.journeySteps.trial]
-blurb = "Stirling'i belgeleriniz ve iş akışlarınızla değerlendirin."
+blurb = "HVH PDF'i belgeleriniz ve iş akışlarınızla değerlendirin."
 gatingAction = "Teklifinizi oluşturun"
 label = "Deneme"
 
@@ -10636,14 +10636,14 @@ trialFileHint = "Bu, deneme lisans dosyanızdır. Sözleşmeniz yürürlüğe gi
 
 [portal.procurement.link]
 cta = "Hesabı bağla"
-description = "Satın alma, bağlı Stirling hesabınızda çalışır: denemeyi hazırlama, teklifinizi fiyatlandırma ve faturalandırmayı başlatma şeklimiz budur. Başlamak için bir hesap bağlayın."
+description = "Satın alma, bağlı HVH PDF hesabınızda çalışır: denemeyi hazırlama, teklifinizi fiyatlandırma ve faturalandırmayı başlatma şeklimiz budur. Başlamak için bir hesap bağlayın."
 eyebrow = "Kurumsal"
 title = "Başlamak için hesabınızı bağlayın"
 
 [portal.procurement.live]
 description = "Aboneliğiniz aktif ve lisansınız verildi. Ekibiniz hazırlandı ve faturalandırma başladı."
 eyebrow = "Canlı"
-title = "Stirling Enterprise'ta yayındasınız"
+title = "HVH PDF Enterprise'ta yayındasınız"
 
 [portal.procurement.milestone]
 downloadError = "Teklif PDF'si henüz indirilemedi — lütfen birazdan tekrar deneyin."
@@ -10678,11 +10678,11 @@ airgapSub = "Kapalı, dışa giden yok"
 back = "Geri"
 businessName = "İşletme adı"
 businessNamePlaceholder = "Acme Corp"
-cloud = "Stirling Cloud"
+cloud = "HVH PDF Cloud"
 cloudSub = "Yönetilen, en hızlı başlangıç"
 continue = "Devam et"
 deployment = "Nereye dağıtılmalı?"
-eula = "Stirling EULA ve Ticari Şartlar'ı kabul ediyorum."
+eula = "HVH PDF EULA ve Ticari Şartlar'ı kabul ediyorum."
 fullName = "Tam ad"
 fullNamePlaceholder = "Adınız"
 invites = "Ekip arkadaşlarını davet et · isteğe bağlı"
@@ -10721,7 +10721,7 @@ account-link = "Hesap bağlantısı"
 [portal.shell.sidebar]
 appEditor = "Düzenleyici"
 appProcessor = "İşleyici"
-linkAccount = "Stirling hesabını bağla"
+linkAccount = "HVH PDF hesabını bağla"
 primaryNav = "Birincil gezinme"
 
 [portal.shell.topbar]
@@ -10731,7 +10731,7 @@ search = "Ara"
 
 [portal.sources]
 processingModeHelp = "Track orijinalleri tutar ve her sürümü bir kez işler. Snapshot orijinalleri tutar ve her çalıştırmada işler. Consume başarılı teslimden sonra orijinalleri siler."
-subtitle = "Belgeleri Stirling'e besleyen yeniden kullanılabilir giriş bağlantıları. Bir kaynağı bir kez yapılandırın, ardından istediğiniz sayıda işlem hattından ona başvurun."
+subtitle = "Belgeleri HVH PDF'e besleyen yeniden kullanılabilir giriş bağlantıları. Bir kaynağı bir kez yapılandırın, ardından istediğiniz sayıda işlem hattından ona başvurun."
 title = "Kaynaklar"
 
 [portal.sources.actions]
@@ -10952,15 +10952,15 @@ adminOnly = "Bu sunucunun aylık kredileri sunucudaki herkes tarafından paylaş
 barAria = "Kalan ücretsiz krediler"
 capSuffix_one = "{{allowance}} ücretsiz krediden bu ay kalan"
 capSuffix_other = "{{allowance}} ücretsiz krediden bu ay kalan"
-connect = "Bir Stirling hesabı bağla"
+connect = "Bir HVH PDF hesabı bağla"
 connectBody = "Bağlanmak ikinci bir aylık hak ekler, bu sunucunun sahip olabileceği kullanıcı sayısını artırır ve Processor’ı açar."
-connectTitle = "Bu sunucuda Stirling hesabı yok"
+connectTitle = "Bu sunucuda HVH PDF hesabı yok"
 loadError = "Bu sunucunun kredi kullanımı okunamadı. Birazdan tekrar deneyin."
 loadErrorTitle = "Kredi kullanımı yüklenemedi"
 resets = "{{date}} tarihinde sıfırlanır"
 
 [portal.usage.sessionExpired]
-body = "Stirling hesap oturumunuzun süresi doldu. Faturalandırmayı görüntülemek için tekrar oturum açın — örneğiniz bağlı kalır."
+body = "HVH PDF hesap oturumunuzun süresi doldu. Faturalandırmayı görüntülemek için tekrar oturum açın — örneğiniz bağlı kalır."
 
 [portal.users]
 title = "Kullanıcılar"
@@ -11285,7 +11285,7 @@ files = "Dosyalar"
 account = "Hesap"
 docs = "Dokümantasyon"
 editor = "Düzenleyici"
-home = "Stirling"
+home = "HVH PDF"
 invite = "Davet et"
 landmark = "Hızlı gezinme"
 noProcessorAccess = "Processor erişimi için bir yöneticiden isteyin"
@@ -11710,7 +11710,7 @@ yd = "Yarda (yd)"
 back = "Geri"
 continue = "Devam"
 subtitle = "Nerede çalışacağını seçin."
-title = "Stirling'i nerede çalıştırmak istiyorsunuz?"
+title = "HVH PDF'i nerede çalıştırmak istiyorsunuz?"
 
 [runLocation.choice.browser]
 description = "Web uygulaması."
@@ -11902,8 +11902,8 @@ hideTools = "Kullanılamayan araçları gizle ▴"
 messageNoFallback = "Sunucunuz geri gelene kadar araçlar kullanılamaz."
 messageWithFallback = "Bazı araçlar sunucu bağlantısı gerektirir."
 showTools = "Kullanılamayan araçları görüntüle ▾"
-title = "Stirling-PDF sunucunuza ulaşılamıyor"
-toolNotAvailableLocally = "Stirling-PDF sunucunuz çevrimdışı ve \"{{endpoint}}\" yerel arka uçta kullanılamıyor."
+title = "HVH PDF sunucunuza ulaşılamıyor"
+toolNotAvailableLocally = "HVH PDF sunucunuz çevrimdışı ve \"{{endpoint}}\" yerel arka uçta kullanılamıyor."
 
 [session]
 expired = "Oturumunuzun süresi doldu. Lütfen sayfayı yenileyip tekrar deneyin."
@@ -11941,7 +11941,7 @@ storageSharing = "Dosya Depolama ve Paylaşma"
 systemSettings = "Sistem Ayarları"
 
 [settings.connectedInstances]
-confirmBody = "Bu, örneğin Stirling Cloud’daki ekibinize erişimini iptal eder. Yerel dosyaları silmez veya daha önce kaydedilmiş kullanımı kaldırmaz. Tekrar bağlanmak için örnekteki özgün bağlantı adımlarını izleyin."
+confirmBody = "Bu, örneğin HVH PDF Cloud’daki ekibinize erişimini iptal eder. Yerel dosyaları silmez veya daha önce kaydedilmiş kullanımı kaldırmaz. Tekrar bağlanmak için örnekteki özgün bağlantı adımlarını izleyin."
 confirmTitle = "{{name}} kaldırılsın mı?"
 connectedAt = "Bağlandı: {{date}}"
 connectedDate = "Bağlandı"
@@ -11975,7 +11975,7 @@ unknown = "Kullanılamıyor"
 yourTeam = "Ekibiniz"
 
 [settings.connection]
-description = "Bu makinede yerel olarak çalışın veya uygulamayı bir Stirling sunucusuna bağlayın."
+description = "Bu makinede yerel olarak çalışın veya uygulamayı bir HVH PDF sunucusuna bağlayın."
 localDescription = "Bir hesap olmadan yerel arka ucu kullanıyorsunuz. Bulut işlem veya kendi barındırılan sunucu gerektiren bazı araçlar kullanılamaz."
 logout = "Çıkış Yap"
 server = "Sunucu"
@@ -11985,12 +11985,12 @@ user = "Şu olarak oturum açıldı"
 
 [settings.connection.mode]
 local = "Yalnızca Yerel"
-saas = "Stirling Cloud"
+saas = "HVH PDF Cloud"
 selfhosted = "Öz Barındırılan"
 
 [settings.developer]
 apiKeys = "API Anahtarları"
-apiKeysDescription = "Stirling API’yi script’lerden ve entegrasyonlardan çağırmak için kişisel anahtarlar."
+apiKeysDescription = "HVH PDF API’yi script’lerden ve entegrasyonlardan çağırmak için kişisel anahtarlar."
 title = "Geliştirici"
 
 [settings.general]
@@ -11999,7 +11999,7 @@ autoUnzipFileLimit = "Otomatik zip açma dosya sınırı"
 autoUnzipFileLimitTooltip = "Yalnızca ZIP bu kadar ya da daha az dosya içeriyorsa çıkar. Daha büyük ZIP'leri çıkarmak için daha yüksek ayarlayın."
 autoUnzipTooltip = "API işlemlerinden dönen ZIP dosyalarını otomatik olarak çıkarır. ZIP dosyalarını olduğu gibi tutmak için devre dışı bırakın. Bu, otomasyon iş akışlarını etkilemez."
 defaultPdfEditor = "Varsayılan PDF düzenleyici"
-defaultPdfEditorActive = "Stirling PDF varsayılan PDF düzenleyiciniz"
+defaultPdfEditorActive = "HVH PDF varsayılan PDF düzenleyiciniz"
 defaultPdfEditorChecking = "Kontrol ediliyor..."
 defaultPdfEditorInactive = "Varsayılan olarak başka bir uygulama ayarlı"
 defaultPdfEditorSet = "Zaten Varsayılan"
@@ -12069,7 +12069,7 @@ updateBehavior = "Güncelleme davranışı"
 updateBehaviorDescription = "Güncellemeleri yüklemeden önce sorulmasını, otomatik yüklenmesini veya güncelleme denetimlerinin tamamen atlanmasını seçin."
 updateBehaviorError = "Güncelleme davranışı değiştirilemedi"
 updateBehaviorErrorLocked = "Bu ayar yöneticiniz tarafından kilitlendi."
-updateBehaviorLockedDescription = "Yöneticiniz bu makinede Stirling-PDF'in güncellemeleri nasıl ele alacağını yapılandırdı. Değiştirmek için onlarla iletişime geçin."
+updateBehaviorLockedDescription = "Yöneticiniz bu makinede HVH PDF'in güncellemeleri nasıl ele alacağını yapılandırdı. Değiştirmek için onlarla iletişime geçin."
 updateBehaviorSaved = "Güncelleme davranışı kaydedildi."
 versionMismatch = "Masaüstü uygulamanız ve sunucunuz farklı sürümler çalıştırıyor. Uyumluluk sorunlarından kaçınmak için ikisini de aynı sürüme güncelleyin."
 viewDetails = "Ayrıntıları Görüntüle"
@@ -12161,7 +12161,7 @@ title = "İzleme"
 [settings.planBilling]
 currentPlan = "Geçerli Plan"
 loading = "Faturalandırma bilgileri yükleniyor..."
-notAvailable = "Plan ve Faturalandırma yalnızca Stirling Cloud'a bağlıyken kullanılabilir (SaaS modu)."
+notAvailable = "Plan ve Faturalandırma yalnızca HVH PDF Cloud'a bağlıyken kullanılabilir (SaaS modu)."
 title = "Plan ve Faturalandırma"
 
 [settings.planBilling.billing]
@@ -12295,7 +12295,7 @@ emptyUsername = "Lütfen kullanıcı adınızı girin"
 oauthFailed = "OAuth oturumu başarısız oldu. Lütfen tekrar deneyin."
 
 [setup.saas]
-title = "Stirling'de Oturum Açın"
+title = "HVH PDF'de Oturum Açın"
 
 [setup.selfhosted]
 changeServerLocked = "Kuruluşunuz bu uygulamayı belirli bir sunucuyla sınırlamıştır"
@@ -12341,7 +12341,7 @@ step3 = "Sunucuyu yeniden başlatın"
 title = "Giriş Etkin Değil"
 
 [setup.server.url]
-description = "Öz barındırılan Stirling PDF sunucunuzun tam URL'sini girin"
+description = "Öz barındırılan HVH PDF sunucunuzun tam URL'sini girin"
 label = "Sunucu URL'si"
 
 [sharedSign]
@@ -12795,7 +12795,7 @@ pleaseFillAllFields = "Lütfen tüm alanları doldurun"
 signUp = "Kaydol"
 signUpWith = "Şununla kaydol"
 skip = "Atla"
-subtitle = "Başlamak için Stirling PDF ile başlayın"
+subtitle = "Başlamak için HVH PDF ile başlayın"
 title = "Hesap oluşturun"
 unableToAccessTool = "Araca erişilemiyor: {{error}}"
 unexpectedError = "Beklenmeyen hata: {{message}}"
@@ -13077,7 +13077,7 @@ download = "İndir"
 downloaded = "İndirildi"
 downloadFailed = "Bu dosya indirilemedi."
 downloadsCount = "İndirme: {{count}}"
-emailWarningBody = "Bu bir e-posta adresine benziyor. Bu kişi henüz bir Stirling PDF kullanıcısı değilse dosyaya erişemez."
+emailWarningBody = "Bu bir e-posta adresine benziyor. Bu kişi henüz bir HVH PDF kullanıcısı değilse dosyaya erişemez."
 emailWarningConfirm = "Yine de paylaş"
 emailWarningTitle = "E-posta adresi"
 errorTitle = "Paylaşım başarısız"
@@ -13108,7 +13108,7 @@ manageTitle = "Paylaşımı Yönet"
 noActivity = "Henüz etkinlik yok."
 noLinks = "Henüz etkin paylaşım bağlantısı yok."
 noSharedUsers = "Henüz hiçbir kullanıcının erişimi yok."
-openInApp = "Stirling PDF'de Aç"
+openInApp = "HVH PDF'de Aç"
 ownerLabel = "Sahip"
 ownerUnknown = "Bilinmiyor"
 removeLink = "Bağlantıyı kaldır"
@@ -13166,7 +13166,7 @@ all = "Tümü"
 ariaLabel = "Süper arama"
 filtersAriaLabel = "Arama filtreleri"
 hint = "Aramak için yazın"
-placeholder = "Stirling içinde ara"
+placeholder = "HVH PDF içinde ara"
 placeholderShort = "Ara"
 showLess = "Daha az göster"
 showMore = "{{count}} tane daha göster"
@@ -13180,7 +13180,7 @@ settings = "Ayarlar"
 tools = "Araçlar"
 
 [survey]
-title = "Stirling-PDF Anketi"
+title = "HVH PDF Anketi"
 
 [swagger]
 clickHere = "buraya tıklayın"
@@ -13349,7 +13349,7 @@ favorites = "Favoriler"
 heading = "Tüm araçlar (tam ekran görünüm)"
 noResults = "Aramanızı ayarlamayı deneyin veya ihtiyacınızı bulmak için açıklamaları aç/kapatın."
 recommended = "Önerilen"
-selfHostedOffline = "Stirling-PDF sunucunuzu gerektirir (şu anda çevrimdışı):"
+selfHostedOffline = "HVH PDF sunucunuzu gerektirir (şu anda çevrimdışı):"
 showDetails = "Ayrıntıları Göster"
 unavailable = "Sunucu yöneticisi tarafından devre dışı bırakıldı:"
 unavailableDependency = "Kullanılamıyor - sunucuda gerekli araç eksik:"
@@ -13358,7 +13358,7 @@ unfavorite = "Favorilerden kaldır"
 [toolPanel.modePrompt]
 chooseFullscreen = "Tam ekran modunu kullan"
 chooseSidebar = "Kenar çubuğu modunu kullan"
-description = "Her iki düzeni önizleyin ve Stirling PDF araçlarını nasıl keşfetmek istediğinize karar verin."
+description = "Her iki düzeni önizleyin ve HVH PDF araçlarını nasıl keşfetmek istediğinize karar verin."
 dismiss = "Belki sonra"
 fullscreenDescription = "Birini seçene kadar çalışma alanını kaplayan bir katalogda tüm araçlara göz atın."
 fullscreenTitle = "Tam ekran modu - (eski)"
@@ -13425,7 +13425,7 @@ loadingDetailedInfo = "Ayrıntılı bilgiler yükleniyor..."
 migrationGuide = "Geçiş Kılavuzu"
 migrationGuides = "Geçiş Kılavuzları"
 migrationGuidesDesc = "Güncellemeden önce önemli değişiklikleri gözden geçirin."
-modalSubtitle = "Stirling PDF'in yeni bir sürümü yüklenmeye hazır."
+modalSubtitle = "HVH PDF'in yeni bir sürümü yüklenmeye hazır."
 modalTitle = "Güncelleme Mevcut"
 notes = "Notlar"
 releaseNotes = "Sürüm Notları"
@@ -13451,7 +13451,7 @@ urgent = "Acil"
 attentionBody = "Daha fazla bilgi görmek için yöneticinizin oturum açması gerekiyor. Lütfen hemen iletişime geçin."
 attentionBodyAdmin = "Bu sunucunun uyumlu kalması için lisans gereksinimlerini gözden geçirin."
 attentionTitle = "Bu sunucunun yönetici dikkatine ihtiyacı var"
-message = "100 kullanıcı, PDF metin düzenleme ve gelişmiş özelliklerle Stirling PDF'den en iyi şekilde yararlanın"
+message = "100 kullanıcı, PDF metin düzenleme ve gelişmiş özelliklerle HVH PDF'den en iyi şekilde yararlanın"
 seeInfo = "Bilgileri gör"
 title = "Team planına yükselt"
 upgradeButton = "Şimdi Yükselt"
@@ -13589,7 +13589,7 @@ authWeb = "Parola"
 create = "Hesap oluştur"
 createSubtitle = "Parola veya SSO ile kendi sunucunuzda barındırılan bir hesap oluşturun."
 createTitle = "Hesap oluştur"
-editorDesc = "Stirling PDF Editor'da PDF'leri düzenleyin. Herkes bunu alır."
+editorDesc = "HVH PDF Editor'da PDF'leri düzenleyin. Herkes bunu alır."
 email = "Email adresi"
 emailError = "Geçerli bir email adresi girin"
 emailPlaceholder2 = "ad@sirket.com"
@@ -13604,7 +13604,7 @@ processorDeferred = "Davet gönderildi, ancak Processor erişimi henüz verileme
 processorDesc = "Yönetişim yüzeyi, pipeline çalıştırma, aracılar ve API."
 role = "Rol"
 send2 = "Davet gönder"
-subtitle2 = "Stirling çalışma alanınıza katılmak için bir e-posta alacaklar."
+subtitle2 = "HVH PDF çalışma alanınıza katılmak için bir e-posta alacaklar."
 team = "Ekip"
 title = "Kişileri davet et"
 username = "Kullanıcı adı"
@@ -13746,7 +13746,7 @@ downloads = "İndirmeler"
 entryLabel = "İmza Özeti"
 filesEvaluated_one = "{{count}} dosya değerlendirildi"
 filesEvaluated_other = "{{count}} dosya değerlendirildi"
-footer = "Stirling PDF ile doğrulandı"
+footer = "HVH PDF ile doğrulandı"
 generatedAt = "Oluşturuldu"
 noPdf = "PDF raporu başarılı bir doğrulamadan sonra kullanılabilir olacaktır."
 page = "Sayfa"
@@ -13954,7 +13954,7 @@ text = "Metin"
 addFile = "Dosya ekle"
 count_one = "Bu portföyde {{count}} dosya"
 count_other = "Bu portföyde {{count}} dosya"
-import = "Stirling’e içe aktar"
+import = "HVH PDF’e içe aktar"
 importFailed = "Bu dosya çalışma alanınıza eklenemedi."
 memberUnavailable = "Bu dosya portföyden okunamadı."
 preview = "Önizleme"

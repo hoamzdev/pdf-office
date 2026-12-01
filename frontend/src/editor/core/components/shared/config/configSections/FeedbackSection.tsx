@@ -18,7 +18,7 @@ export default function FeedbackSection() {
         <Text size="sm">
           {t(
             "settings.feedback.send.description",
-            "Report a problem or suggest an improvement to the Stirling team.",
+            "Report a problem or suggest an improvement to the HVH PDF team.",
           )}
         </Text>
         <Button variant="secondary" size="sm" onClick={openFeedback}>

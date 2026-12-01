@@ -11,7 +11,7 @@ export interface QuickNavBrandProps {
 
 export function QuickNavBrand({ onReturnHome }: QuickNavBrandProps) {
   const { t } = useTranslation();
-  const label = t("quickNav.home", "Stirling");
+  const label = t("quickNav.home", "HVH PDF");
   const host = useQuickNavHost();
 
   // Nothing happens where the app has not offered the action.

@@ -47,7 +47,7 @@ export default function LoginHeader({
           <Logo
             variant="iconOnly"
             iconHeight="2rem"
-            alt="HHV PDF"
+            alt="HVH PDF"
             style={{ flexShrink: 0 }}
           />
           {title && (

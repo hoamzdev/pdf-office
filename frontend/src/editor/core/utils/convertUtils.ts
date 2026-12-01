@@ -132,7 +132,7 @@ const OFFICE_EXTENSIONS = [
   "htmlz",
 ];
 
-/** Local pdf_tools does not use Stirling Office Convert (only standard LibreOffice/PDFBox). */
+/** Local pdf_tools does not use HVH PDF Office Convert (only standard LibreOffice/PDFBox). */
 export const usesOfficeEngine = (
   _fromExtension: string,
   _toExtension: string,

@@ -43,7 +43,7 @@ public class SystemController {
     public Map<String, Object> appConfig(@AuthenticationPrincipal AuthPrincipal principal, HttpServletResponse response) {
         response.setHeader("Cache-Control", "no-store");
         var data = new LinkedHashMap<String, Object>();
-        data.put("appNameNavbar", "PDF Tools");
+        data.put("appNameNavbar", "HVH PDF");
         data.put("dependenciesReady", true);
         data.put("activeSecurity", true);
         // This app uses register/Google sign-in, not Stirling's default-admin setup wizard.

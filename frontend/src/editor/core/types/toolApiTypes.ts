@@ -338,7 +338,7 @@ export interface ConvertEbookToPdfRequest {
    */
   optimizeForEbook?: true | false;
   /**
-   * Use Stirling Office Convert; when omitted, follow the server setting
+   * Use HVH PDF Office Convert; when omitted, follow the server setting
    */
   useStirlingOfficeConvert?: boolean;
 }
@@ -374,7 +374,7 @@ export interface ConvertPdfToEpubRequest {
    */
   targetDevice?: "TABLET_PHONE_IMAGES" | "KINDLE_EINK_TEXT";
   /**
-   * Use Stirling Office Convert; when omitted, follow the server setting
+   * Use HVH PDF Office Convert; when omitted, follow the server setting
    */
   useStirlingOfficeConvert?: boolean;
 }
@@ -499,7 +499,7 @@ export interface EmlToPdfRequest {
    */
   maxAttachmentSizeMB?: number;
   /**
-   * Use Stirling Office Convert; when omitted, follow the server setting
+   * Use HVH PDF Office Convert; when omitted, follow the server setting
    */
   useStirlingOfficeConvert?: boolean;
 }
@@ -571,7 +571,7 @@ export type GeneralPdfToSinglePageRequest = Record<string, never>;
 export type GeneralRemoveImagePdfRequest = Record<string, never>;
 export interface HTMLToPdfRequest {
   /**
-   * Use Stirling Office Convert; when omitted, follow the server setting
+   * Use HVH PDF Office Convert; when omitted, follow the server setting
    */
   useStirlingOfficeConvert?: boolean;
   /**
@@ -971,7 +971,7 @@ export interface PdfToPdfARequest {
    */
   strict?: boolean;
   /**
-   * Use Stirling Office Convert; when omitted, follow the server setting
+   * Use HVH PDF Office Convert; when omitted, follow the server setting
    */
   useStirlingOfficeConvert?: boolean;
 }

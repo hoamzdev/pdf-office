@@ -56,7 +56,7 @@ loading = "Kargatzen..."
 loginAgreementAccept = "Onartu"
 loginAgreementDecline = "Ukatu"
 loginAgreementLoadFailed = "Ezin izan da saioa hasteko hitzarmena kargatu."
-loginAgreementProvider = "Ohar hau zure administratzaileak eman du, ez Stirling PDF Inc.-ek."
+loginAgreementProvider = "Ohar hau zure administratzaileak eman du, ez HVH PDF Inc.-ek."
 loginAgreementRetry = "Saiatu berriro"
 loginAgreementTitle = "Saio-hasierako hitzarmena"
 logOut = "Saioa itxi"
@@ -663,8 +663,8 @@ description = "Gehienezko exekuzio-denbora"
 label = "Denbora-muga (minutuak)"
 
 [admin.settings.advanced.stirlingOfficeConversion]
-description = "Stirling Office Convert beta bertsioan dago. LibreOffice baino bihurketa hobeak eta azkarragoak eskaintzen ditu, memoria gutxiagorekin."
-label = "Erabili Stirling Office bihurketa berria"
+description = "HVH PDF Office Convert beta bertsioan dago. LibreOffice baino bihurketa hobeak eta azkarragoak eskaintzen ditu, memoria gutxiagorekin."
+label = "Erabili HVH PDF Office bihurketa berria"
 
 [admin.settings.advanced.tempFileManagement]
 description = "Konfiguratu aldi baterako fitxategien biltegiratzea eta garbiketaren portaera"
@@ -731,9 +731,9 @@ permissionNotice = "tessdata bidea ez da idazgarria. Deskargak nabigatzailean ir
 
 [admin.settings.ai]
 customProvider = "Pertsonalizatua (OpenAI-rekin bateragarria)"
-description = "Konektatu Stirling Python AI motorrera, aukeratu haren ereduak eta ezarri exekutatzeko babes-mugak."
-managedByCloud = "Modu honetan Stirling Cloud-ek kudeatzen du."
-managedByCloudShort = "Stirling Cloud-ek kudeatua"
+description = "Konektatu HVH PDF Python AI motorrera, aukeratu haren ereduak eta ezarri exekutatzeko babes-mugak."
+managedByCloud = "Modu honetan HVH PDF Cloud-ek kudeatzen du."
+managedByCloudShort = "HVH PDF Cloud-ek kudeatua"
 
 [admin.settings.ai.documents]
 description = "Konfiguratu dokumentuei buruzko galderei erantzuteko erabiltzen diren embedding eredua eta berreskuratze-ezarpenak. Gordetzean AI motorrari aplikatzen zaio."
@@ -784,16 +784,16 @@ description = "Aktibatu edo desaktibatu AI eginbide bakoitza. Desaktibatutako eg
 title = "Gaitasunak"
 
 [admin.settings.ai.general.cloud]
-note = "Ereduak eta hornitzaileen gakoak Stirling Cloud-ek kudeatzen ditu; beraz, ezarpen horiek ez dira aplikatzen modu honetan."
+note = "Ereduak eta hornitzaileen gakoak HVH PDF Cloud-ek kudeatzen ditu; beraz, ezarpen horiek ez dira aplikatzen modu honetan."
 
 [admin.settings.ai.general.cloud.indexing]
-description = "AI tresna bakoitzak erantzuteko behar duen orrialde-testua bidaltzen du. Honek erabakitzen du Stirling Cloud-ek testu hori ere gorde dezakeen, indexatuta, ondorengo galderek dokumentuan bilatu ahal izan dezaten."
+description = "AI tresna bakoitzak erantzuteko behar duen orrialde-testua bidaltzen du. Honek erabakitzen du HVH PDF Cloud-ek testu hori ere gorde dezakeen, indexatuta, ondorengo galderek dokumentuan bilatu ahal izan dezaten."
 help = "Desaktibatuta badago, dokumentu-galderak ez dira erabilgarri egongo. Horrek ez du testua bidaltzea eragozten, gordetzea bakarrik."
-label = "Utzi Stirling Cloud-i dokumentu indexatuak gordetzen"
+label = "Utzi HVH PDF Cloud-i dokumentu indexatuak gordetzen"
 
 [admin.settings.ai.general.cloudNote]
-body = "Arrazonamendua Stirling-en azpiegituran exekutatzen da, zerbitzari hau lotuta dagoen kontuan fakturatuta. Ez dago exekutatu beharreko edukiontzirik, ezta hemen gordetzeko hornitzaile-gakorik ere. AI-k irakurtzen duen guztia Stirling Cloud-ek prozesatzen du, ez zure hardware propioan."
-title = "Stirling Cloud AI-ri buruz"
+body = "Arrazonamendua Stirling-en azpiegituran exekutatzen da, zerbitzari hau lotuta dagoen kontuan fakturatuta. Ez dago exekutatu beharreko edukiontzirik, ezta hemen gordetzeko hornitzaile-gakorik ere. AI-k irakurtzen duen guztia HVH PDF Cloud-ek prozesatzen du, ez zure hardware propioan."
+title = "HVH PDF Cloud AI-ri buruz"
 
 [admin.settings.ai.general.enabled]
 description = "Etengailu nagusia. Desaktibatuta dagoenean, ez dago AI tresnarik, agenterik edo motor-deirik erabilgarri."
@@ -831,11 +831,11 @@ label = "Iraupen luzeko denbora-muga (segundoak)"
 label = "AI non exekutatzen den"
 
 [admin.settings.ai.general.mode.cloud]
-description = "Ez dago edukiontzirik, ez hornitzaile-gakorik, ez eredu-aukerarik: lana Stirling Cloud-en exekutatzen da eta zerbitzari hau lotuta dagoen kontuan fakturatzen da."
-linkCta = "Konektatu zerbitzari hau Stirling kontu batera"
+description = "Ez dago edukiontzirik, ez hornitzaile-gakorik, ez eredu-aukerarik: lana HVH PDF Cloud-en exekutatzen da eta zerbitzari hau lotuta dagoen kontuan fakturatzen da."
+linkCta = "Konektatu zerbitzari hau HVH PDF kontu batera"
 notLinked = "Lotu kontu bat lehenik"
-ownerOnly = "Erakundearen jabeak bakarrik lotu dezake zerbitzari hau Stirling kontu batera."
-title = "Erabili Stirling Cloud AI"
+ownerOnly = "Erakundearen jabeak bakarrik lotu dezake zerbitzari hau HVH PDF kontu batera."
+title = "Erabili HVH PDF Cloud AI"
 
 [admin.settings.ai.general.mode.off]
 description = "Ez dago AI tresnarik aplikazioko inon, eta ezer ez da zerbitzari honetatik irteten."
@@ -951,22 +951,22 @@ url = "Motor URL-a"
 hostDown = "Erorita"
 hostLabel = "Stirling.com"
 hostUp = "Aktibo"
-name = "Stirling Cloud"
+name = "HVH PDF Cloud"
 sharingLabel = "AI partekatzea"
 sharingOff = "Desgaituta"
 sharingOn = "Gaituta"
 
 [admin.settings.ai.status.cloud.degraded]
-body = "Stirling Cloud-ek erantzun du, baina zerbitzari hau baztertu du. Baliteke kontu-lotura baliogabetu izana."
-title = "Stirling Cloud-ek zerbitzari hau baztertzen ari da"
+body = "HVH PDF Cloud-ek erantzun du, baina zerbitzari hau baztertu du. Baliteke kontu-lotura baliogabetu izana."
+title = "HVH PDF Cloud-ek zerbitzari hau baztertzen ari da"
 
 [admin.settings.ai.status.cloud.down]
-body = "Zerbitzari honek ezin izan du Stirling Cloud-era iritsi. Egiaztatu kontu-lotura eta zerbitzari honek internetera irits daitekeela."
-title = "Stirling Cloud ez dago eskuragarri"
+body = "Zerbitzari honek ezin izan du HVH PDF Cloud-era iritsi. Egiaztatu kontu-lotura eta zerbitzari honek internetera irits daitekeela."
+title = "HVH PDF Cloud ez dago eskuragarri"
 
 [admin.settings.ai.status.cloud.ok]
-body = "Stirling Cloud-ek zerbitzari hau onartu du. Ez dago hemen exekutatu edo adabakia jarri beharreko ezer."
-title = "Stirling Cloud-en exekutatzen"
+body = "HVH PDF Cloud-ek zerbitzari hau onartu du. Ez dago hemen exekutatu edo adabakia jarri beharreko ezer."
+title = "HVH PDF Cloud-en exekutatzen"
 
 [admin.settings.ai.status.degraded]
 body = "Osasun-egiaztapenari erantzun dio, baina benetako eskaera bat baztertu du. Bi aldeek sekretu partekatu desberdinak erabiltzen dituzte."
@@ -1118,7 +1118,7 @@ confirmCodeLabel = "Jarraitzeko, sartu berrespen-kodea"
 confirmImport = "Inportazioa berretsi"
 confirmImportTitle = "Datu-base inportazioa berretsi"
 connection = "Konexioa"
-connectionDescription = "Bideratu Stirling kanpoko datu-base batera kapsulatutakoaren ordez."
+connectionDescription = "Bideratu HVH PDF kanpoko datu-base batera kapsulatutakoaren ordez."
 createBackup = "Babeskopia sortu"
 created = "Sortze-data"
 delete = "Ezabatu"
@@ -1219,11 +1219,11 @@ description = "Konfiguratu aukerako eginbideak eta funtzionalitatea."
 title = "Eginbideak"
 
 [admin.settings.features.serverCertificate]
-description = "Sortu \"Sign with Stirling-PDF\" sinadura-eginbideari eusten dion ziurtagiria."
+description = "Sortu \"Sign with HVH PDF\" sinadura-eginbideari eusten dion ziurtagiria."
 label = "Ziurtagiri bidezko sinadura"
 
 [admin.settings.features.serverCertificate.enabled]
-description = "Eskaini \"Sign with Stirling-PDF\" zerbitzari honek sortzen duen ziurtagiri bat erabiliz"
+description = "Eskaini \"Sign with HVH PDF\" zerbitzari honek sortzen duen ziurtagiri bat erabiliz"
 label = "Gaitu ziurtagiri bidezko sinadura"
 
 [admin.settings.features.serverCertificate.organizationName]
@@ -1379,7 +1379,7 @@ description = "Cookieen politikara doan URLa edo fitxategi-izena"
 label = "Cookieen politika"
 
 [admin.settings.legal.disclaimer]
-message = "Dokumentu legal hauek pertsonalizatuta, erantzukizun osoa hartzen duzu indarrean dauden lege eta araudi guztiekin bat etortzea bermatzeko, GDPR eta beste EBko datu-babes eskakizunak barne baina ez soilik. Ezarpen hauek soilik aldatu: (1) instantzia pertsonal/pribatua erabiltzen baduzu, (2) EBko jurisdikziotik kanpo bazaude eta zure betebehar legalak ulertzen badituzu, edo (3) aholku legal egokia eskuratu baduzu eta erabiltzaileen datu eta lege-betetze guztien erantzukizun esklusiboa onartzen baduzu. Stirling-PDF eta bere garatzaileek ez dute zure betebehar legalen erantzukizunik hartzen."
+message = "Dokumentu legal hauek pertsonalizatuta, erantzukizun osoa hartzen duzu indarrean dauden lege eta araudi guztiekin bat etortzea bermatzeko, GDPR eta beste EBko datu-babes eskakizunak barne baina ez soilik. Ezarpen hauek soilik aldatu: (1) instantzia pertsonal/pribatua erabiltzen baduzu, (2) EBko jurisdikziotik kanpo bazaude eta zure betebehar legalak ulertzen badituzu, edo (3) aholku legal egokia eskuratu baduzu eta erabiltzaileen datu eta lege-betetze guztien erantzukizun esklusiboa onartzen baduzu. HVH PDF eta bere garatzaileek ez dute zure betebehar legalen erantzukizunik hartzen."
 title = "Erantzukizun legalaren abisua"
 
 [admin.settings.legal.impressum]
@@ -1467,7 +1467,7 @@ description = "SMTP autentifikaziorako erabiltzaile-izena"
 label = "SMTP erabiltzaile-izena"
 
 [admin.settings.mcp]
-apikeyNote = "Bezeroek Stirling API gako bat bidaltzen dute X-API-KEY goiburuan (edo Authorization: Bearer <key>). Gakoa dagokion Stirling erabiltzailearekin lotzen da: hornitutako kontuak bakarrik sartzen dira, eta ekintzak erabiltzaile horren izenean ikuskatzen dira. Kudeatu gakoak Kontua > API gakoak atalean."
+apikeyNote = "Bezeroek HVH PDF API gako bat bidaltzen dute X-API-KEY goiburuan (edo Authorization: Bearer <key>). Gakoa dagokion HVH PDF erabiltzailearekin lotzen da: hornitutako kontuak bakarrik sartzen dira, eta ekintzak erabiltzaile horren izenean ikuskatzen dira. Kudeatu gakoak Kontua > API gakoak atalean."
 description = "Jarri Stirling-en PDF tresnak eta AI agenteak MCP bezeroen eskura, OAuth bidez babestutako endpoint baten bidez."
 title = "MCP zerbitzaria"
 
@@ -1498,7 +1498,7 @@ step3ApiKeyb = "goiburu batean (edo Authorization: Bearer <key>). Ez da OAuth ed
 step4 = "Onartu saio-hasiera; bezeroak token batekin berriro saiatuko da. Tresnak taldekatuta agertuko dira: convert, pages, misc, security, ai."
 step4ApiKey = "Tresnak taldekatuta agertuko dira: convert, pages, misc, security, ai - eta dei bakoitza gakoaren jabearen izenean ikuskatuko da."
 tip = "Aholkua: erregistratu resource ID zure IdP-n baimendutako audience gisa. MCP Inspector eta Claude Desktop-ekin probatua."
-tipApiKey = "Aholkua: API-key moduak ez du kanpoko IdP-rik behar - errazena self-host-erako. Gakoa dagokion Stirling erabiltzailearekin lotzen da."
+tipApiKey = "Aholkua: API-key moduak ez du kanpoko IdP-rik behar - errazena self-host-erako. Gakoa dagokion HVH PDF erabiltzailearekin lotzen da."
 title = "Konektatu MCP bezero bat"
 
 [admin.settings.mcp.issuerUri]
@@ -1511,14 +1511,14 @@ label = "JWKS URL (aukerakoa)"
 placeholder = "Jaulkitzailetik automatikoki aurkitua"
 
 [admin.settings.mcp.mode]
-apikey = "API gakoa (Stirling erabiltzaile bakoitzeko gakoa)"
+apikey = "API gakoa (HVH PDF erabiltzaile bakoitzeko gakoa)"
 description = "OAuth-ek kanpoko IdP bat behar du. API gakoak Stirling-en erabiltzaile bakoitzeko API gako bat erabiltzen du (X-API-KEY) - errazena self-host-erako."
 label = "Autentifikazio modua"
 oauth = "OAuth 2.1 (kanpoko IdP)"
 
 [admin.settings.mcp.requireAccount]
-description = "Utzi tokenak pasatzen soilik haien subject-a hornitutako eta gaitutako Stirling erabiltzaile batekin bat badator."
-label = "Eskatu lehendik dagoen Stirling kontu bat"
+description = "Utzi tokenak pasatzen soilik haien subject-a hornitutako eta gaitutako HVH PDF erabiltzaile batekin bat badator."
+label = "Eskatu lehendik dagoen HVH PDF kontu bat"
 
 [admin.settings.mcp.resourceId]
 description = "Zerbitzari honen /mcp URL publikoa. Tokenek beren audience-an zerrendatu behar dute (RFC 8707), bestela baztertu egingo dira."
@@ -1529,7 +1529,7 @@ description = "Eskatu mcp.tools.read irakurketa-eragiketetarako eta mcp.tools.wr
 label = "Betearazi OAuth scopes"
 
 [admin.settings.mcp.usernameClaim]
-description = "Stirling erabiltzaile-izen batekin parekatutako JWT claim-a (adib. sub, email, preferred_username)."
+description = "HVH PDF erabiltzaile-izen batekin parekatutako JWT claim-a (adib. sub, email, preferred_username)."
 label = "Erabiltzaile-izenaren claim-a"
 
 [admin.settings.plan.noData]
@@ -1854,7 +1854,7 @@ description = "Gaituta dagoenean, zerrendatutako erabiltzaile IDek bakarrik erab
 label = "Baimendu erabiltzaile ID zehatzak"
 
 [admin.settings.telegram.enabled]
-description = "Baimendu erabiltzaileek Stirling PDFekin elkarreragitea konfiguratutako Telegram bot-aren bidez."
+description = "Baimendu erabiltzaileek HVH PDF PDFekin elkarreragitea konfiguratutako Telegram bot-aren bidez."
 label = "Gaitu Telegram bot-a"
 
 [admin.settings.telegram.feedback]
@@ -1927,7 +1927,7 @@ settingsOverview = "Hau da <strong>Ezarpenen panela</strong>. Administrazio-ezar
 systemCustomization = "UI pertsonalizatzeko modu ugari ditugu: <strong>Sistemaren ezarpenek</strong> aplikazioaren izena eta hizkuntzak aldatzea uzten dute, <strong>Ezaugarriek</strong> zerbitzariaren ziurtagirien kudeaketa ahalbidetzen dute, eta <strong>Endpoints</strong> atalak erabiltzaileentzako tresna zehatzak gaitu edo desgaitu ditzake."
 teamsAndUsers = "Kudeatu hemen <strong>Taldeak</strong> eta erabiltzaile indibidualak. Erabiltzaile berriak e-postaz, partekatzeko esteken bidez gonbidatu edo zuk zeuk kontu pertsonalizatuak sor ditzakezu."
 welcome = "Ongi etorri <strong>Administrazio-birara</strong>! Azter ditzagun sistema-administratzaileentzako ezaugarri eta ezarpen boteretsuak."
-wrapUp = "Hori izan da administratzailearen ibilbidea! Stirling PDF erakundeentzat irtenbide indartsu eta pertsonalizagarria bihurtzen duten enterprise eginbideak ikusi dituzu. Edozein unetan errepika dezakezu: ireki <strong>Ezarpenak</strong> eta bilatu hemen, Laguntza ataleko <strong>Ibilbideak</strong> sekzioan."
+wrapUp = "Hori izan da administratzailearen ibilbidea! HVH PDF erakundeentzat irtenbide indartsu eta pertsonalizagarria bihurtzen duten enterprise eginbideak ikusi dituzu. Edozein unetan errepika dezakezu: ireki <strong>Ezarpenak</strong> eta bilatu hemen, Laguntza ataleko <strong>Ibilbideak</strong> sekzioan."
 
 [adminUserSettings]
 admin = "Admin"
@@ -1943,9 +1943,9 @@ thai = "Thailandiera"
 
 [analytics]
 learnMore = "Ikasi gehiago gure analitikari buruz"
-paragraph1 = "Stirling PDF-ek aukerazko analitika du produktua hobetzen laguntzeko. Ez dugu informazio pertsonalik edo fitxategien edukirik jarraitzen."
-paragraph2 = "Mesedez, kontuan hartu analitikak gaitzea Stirling-PDF hazten laguntzeko eta gure erabiltzaileak hobeto ulertzeko."
-title = "Stirling PDF hobetzen lagundu nahi duzu?"
+paragraph1 = "HVH PDF PDF-ek aukerazko analitika du produktua hobetzen laguntzeko. Ez dugu informazio pertsonalik edo fitxategien edukirik jarraitzen."
+paragraph2 = "Mesedez, kontuan hartu analitikak gaitzea HVH PDF hazten laguntzeko eta gure erabiltzaileak hobeto ulertzeko."
+title = "HVH PDF hobetzen lagundu nahi duzu?"
 
 [annotate]
 tags = "oharrak gehitu,nabarmendu,marraztu,markatu,iruzkina,oharrak,berrikusi,redline,feedback,markatze-tresnak,ohar itsaskorrak,formak,geziak,testu-koadroa,esku hutsez"
@@ -2894,9 +2894,9 @@ typeSignature = "Idatzi zure izena sinadura sortzeko"
 uploadCert = "Kargatu ziurtagiri bat"
 uploadCertDesc = "Erabili zeure PKCS12, PFX, PEM edo JKS ziurtagiria."
 uploadSignature = "Igo zure sinadura-irudia"
-usePersonalCert = "Stirling Sign · Pertsonala"
+usePersonalCert = "HVH PDF Sign · Pertsonala"
 usePersonalCertDesc = "Sinatu zure konturako sortutako ziurtagiriarekin."
-useServerCert = "Stirling Sign · Erakundea"
+useServerCert = "HVH PDF Sign · Erakundea"
 useServerCertDesc = "Sinatu zerbitzari honen erakundearen ziurtagiri partekatuarekin."
 useSignature = "Erabili sinadura"
 
@@ -3215,8 +3215,8 @@ copy = "Kopiatu mezua"
 
 [chat.dock]
 collapse = "Tolestu txata"
-placeholder = "Galdetu Stirling Agent-i"
-title = "Stirling Agent"
+placeholder = "Galdetu HVH PDF Agent-i"
+title = "HVH PDF Agent"
 
 [chat.header]
 clearChat = "Garbitu txata"
@@ -3569,8 +3569,8 @@ label = "Dokumentuak motaren arabera: {{summary}}"
 noTypes = "Dokumentu hauek ez datoz bat mota ezagun batekin."
 
 [classificationDemo.defaultApp]
-body = "Egin Stirling zure PDF aplikazio lehenetsia. Irekitzen duzun PDF oro, email-etik, nabigatzailetik edo mahaigainetik, hemen agertuko da, irakurtzeko edo editatzeko prest. Hau edozein unetan alda dezakezu Ezarpenetan."
-cta = "Egin Stirling nire lehenetsi"
+body = "Egin HVH PDF zure PDF aplikazio lehenetsia. Irekitzen duzun PDF oro, email-etik, nabigatzailetik edo mahaigainetik, hemen agertuko da, irakurtzeko edo editatzeko prest. Hau edozein unetan alda dezakezu Ezarpenetan."
+cta = "Egin HVH PDF nire lehenetsi"
 title = "Ireki PDF guztiak Stirling-en"
 
 [classificationDemo.followUp]
@@ -3938,13 +3938,13 @@ upgradeButton = "Bertsio-berritu kontua"
 [config.apiKeys]
 copyKeyAriaLabel = "API gakoa kopiatu"
 description = "Stirlingen PDF tresna-multzora sartzeko zure API gakoa. Kopiatu zure proiektuara edo berritu berri bat sortzeko."
-docsDescription = "Ikasi gehiago Stirling PDFrekin integrazioari buruz:"
+docsDescription = "Ikasi gehiago HVH PDF PDFrekin integrazioari buruz:"
 docsLink = "API dokumentazioa"
 docsTitle = "API dokumentazioa"
 generateError = "Ezin izan dugu zure API gakoa sortu."
 goToAccount = "Joan kontura"
 guestInfo = "Gonbidatu erabiltzaileek ez dute API gakorik jasotzen. Sortu kontu bat zure aplikazioetan erabil dezakezun API gakoa lortzeko."
-intro = "Erabili zure API gakoa Stirling PDFren prozesatzeko gaitasunetara programatikoki sartzeko."
+intro = "Erabili zure API gakoa HVH PDF PDFren prozesatzeko gaitasunetara programatikoki sartzeko."
 label = "API gakoa"
 publicKeyAriaLabel = "API gako publikoa"
 refreshAriaLabel = "API gakoa berritu"
@@ -3968,10 +3968,10 @@ title = "API gakoak berritu"
 warning = "⚠️ Abisua: Ekintza honek API gako berriak sortuko ditu eta aurreko gakoak baliogabe utziko ditu."
 
 [config.mcp]
-description = "Model Context Protocol (MCP)-ek Claude bezalako AI laguntzaileei zure Stirling PDF tresnak zuzenean erabiltzeko aukera ematen die. Konektatu bezero bat behin, eta zure laguntzaileak dokumentuak bihurtu, editatu, babestu eta prozesatu ahal izango ditu zure izenean."
-guestInfo = "Gonbidatuek ezin dituzte MCP bezeroak konektatu. Sortu kontu bat MCP zerbitzaria erabiltzeko eta zure AI laguntzaileari Stirling PDF tresnak zure izenean exekutatzen uzteko."
+description = "Model Context Protocol (MCP)-ek Claude bezalako AI laguntzaileei zure HVH PDF tresnak zuzenean erabiltzeko aukera ematen die. Konektatu bezero bat behin, eta zure laguntzaileak dokumentuak bihurtu, editatu, babestu eta prozesatu ahal izango ditu zure izenean."
+guestInfo = "Gonbidatuek ezin dituzte MCP bezeroak konektatu. Sortu kontu bat MCP zerbitzaria erabiltzeko eta zure AI laguntzaileari HVH PDF tresnak zure izenean exekutatzen uzteko."
 navLabel = "MCP zerbitzaria"
-tip = "Every action your assistant runs is performed as your account and counts towards your usage, just like using Stirling PDF directly."
+tip = "Every action your assistant runs is performed as your account and counts towards your usage, just like using HVH PDF directly."
 viewApiKeys = "Ikusi API gakoak"
 
 [config.mcp.copy]
@@ -3987,7 +3987,7 @@ label = "Zure MCP endpoint-a"
 
 [config.mcp.setup]
 addTo = "Gehitu hona"
-hint = "Aukeratu zure bezeroa, itsatsi zatia erakutsitako fitxategian, eta berrabiarazi. Lehen erabileran zure Stirling kontuarekin hasiko duzu saioa - ez dago kopiatzeko gakorik."
+hint = "Aukeratu zure bezeroa, itsatsi zatia erakutsitako fitxategian, eta berrabiarazi. Lehen erabileran zure HVH PDF kontuarekin hasiko duzu saioa - ez dago kopiatzeko gakorik."
 title = "Konektatu zure AI laguntzailea"
 
 [config.overview]
@@ -4011,10 +4011,10 @@ step = "{{current}}. urratsa {{total}}tik"
 [connect.confirm]
 acknowledge = "Helbide hau ezagutzen dut eta nire taldearekin konektatu nahi dut"
 approve = "Konektatu zerbitzaria"
-cannotDecide = "Taldearen jabeak bakarrik onar edo bazter dezake konexio hau. Erabili beste kontu bat edo baztertu ohar hau Stirling erabiltzen jarraitzeko."
+cannotDecide = "Taldearen jabeak bakarrik onar edo bazter dezake konexio hau. Erabili beste kontu bat edo baztertu ohar hau HVH PDF erabiltzen jarraitzeko."
 deny = "Baztertu"
 dismiss = "Itxi"
-lead = "Stirling zerbitzari batek zure taldearekin konektatzeko eskatzen du. Onartu aurretik, egiaztatu beheko helbidea zurea dela."
+lead = "HVH PDF zerbitzari batek zure taldearekin konektatzeko eskatzen du. Onartu aurretik, egiaztatu beheko helbidea zurea dela."
 originLabel = "Helbidea"
 signedInAs = "Honela saioa hasita"
 switchAccount = "Erabili beste kontu bat"
@@ -4120,7 +4120,7 @@ selectSourceFormatFirst = "Aukeratu lehenik jatorri-formatu bat"
 settings = "Ezarpenak"
 single = "Bakarra"
 sourceFormatPlaceholder = "Iturburu formatua"
-stirlingOfficeConvert = "Erabili Stirling Office Convert (beta)"
+stirlingOfficeConvert = "Erabili HVH PDF Office Convert (beta)"
 stirlingOfficeConvertDescription = "Bihurketa hobeak eta azkarragoak, memoria gutxiagorekin. Desaktibatu bihurgailu estandarra erabiltzeko."
 strictMode = "Modu zorrotza"
 strictModeDesc = "Errorea bihurketa perfektua ez bada (VeraPDF egiaztapena erabiltzen du)"
@@ -4178,7 +4178,7 @@ showPreferencesBtn = "Kudeatu hobespenak"
 title = "Cookieak nola erabiltzen ditugu"
 
 [cookieBanner.popUp.description]
-1 = "Cookieak eta beste teknologia batzuk erabiltzen ditugu Stirling PDF zuretzat hobeto funtziona dezan, gure tresnak hobetzen eta gustatuko zaizkizun eginbideak eraikitzen jarraitzen lagunduz."
+1 = "Cookieak eta beste teknologia batzuk erabiltzen ditugu HVH PDF zuretzat hobeto funtziona dezan, gure tresnak hobetzen eta gustatuko zaizkizun eginbideak eraikitzen jarraitzen lagunduz."
 2 = "Nahiago ez baduzu, 'Ez, eskerrik asko' sakatzeak gauzak ondo funtzionatzen mantentzeko beharrezko cookieak bakarrik gaituko ditu."
 
 [cookieBanner.preferencesModal]
@@ -4191,12 +4191,12 @@ subtitle = "Cookieen erabilera"
 title = "Baimen-hobespenen zentroa"
 
 [cookieBanner.preferencesModal.analytics]
-description = "Cookie hauek gure tresnak nola erabiltzen diren ulertzen laguntzen digute, gure komunitateak gehien baloratzen dituen eginbideak eraikitzen zentratzeko. Lasai: Stirling PDF-ek ezin du eta ez du inoiz jarraituko lantzen dituzun dokumentuen edukia."
+description = "Cookie hauek gure tresnak nola erabiltzen diren ulertzen laguntzen digute, gure komunitateak gehien baloratzen dituen eginbideak eraikitzen zentratzeko. Lasai: HVH PDF PDF-ek ezin du eta ez du inoiz jarraituko lantzen dituzun dokumentuen edukia."
 title = "Analitika"
 
 [cookieBanner.preferencesModal.description]
-1 = "Stirling PDFk cookieak eta antzeko teknologiak erabiltzen ditu zure esperientzia hobetzeko eta gure tresnak nola erabiltzen diren ulertzeko. Honek errendimendua hobetzen eta axola zaizkizun ezaugarriak garatzen laguntzen digu, eta erabiltzaileei etengabeko laguntza ematen die."
-2 = "Stirling PDF-ek ezin du, eta ez du inoiz, erabiltzen dituzun dokumentuen edukia jarraitu edo atzitu."
+1 = "HVH PDF PDFk cookieak eta antzeko teknologiak erabiltzen ditu zure esperientzia hobetzeko eta gure tresnak nola erabiltzen diren ulertzeko. Honek errendimendua hobetzen eta axola zaizkizun ezaugarriak garatzen laguntzen digu, eta erabiltzaileei etengabeko laguntza ematen die."
+2 = "HVH PDF PDF-ek ezin du, eta ez du inoiz, erabiltzen dituzun dokumentuen edukia jarraitu edo atzitu."
 3 = "Zure pribatutasuna eta konfiantza gure lanaren muinean daude."
 
 [cookieBanner.preferencesModal.necessary]
@@ -4305,11 +4305,11 @@ message = "Ezin izan da PDF kudeatzaile lehenetsia ezarri"
 title = "Errorea"
 
 [defaultApp.settingsOpened]
-message = "Windows ezarpenetan, bilatu 'PDF' eta hautatu Stirling PDF zure aplikazio lehenetsi gisa"
+message = "Windows ezarpenetan, bilatu 'PDF' eta hautatu HVH PDF zure aplikazio lehenetsi gisa"
 title = "Ezarpenak ireki dira"
 
 [defaultApp.success]
-message = "Stirling PDF orain zure PDF editore lehenetsia da"
+message = "HVH PDF orain zure PDF editore lehenetsia da"
 title = "Aplikazio lehenetsia ezarrita"
 
 [desktop.fileSave]
@@ -4326,7 +4326,7 @@ minimize = "Minimizatu"
 restore = "Leheneratu"
 
 [desktopBilling]
-description = "Kudeatu erabilera eta fakturazioa zure nabigatzailean. Hasi saioa hemen erabiltzen duzun Stirling kontu berarekin."
+description = "Kudeatu erabilera eta fakturazioa zure nabigatzailean. Hasi saioa hemen erabiltzen duzun HVH PDF kontu berarekin."
 open = "Ireki Erabilera eta fakturazioa nabigatzailean"
 openFailed = "Ezin izan da Erabilera eta fakturazioa ireki. Egiaztatu konexioa eta saiatu berriro."
 selfHostedDescription = "Kudeatu erabilera eta fakturazioa konektatutako zerbitzarian zure nabigatzailean. Hasi saioa zerbitzariaren jabearen kontuarekin."
@@ -4834,13 +4834,13 @@ save = "Berrizendatu"
 title = "Berrizendatu fitxategia"
 
 [filesPage]
-addedToLibrary = "Stirling liburutegian gehituta"
-addingToLibrary = "Stirling liburutegian gehitzen…"
-addToLibrary = "Gehitu Stirling liburutegian…"
+addedToLibrary = "HVH PDF liburutegian gehituta"
+addingToLibrary = "HVH PDF liburutegian gehitzen…"
+addToLibrary = "Gehitu HVH PDF liburutegian…"
 addToLibraryFailed = "Fitxategi batzuk ezin izan dira gehitu"
 addToWorkspace = "Gehitu lan-eremura"
 addToWorkspaceCount = "Gehitu {{count}} lan-eremura"
-allFiles = "Stirling liburutegia"
+allFiles = "HVH PDF liburutegia"
 back = "Atzera"
 backToFolder = "Itzuli hona: {{folder}}"
 backToMyFiles = "Itzuli fitxategi-liburutegira"
@@ -4868,7 +4868,7 @@ deleteFolderContents_one = "Ezabatu baita karpetaren barruko {{count}} fitxategi
 deleteFolderContents_other = "Ezabatu baita karpetaren barruko {{count}} fitxategiak ere"
 deleteFolderContentsWarning = "Fitxategiak betiko ezabatuko dira eta ezin izango dira berreskuratu."
 deleteFolderError = "Ezin izan da karpeta ezabatu. Saiatu berriro."
-deleteFolderKeepHint = "Barruko fitxategiak Stirling liburutegira eramango dira."
+deleteFolderKeepHint = "Barruko fitxategiak HVH PDF liburutegira eramango dira."
 deleteFolderTitle = "Karpeta ezabatu?"
 deselectAll = "Garbitu hautapena"
 details = "Xehetasunak"
@@ -4906,7 +4906,7 @@ moveSkippedRemote_other = "{{count}} fitxategi ezin izan dira zerbitzarian mugit
 moveTo = "Eraman hona…"
 newFolder = "Karpeta berria"
 newFolderStorageDisabled = "Zerbitzariko karpeta-biltegiratzea ez dago gaituta."
-newFolderTabUnavailable = "Aldatu Stirling liburutegira karpetak sortzeko."
+newFolderTabUnavailable = "Aldatu HVH PDF liburutegira karpetak sortzeko."
 offlineNoFolderEdits = "Zerbitzariaren karpeten sinkronizazioa ez dago erabilgarri - karpeten aldaketak desgaituta daude. Egiaztatu saio-hasiera eta biltegiratzearen konfigurazioa."
 open = "Ireki"
 openVersionInWorkspace = "Ireki lan-eremuan"
@@ -4927,7 +4927,7 @@ selectAll = "Hautatu dena"
 selectedCount = "{{count}} hautatuta"
 selectedFile = "{{name}}, hautatuta"
 selectFile = "Hautatu {{name}} fitxategia"
-serverFolderNeedsConnection = "Hasi saioa Stirling Cloud-en edo konektatu auto-ostatatutako zerbitzari bat zerbitzari-karpetak erabiltzeko."
+serverFolderNeedsConnection = "Hasi saioa HVH PDF Cloud-en edo konektatu auto-ostatatutako zerbitzari bat zerbitzari-karpetak erabiltzeko."
 shareDisabledHint = "Fitxategien partekatzea ez dago gaituta zerbitzari honetan. Eskatu administratzaileari gaitzeko."
 shareManage = "Kudeatu partekatzea"
 showDetails = "Erakutsi xehetasunak"
@@ -5095,7 +5095,7 @@ placeholder = "Karpetaren izena"
 
 [filesPage.folderOrigin]
 diskHint = "Zure diskoko direktorio batetik muntatutako karpeta"
-serverHint = "Stirling zerbitzarian gordetako karpeta"
+serverHint = "HVH PDF zerbitzarian gordetako karpeta"
 virtualHint = "Arakatzaile honetan bakarrik dagoen karpeta"
 
 [filesPage.moveDialog]
@@ -5119,7 +5119,7 @@ serverHint = "Zure kontuarekin sinkronizatuta, saioa hasten duzun edonon erabilg
 [filesPage.origin]
 all = "Jatorri guztiak"
 cloud = "Hodeia"
-cloudHint = "Stirling zerbitzarian gordeta"
+cloudHint = "HVH PDF zerbitzarian gordeta"
 diskFileHint = "Zure ordenagailuan gordeta"
 diskHint = "Zure diskoko muntatutako karpetako fitxategia"
 local = "Tokikoa"
@@ -5129,7 +5129,7 @@ sharedHint = "Zurekin estekaz partekatuta"
 
 [filesPage.processing]
 active = "Karpeta prozesatzen"
-blockedNeedsConnection = "Hasi saioa Stirling Cloud-en edo konektatu auto-ostatatutako zerbitzari bat karpetak prozesatzeko."
+blockedNeedsConnection = "Hasi saioa HVH PDF Cloud-en edo konektatu auto-ostatatutako zerbitzari bat karpetak prozesatzeko."
 edit = "Editatu prozesatzea..."
 nothingToRestore = "Ez dago leheneratzeko jatorrizkorik; fitxategi hauek dagoeneko jatorrizkoak dira."
 paused = "Prozesatzea pausatuta"
@@ -5531,7 +5531,7 @@ invisible = "Ikusezina (metadatuak soilik)"
 location = "Kokapena:"
 logo = "Logotipoa:"
 logoHidden = "Logotiporik ez"
-logoShown = "Stirling PDF logotipoa erakusten da"
+logoShown = "HVH PDF logotipoa erakusten da"
 participantCount_one = "{{count}} parte-hartzaile hautatuta"
 participantCount_other = "{{count}} parte-hartzaile hautatuta"
 participants = "Parte-hartzaileak"
@@ -5582,7 +5582,7 @@ title = "Edozein ordenatan sinatzea"
 dismiss = "Baztertu pankarta"
 message = "Sortu doako kontu bat zure lana gordetzeko, ezaugarri gehiago eskuratzeko eta proiektua babesteko."
 signUp = "Izena eman doan"
-title = "Stirling PDF gonbidatu gisa erabiltzen ari zara!"
+title = "HVH PDF gonbidatu gisa erabiltzen ari zara!"
 
 [home.addAttachments]
 desc = "Ikusi, gehitu, atera, berrizendatu edo ezabatu PDF eranskin txertatuak"
@@ -5761,7 +5761,7 @@ tags = "konbinatu,elkartu,batu,bateratu,bateratu PDFak,konbinatu PDFak,elkartu P
 title = "Elkartu"
 
 [home.mobile]
-brandAlt = "Stirling PDF logotipoa"
+brandAlt = "HVH PDF logotipoa"
 openFiles = "Ireki fitxategiak"
 swipeHint = "Egin hatz-keinua ezkerrera edo eskuinera ikuspegiak aldatzeko"
 tools = "Tresnak"
@@ -5795,7 +5795,7 @@ tags = "antolatu,berrantolatu,berordenatu,antolatu orriak,ordenatu,mugitu orriak
 title = "Antolatzailea"
 
 [home.pdfTextEditor]
-desc = "Berrikusi eta editatu Stirling PDF JSON esportazioak taldekatutako testu-edizioarekin eta PDF birsorkuntzarekin"
+desc = "Berrikusi eta editatu HVH PDF JSON esportazioak taldekatutako testu-edizioarekin eta PDF birsorkuntzarekin"
 tags = "editatu testua,aldatu testua,aldatu testua,editatu edukia,eguneratu testua,berridatzi,zuzendu,emendatu,redline,berrikusi,testu-editorea,eduki-editorea"
 title = "PDF testu-editorea"
 
@@ -5973,7 +5973,7 @@ passwordRequired = "Pasahitza beharrezkoa da"
 signIn = "Hasi saioa"
 validating = "Gonbidapena baliozkotzen..."
 validationError = "Ezin izan da gonbidapen-esteka baliozkotu"
-welcome = "Ongi etorri Stirling PDFra"
+welcome = "Ongi etorri HVH PDF PDFra"
 welcomeSubtitle = "Amaitu zure kontuaren konfigurazioa hasteko"
 welcomeTitle = "Gonbidapena jaso duzu!"
 
@@ -6020,8 +6020,8 @@ terms = "Baldintzak eta erabilera-baldintzak"
 title = "Hirugarrenen lizentziak"
 
 [localMode]
-automationUnavailable = "Hasi saioa Stirling Cloud-en edo auto-ostatatutako zerbitzari batean prozesatze-karpetak eta pipelineak erabiltzeko."
-toolUnavailable = "Tresna honek kontu bat behar du. Hasi saioa Stirling Cloud-en edo konektatu norberak ostatatutako zerbitzari batera erabiltzeko."
+automationUnavailable = "Hasi saioa HVH PDF Cloud-en edo auto-ostatatutako zerbitzari batean prozesatze-karpetak eta pipelineak erabiltzeko."
+toolUnavailable = "Tresna honek kontu bat behar du. Hasi saioa HVH PDF Cloud-en edo konektatu norberak ostatatutako zerbitzari batera erabiltzeko."
 
 [localMode.toolPicker]
 message = "Hasi saioa tresna guztiak desblokeatzeko."
@@ -6261,7 +6261,7 @@ message = "Autentifikazioa ez da ongi burutu. Leiho hau itxi eta saiatu berriro.
 title = "Autentifikazioak huts egin du"
 
 [oauth.success]
-message = "Leiho hau itxi eta Stirling PDF-era itzul zaitezke."
+message = "Leiho hau itxi eta HVH PDF PDF-era itzul zaitezke."
 title = "Autentifikazioa ongi burutu da"
 
 [oauthConsent]
@@ -6274,17 +6274,17 @@ loadFailed = "This authorisation request is invalid or has expired. Close this t
 loading = "Loading authorisation request..."
 missingId = "Missing authorisation request. Start the connection from your app and try again."
 redirecting = "Aplikaziora itzultzen..."
-requesting = "{{app}} aplikazioak zure Stirling PDF kontura sartu nahi du"
+requesting = "{{app}} aplikazioak zure HVH PDF kontura sartu nahi du"
 scopesIntro = "Honek {{app}} aplikazioari hau egiteko aukera emango dio:"
 signedInAs = "{{name}} gisa saioa hasita"
 signInButton = "Hasi saioa jarraitzeko"
-signInPrompt = "Hasi saioa zure Stirling PDF kontuan aplikazioa konektatzen jarraitzeko."
+signInPrompt = "Hasi saioa zure HVH PDF kontuan aplikazioa konektatzen jarraitzeko."
 title = "Authorise access"
 unknownApp = "Hirugarrenen aplikazio bat"
 
 [oauthConsent.access]
 actAsYou = "Zure izenean jardun - {{app}} aplikazioak egiten duen guztia zure kontuaren pean exekutatzen da eta zure erabileran zenbatzen da"
-tools = "Erabili zure Stirling PDF tresnak zure izenean - bihurtu, editatu, sinatu, babestu eta prozesatu zure dokumentuak"
+tools = "Erabili zure HVH PDF tresnak zure izenean - bihurtu, editatu, sinatu, babestu eta prozesatu zure dokumentuak"
 
 [oauthConsent.scope]
 email = "Ikusi zure email helbidea"
@@ -6414,26 +6414,26 @@ skipTheTour = "Utzi bisita gidatua"
 
 [onboarding.checklist]
 dismiss = "Baztertu"
-title = "Konfiguratu Stirling PDF"
+title = "Konfiguratu HVH PDF"
 
 [onboarding.checklist.downloadDesktop]
-description = "Exekutatu Stirling modu natiboan zure makinan"
-title = "Deskargatu Stirling mahaigainerako"
+description = "Exekutatu HVH PDF modu natiboan zure makinan"
+title = "Deskargatu HVH PDF mahaigainerako"
 
 [onboarding.checklist.inviteTeam]
 description = "Kolaboratu zure taldearekin"
 title = "Gonbidatu taldeko kideak"
 
 [onboarding.checklist.setDefaultApp]
-description = "Ireki PDF fitxategiak Stirling PDF-n"
-title = "Ezarri Stirling lehenetsi gisa"
+description = "Ireki PDF fitxategiak HVH PDF PDF-n"
+title = "Ezarri HVH PDF lehenetsi gisa"
 
 [onboarding.checklist.takeTour]
-description = "Ikusi Stirling nola dabilen ibilbide azkar batean"
+description = "Ikusi HVH PDF nola dabilen ibilbide azkar batean"
 title = "Egin ibilbidea"
 
 [onboarding.desktopInstall]
-body = "Stirling hobekien funtzionatzen du mahaigaineko aplikazio gisa. Offline erabil dezakezu, dokumentuak azkarrago atzitu, eta editatu tokian bertan zure ordenagailuan."
+body = "HVH PDF hobekien funtzionatzen du mahaigaineko aplikazio gisa. Offline erabil dezakezu, dokumentuak azkarrago atzitu, eta editatu tokian bertan zure ordenagailuan."
 selectOs = "Hautatu sistema eragilea"
 title = "Deskargatu"
 titleWithOs = "Deskargatu {{osLabel}}-rako"
@@ -6441,7 +6441,7 @@ titleWithOs = "Deskargatu {{osLabel}}-rako"
 [onboarding.desktopWelcome]
 body = "Aldaketa berri ugari daude arakatzeko, besteak beste <strong>Agent Chat</strong>, dokumentuen <strong>sailkapen</strong> automatikoa eta gehiago."
 freeLine = "Editorea orain <free>erabat doakoa</free> da."
-title = "Ongi etorri Stirling <product>Desktop</product>era"
+title = "Ongi etorri HVH PDF <product>Desktop</product>era"
 
 [onboarding.mfa]
 authenticationCode = "Autentifikazio-kodea"
@@ -6462,8 +6462,8 @@ success = "MFA gaituta dago. Orain jarrai dezakezu."
 title = "Faktore anitzeko autentifikazioaren konfigurazioa"
 
 [onboarding.planOverview]
-adminBodyLoginDisabled = "Saio-hasiera modua gaitzen duzunean, erabiltzaileak kudeatu, ezarpenak konfiguratu eta zerbitzariaren osasuna monitorizatu ahal izango dituzu. Zure zerbitzariko lehen <strong>{{freeTierLimit}}</strong> pertsonek doan erabil dezakete Stirling."
-adminBodyLoginEnabled = "Admin gisa, erabiltzaileak kudeatu, ezarpenak konfiguratu eta zerbitzariaren osasuna monitorizatu ditzakezu. Zure zerbitzariko lehen <strong>{{freeTierLimit}}</strong> pertsonak doan erabil dezakete Stirling."
+adminBodyLoginDisabled = "Saio-hasiera modua gaitzen duzunean, erabiltzaileak kudeatu, ezarpenak konfiguratu eta zerbitzariaren osasuna monitorizatu ahal izango dituzu. Zure zerbitzariko lehen <strong>{{freeTierLimit}}</strong> pertsonek doan erabil dezakete HVH PDF."
+adminBodyLoginEnabled = "Admin gisa, erabiltzaileak kudeatu, ezarpenak konfiguratu eta zerbitzariaren osasuna monitorizatu ditzakezu. Zure zerbitzariko lehen <strong>{{freeTierLimit}}</strong> pertsonak doan erabil dezakete HVH PDF."
 adminTitle = "Admin ikuspegi orokorra"
 userBody = "Gonbidatu taldekideak, esleitu rolak eta mantendu dokumentuak antolatuta lan-espazio seguruan. Gaitu saio-hasiera modua bakarkako erabileratik harago hazteko prest zaudenean."
 userTitle = "Planaren ikuspegi orokorra"
@@ -6471,7 +6471,7 @@ userTitle = "Planaren ikuspegi orokorra"
 [onboarding.processorIntro]
 body = "Stirling-ek orain <strong>Politikak</strong> exekutatzen ditu — dokumentu bakoitza iristen denean sailkatu, babestu eta prozesatzen duten arau automatizatuak. Konfiguratu eta monitorizatu exekuzioak <strong>Processor</strong>-en."
 cta = "Ikusi Processor"
-title = "Ikusi Stirling Processor"
+title = "Ikusi HVH PDF Processor"
 
 [onboarding.saas.freeEditor]
 freeLine = "Editorea orain <free>erabat doakoa</free> da."
@@ -6497,19 +6497,19 @@ roleUser = "Erabiltzailea"
 title = "Segurtasun-egiaztapena"
 
 [onboarding.serverLicense]
-freeBody = "Gure <strong>Open-Core</strong> lizentziak <strong>OAuth SSO</strong> eta gehienez <strong>{{freeTierLimit}}</strong> erabiltzaile barne hartzen ditu doan. Etenik gabe hazteko, Stirling Team plana gomendatzen dugu — <strong>100 erabiltzaile</strong> hilean 99 $-ren truke."
+freeBody = "Gure <strong>Open-Core</strong> lizentziak <strong>OAuth SSO</strong> eta gehienez <strong>{{freeTierLimit}}</strong> erabiltzaile barne hartzen ditu doan. Etenik gabe hazteko, HVH PDF Team plana gomendatzen dugu — <strong>100 erabiltzaile</strong> hilean 99 $-ren truke."
 freeTitle = "Team plana"
-overLimitBody = "Gure lizentziak gehienez <strong>{{freeTierLimit}}</strong> erabiltzaile baimentzen ditu doan. <strong>{{overLimitUserCopy}}</strong> Stirling erabiltzaile dituzu. Etenik gabe jarraitzeko, eguneratu Stirling Team planera - <strong>100 erabiltzaile</strong>, PDF testu-edizioa eta administrazio-kontrol osoa $99/mo truke."
+overLimitBody = "Gure lizentziak gehienez <strong>{{freeTierLimit}}</strong> erabiltzaile baimentzen ditu doan. <strong>{{overLimitUserCopy}}</strong> HVH PDF erabiltzaile dituzu. Etenik gabe jarraitzeko, eguneratu HVH PDF Team planera - <strong>100 erabiltzaile</strong>, PDF testu-edizioa eta administrazio-kontrol osoa $99/mo truke."
 overLimitTitle = "Team plana behar da"
 seePlans = "Ikusi planak →"
 upgrade = "Eguneratu orain →"
 
 [onboarding.tourOverview]
-body = "Stirling PDF V2k dozenaka tresna eta diseinu berritua dakartza. Egin ibilbide azkar bat aldaketak eta behar dituzun funtzioak non dauden ikusteko."
+body = "HVH PDF V2k dozenaka tresna eta diseinu berritua dakartza. Egin ibilbide azkar bat aldaketak eta behar dituzun funtzioak non dauden ikusteko."
 title = "Ibilbidearen ikuspegi orokorra"
 
 [onboarding.welcomeSlide]
-body = "Stirling PDF orain tamaina guztietako taldeentzat prest dago. Eguneratze honek diseinu berria, admin gaitasun indartsu berriak, eta eskatuen izan den eginbidea dakar - <strong>Testua editatu</strong>."
+body = "HVH PDF orain tamaina guztietako taldeentzat prest dago. Eguneratze honek diseinu berria, admin gaitasun indartsu berriak, eta eskatuen izan den eginbidea dakar - <strong>Testua editatu</strong>."
 title = "Ongi etorri Stirlingera"
 
 [onboarding.whatsNew]
@@ -6597,7 +6597,7 @@ check = "Egiaztatu berriro"
 checkAccount = "Egiaztatu kontua"
 chooseEmail = "Hautatu haien kontua {{team}} taldean, edo sartu email bat gonbidatzeko."
 close = "Itxi transferentzia-elkarrizketa"
-cloudAccount = "Stirling kontua"
+cloudAccount = "HVH PDF kontua"
 cloudScopeStyled = "<user>{{name}}</user> erabiltzaileak {{team}}, haren kideak eta fakturazioa kudeatuko ditu."
 cloudTargetChanged = "Hautatu beste hodeiko kide bat. Kontu hau jada ez da egokia eskualdaketarako."
 confirm = "Ulertzen ditut sarbide- eta jabetza-aldaketak."
@@ -6612,7 +6612,7 @@ inviteAddress = "Gonbidatu <account>{{email}}</account> {{team}} taldera."
 inviteBlocked = "Ezin izan da gonbidapena bidali. Egiaztatu taldeko eserleku erabilgarriak eta hartzaileak dagoeneko ordainpeko harpidetzarik duen."
 linkChanged = "Zerbitzariaren hodeiko esteka aldatu da. Eskatu zerbitzariaren operadoreari jatorrizko esteka leheneratzeko jarraitu aurretik."
 linkedServerCount = "{{count}} zerbitzari lotu"
-linkRevoked = "Zerbitzari honen hodeiko esteka jada ez da baliozkoa. Utzi transferentzia, eta gero berriro konektatu zure Stirling kontua ezarpenetan. Jabetza ez da aldatuko."
+linkRevoked = "Zerbitzari honen hodeiko esteka jada ez da baliozkoa. Utzi transferentzia, eta gero berriro konektatu zure HVH PDF kontua ezarpenetan. Jabetza ez da aldatuko."
 localScope = "Zerbitzari honen jabe izango dira eta fakturazioa eta hodeiko konexioak kudeatuko dituzte. Administratzaile-sarbidea mantenduko duzu, baina ezarpen horietarako sarbidea galduko duzu."
 membershipDetails = "Taldeko kidetzaren xehetasunak"
 membershipFirst = "Taldean sartu behar dute transferentzia berretsi ahal izan aurretik."
@@ -6940,7 +6940,7 @@ benefit1Body = "kateatu tresnak, programatu exekuzioak, prozesatu batch moduan"
 benefit1Title = "Automatizazio-pipelineak"
 benefit2Body = "summarise, classify, redact, AI-OCR"
 benefit2Title = "AI tresnak"
-benefit3Body = "deitu programatikoki edozein Stirling endpoint-i"
+benefit3Body = "deitu programatikoki edozein HVH PDF endpoint-i"
 benefit3Title = "API sarbidea"
 button = "Aktibatu Processor →"
 reassurance = "Gutxienekorik ez · Ezarri $0-ko muga probatzeko · Utzi edozein unetan"
@@ -7078,7 +7078,7 @@ title = "Gehitu zure ordainketa-metodoa"
 [payg.upgrade.help]
 aiBody = "summarise, classify, redact, AI-OCR"
 aiTitle = "AI tresnak"
-apiBody = "edozein Stirling endpoint-era sarbide programatikoa"
+apiBody = "edozein HVH PDF endpoint-era sarbide programatikoa"
 apiTitle = "API deiak"
 automationBody = "klikik behar ez duten tresna kateatuak edo programatutako exekuzioak"
 automationTitle = "Automatizazio-pipelineak"
@@ -8000,35 +8000,35 @@ pdfa-3b = "PDF/A-3b"
 ownerRequired = "Erakundearen jabeak bakarrik lotu edo deslotu dezake zerbitzari hau."
 
 [portal.accountLink.card]
-billingNote = "Zerbitzari honek zure taldearen prozesatze-kuota partekatzen du Stirling Cloud-en."
-connectDescription = "Konektatu zerbitzari hau zure taldearen prozesatze-muga Stirling Cloud-en erabiltzeko."
-disconnectBody = "Zerbitzari honek zure taldearen prozesatze-muga Stirling Cloud-en erabiltzeari utziko dio. Zure fitxategi lokalak zerbitzari honetan geratuko dira. Berriro konektatzeko, jarraitu jatorrizko konexio-urratsak."
+billingNote = "Zerbitzari honek zure taldearen prozesatze-kuota partekatzen du HVH PDF Cloud-en."
+connectDescription = "Konektatu zerbitzari hau zure taldearen prozesatze-muga HVH PDF Cloud-en erabiltzeko."
+disconnectBody = "Zerbitzari honek zure taldearen prozesatze-muga HVH PDF Cloud-en erabiltzeari utziko dio. Zure fitxategi lokalak zerbitzari honetan geratuko dira. Berriro konektatzeko, jarraitu jatorrizko konexio-urratsak."
 disconnectTitle = "Deskonektatu instantzia hau?"
 eyebrow = "Instantzia hau"
-linkButton = "Konektatu zure Stirling kontua"
+linkButton = "Konektatu zure HVH PDF kontua"
 loading = "Kontu-konexioa egiaztatzen"
 notLinked = "Konektatu gabe"
-signedInAs = "Stirling Cloud-en saioa hasita honela"
+signedInAs = "HVH PDF Cloud-en saioa hasita honela"
 statusError = "Ezin izan da kontu-konexioa egiaztatu"
-title = "Stirling Cloud"
+title = "HVH PDF Cloud"
 unlink = "Deskonektatu instantzia hau"
 
 [portal.accountLink.card.error]
 title = "Ezin izan da konexioa eguneratu"
 
 [portal.accountLink.card.loginNotConfigured]
-description = "Eskatu zure zerbitzari-administratzaileari Stirling Cloud-erako konexioa gaitzeko."
+description = "Eskatu zure zerbitzari-administratzaileari HVH PDF Cloud-erako konexioa gaitzeko."
 title = "Kontu-konexioa ez dago erabilgarri"
 
 [portal.accountLink.connect]
-adminRequired = "Eskatu zure zerbitzari-administratzaileari Erabilera eta fakturazioa irekitzeko eta Stirling kontu bat lotzeko hileko kreditu gehiago lortzeko. Eskuzko PDF tresnak erabilgarri daude oraindik."
+adminRequired = "Eskatu zure zerbitzari-administratzaileari Erabilera eta fakturazioa irekitzeko eta HVH PDF kontu bat lotzeko hileko kreditu gehiago lortzeko. Eskuzko PDF tresnak erabilgarri daude oraindik."
 adminTitle = "Eskatu zure zerbitzari-administratzaileari"
 close = "Itxi"
 copied = "Kopiatuta"
 copyAdminMessage = "Kopiatu mezua administratzailearentzat"
-exhaustedLede = "Zerbitzari honek hileko doako kredituak erabili ditu. Lotu Stirling kontu berri edo lehendik dagoen bat zure taldearen hileko mugara sartzeko."
+exhaustedLede = "Zerbitzari honek hileko doako kredituak erabili ditu. Lotu HVH PDF kontu berri edo lehendik dagoen bat zure taldearen hileko mugara sartzeko."
 notNow = "Orain ez"
-start = "Konektatu Stirling kontua"
+start = "Konektatu HVH PDF kontua"
 step = "{{current}} / {{total}} urratsa"
 
 [portal.accountLink.connect.benefits]
@@ -8071,23 +8071,23 @@ creditsBarLabel = "Geratzen diren doako kredituak"
 creditsSuffix = "{{allowance}} doako kreditutik geratzen dira"
 cta = "Eginda"
 inviteTeam = "Gonbidatu zure taldea"
-lede = "Zerbitzari hau zure Stirling kontuarekin dabil orain."
+lede = "Zerbitzari hau zure HVH PDF kontuarekin dabil orain."
 pendingTitle = "Ia prest"
 switchOnProcessor = "Aktibatu Processor"
 title = "Konektatuta"
 
 [portal.accountLink.connect.handoff]
-opening = "Stirling saio-hasiera irekitzen..."
-reauthLede = "Zure Stirling saioa iraungi da. Berriro saioa hasiz, erabilera eta fakturazioa ikusgai mantentzen dira. Zerbitzari honek konektatuta jarraituko du nolanahi ere."
+opening = "HVH PDF saio-hasiera irekitzen..."
+reauthLede = "Zure HVH PDF saioa iraungi da. Berriro saioa hasiz, erabilera eta fakturazioa ikusgai mantentzen dira. Zerbitzari honek konektatuta jarraituko du nolanahi ere."
 title = "Konektatzen"
 
 [portal.accountLink.connectionNotice]
-expiredBody = "Zerbitzari honek ez du Stirling Cloud atzitu lineaz kanpoko baimenaren barruan. Cloud bidezko Team eginbideak eta Processor lanak pausatuta daude. Lehendik dauden datuak eta instalatutako lizentzia-eskubideak mantentzen dira. Sarbidea automatikoki itzuliko da konexio arrakastatsu batek zure plana berresten duenean."
+expiredBody = "Zerbitzari honek ez du HVH PDF Cloud atzitu lineaz kanpoko baimenaren barruan. Cloud bidezko Team eginbideak eta Processor lanak pausatuta daude. Lehendik dauden datuak eta instalatutako lizentzia-eskubideak mantentzen dira. Sarbidea automatikoki itzuliko da konexio arrakastatsu batek zure plana berresten duenean."
 expiredTitle = "Cloud sarbidea pausatuta"
 offlineBody = "Berretsitako azken plana erabilgarri egongo da {{deadline}} arte. Berrezarri zerbitzari honen konexioa ordurako, Cloud bidezko eginbideak eta prozesamendua pausatzea saihesteko."
-offlineTitle = "Stirling Cloud ezin da atzitu"
+offlineTitle = "HVH PDF Cloud ezin da atzitu"
 retry = "Egiaztatu konexioa"
-revokedBody = "Stirling Cloud-ek kontu-konexio hau baztertu du. Konektatu berriro kontua Ezarpenetan, Cloud bidezko eginbide egokiak berrezartzeko."
+revokedBody = "HVH PDF Cloud-ek kontu-konexio hau baztertu du. Konektatu berriro kontua Ezarpenetan, Cloud bidezko eginbide egokiak berrezartzeko."
 revokedTitle = "Kontu-konexioa baliogabetuta"
 
 [portal.accountLink.failure]
@@ -8116,8 +8116,8 @@ callbackMismatch = "Zerbitzari honen konfiguratutako frontend helbidea ez dator 
 cancel = "Utzi"
 continueReauth = "Hasi saioa berriro"
 exhaustedTitle = "Mantendu zure lan-fluxuak martxan"
-identity = "Stirling kontua"
-linkTitle = "Konektatu zure Stirling kontua"
+identity = "HVH PDF kontua"
+linkTitle = "Konektatu zure HVH PDF kontua"
 noAuthorizeUrl = "Stirling-ek ez du jarraitzeko tokirik itzuli. Saiatu berriro une batean."
 startFailed = "Ezin izan da Stirling-era iritsi konexioa hasteko. Egiaztatu zerbitzari honen kanporako sare-sarbidea, eta saiatu berriro."
 transferPending = "Jabetza-transferentzia bat zain dago. Joan Ezarpenak → Erabiltzaileak atalera amaitzeko edo bertan behera uzteko, eta gero saiatu berriro lotzen."
@@ -8126,7 +8126,7 @@ transferPending = "Jabetza-transferentzia bat zain dago. Joan Ezarpenak → Erab
 after = "zerbitzari honek itzultzen zarenean konexioa amaitu dezan."
 and = "eta"
 before = "Ezarri"
-title = "Stirling konexioa ez dago konfiguratuta"
+title = "HVH PDF konexioa ez dago konfiguratuta"
 
 [portal.accountLink.notice]
 loadFailed = "Ezin izan da kontua lotzeko elkarrizketa-koadroa kargatu."
@@ -8136,11 +8136,11 @@ openFailed = "Ezin izan da zure arakatzailea ireki. Ireki Erabilera eta fakturaz
 instancesSub = "Talde berera konektatutako self-hosted zerbitzariak."
 instancesTitle = "Konektatutako instantziak"
 manageCloud = "Kudeatu stirling.com-en"
-otherInstancesSub = "Stirling Cloud-en talde berera konektatutako beste self-hosted zerbitzari batzuk."
+otherInstancesSub = "HVH PDF Cloud-en talde berera konektatutako beste self-hosted zerbitzari batzuk."
 otherInstancesTitle = "Konektatutako beste instantzia batzuk"
 revokeError = "Ezin izan da instantzia ezeztatu"
 sessionRequired = "Konektatutako instantziak agertuko dira fakturazio-sarbidea berritzen duzunean."
-sub = "Kudeatu zerbitzari honen konexioa zure Stirling Cloud kontura."
+sub = "Kudeatu zerbitzari honen konexioa zure HVH PDF Cloud kontura."
 
 [portal.accountLink.panel.loadError]
 forbidden = "Taldearen jabeak bakarrik kudea ditzake konektatutako instantziak."
@@ -8163,7 +8163,7 @@ viewAll = "Ikusi pipeline guztiak"
 
 [portal.accountLink.rail]
 adminCta = "Nola lortu kreditu gehiago"
-adminSub = "Eskatu zure zerbitzari-administratzaileari Stirling kontu bat estekatzeko kreditu gehiago lortzeko. Eskuzko PDF tresnak erabilgarri daude oraindik."
+adminSub = "Eskatu zure zerbitzari-administratzaileari HVH PDF kontu bat estekatzeko kreditu gehiago lortzeko. Eskuzko PDF tresnak erabilgarri daude oraindik."
 exhaustedCta = "Estekatu kontua kreditu gehiago lortzeko"
 exhaustedSub = "Estekatu hileko kredituak, fakturazio partekatua eta Team plan batekin hazteko aukera izateko."
 exhaustedTitle = "Zerbitzari honen doako kredituak agortu dira"
@@ -8179,7 +8179,7 @@ rejected = "Saioa hasteko eskaera hau ukatu da edo dagoeneko erabili da. Saiatu 
 rejectedTitle = "Saioa hastea ez da osatu"
 retry = "Stirling-ek ezin izan du fakturazio-sarbidearen berritzea amaitu. Saiatu berriro une batean; zure zerbitzariak konektatuta jarraitzen du."
 retryTitle = "Fakturazio-sarbidea ez da berrezarri"
-success = "Zure fakturazio-sarbidea berritu da. Zerbitzari honek Stirling kontu berera konektatuta jarraitzen du."
+success = "Zure fakturazio-sarbidea berritu da. Zerbitzari honek HVH PDF kontu berera konektatuta jarraitzen du."
 title = "Berritu fakturazio-sarbidea"
 working = "Fakturazio-sarbidea berrezartzen."
 
@@ -8322,7 +8322,7 @@ pdfsUsed_one = "{{count}} PDF prozesatuta"
 pdfsUsed_other = "{{count}} PDF prozesatu dira"
 period = "Akordioaren epea: {{start}} – {{end}}"
 sub = "Air-gapped inplementazioa, SCIM, datuen egoitza, funtzionamendu-denboraren SLAak eta horri egokitutako akordioa."
-title = "Stirling ingurune arautu batean exekutatzen ari zara?"
+title = "HVH PDF ingurune arautu batean exekutatzen ari zara?"
 trial = "{{days}} eguneko proba · amaiera: {{date}}"
 usersAgreed = "{{used}} / {{agreed}} hitzartutako erabiltzaile"
 usersOver_one = "Hitzartutako kopurua baino {{count}} erabiltzaile gehiago"
@@ -8472,7 +8472,7 @@ spendAgainstLimit = "{{spend}} / {{cap}} neurtuta ziklo honetan"
 [portal.billing.seats]
 awaitingSync = "Eguneroko sinkronizazioaren zain; oraindik ez dago flotaren guztizkoan sartuta."
 breakdown = "Non zenbatzen diren erabiltzaileak"
-cloud = "Stirling Cloud"
+cloud = "HVH PDF Cloud"
 deployment = "Estekatutako zerbitzaria"
 lastReported = "Jakinarazia: {{date}}"
 live = "Zuzeneko erabiltzaile-kopurua"
@@ -9148,7 +9148,7 @@ retry = "Saiatu berriro"
 title = "Zerbait gaizki atera da orri honetan"
 
 [portal.failures]
-closedBySystem = "Stirling"
+closedBySystem = "HVH PDF"
 noMatches = "Ez dago uneko iragazkiekin bat datorrenik"
 occurrences = "{{count}} agerraldi"
 searchPlaceholder = "Bilatu arazoak, erabiltzaileak eta erroreak"
@@ -9298,7 +9298,7 @@ guide = "Ireki {{name}} gida"
 openInBrowser = "Ireki arakatzailean ordez"
 sectionDesktop = "Mahaigaineko aplikazioa"
 sectionSelfHosted = "Autoostatatua"
-title = "Instalatu Stirling PDF Editor"
+title = "Instalatu HVH PDF Editor"
 
 [portal.home.download.docker]
 detailBody = "Exekutatu irudi ofiziala zure zerbitzarian."
@@ -9380,7 +9380,7 @@ usageMonth = "Hilabete honetako erabilera"
 usageToday = "Gaurko erabilera"
 
 [portal.infrastructure.apiKeys.empty]
-description = "Sortu gako bat Stirling API deitzen hasteko."
+description = "Sortu gako bat HVH PDF API deitzen hasteko."
 title = "Oraindik ez dago API gakorik"
 
 [portal.infrastructure.apiKeys.error]
@@ -10339,7 +10339,7 @@ saveFailed = "Ezin izan da pipelinea gorde. Saiatu berriro."
 
 [portal.policies.wizard.locations]
 aiSettings = "Ireki AI ezarpenak"
-builtin = "Stirling ezagutza-basea"
+builtin = "HVH PDF ezagutza-basea"
 builtinHelp = "Stirling-en bilagarriak diren zatiak indexatzen ditu eta prozesatutako PDFa beheko helmugara itzultzen du. Embedding hornitzaile bat konfiguratu behar da AI ezarpenetan."
 checking = "Ingestioaren erabilgarritasuna egiaztatzen..."
 chooseOutput = "Aukeratu gaitutako irteera-helmuga bat gorde aurretik."
@@ -10432,7 +10432,7 @@ title = "Oraindik ez dago fluxurik"
 
 [portal.processorFlow.sources]
 comingSoonTag = "Konektatu"
-editor = "Stirling PDF editorea"
+editor = "HVH PDF editorea"
 heading = "Iturburuak"
 perDay = "{{n}} / 24h"
 
@@ -10449,7 +10449,7 @@ title = "Erosketa"
 agreeCta = "Sinatu hitzarmena"
 confidential = "Konfidentziala"
 confirm = "Hitzarmen hau irakurri eta onartzen dudala baieztatzen dut, eta goian izendatutako erakundearen izenean sinatzeko baimena dudala adierazten dut."
-docName = "Stirling Enterprise akordioa"
+docName = "HVH PDF Enterprise akordioa"
 docSub = "MSA, Order Form, EULA eta DPA, sinadura bakarrean konbinatuta."
 download = "Deskargatu"
 downloadDraftError = "Ezin izan da akordioaren PDF-a sortu - dokumentu-errendatzailea ez dago erabilgarri. Saiatu berriro laster edo jarri harremanetan laguntzarekin."
@@ -10485,7 +10485,7 @@ contactName = "Harremanetarako izena"
 contactNamePlaceholder = "Jane Doe"
 continue = "Jarraitu"
 done = "Eginda"
-eula = "Stirling Enterprise EULA irakurri dut eta ados nago. Aurrekontu honetatik sortutako akordioa arautzen du."
+eula = "HVH PDF Enterprise EULA irakurri dut eta ados nago. Aurrekontu honetatik sortutako akordioa arautzen du."
 generate = "Sortu aurrekontua"
 indemnification = "IP babes hobetua"
 indemnificationSub = "Gure IP defentsa patente-erreklamazioetara zabaltzen du. Oinarrizko copyright, marka komertzial eta merkataritza-sekretuen kalte-ordaina doan sartzen da."
@@ -10583,7 +10583,7 @@ eyebrowCompany = "{{company}} Enterprise"
 inviteTeammates = "Gonbidatu taldekideak"
 licenseKey = "Lizentzia-gakoa"
 liveSub = "Zure erakundea hornituta dago eta zure lizentzia aktibo dago."
-liveTitle = "Stirling Enterprise martxan duzu"
+liveTitle = "HVH PDF Enterprise martxan duzu"
 next = "Hurrengoa: {{stage}}"
 open = "Ireki erosketa"
 scheduleCall = "Programatu dei bat"
@@ -10619,7 +10619,7 @@ gatingAction = "Onartu zure aurrekontua"
 label = "Aurrekontua"
 
 [portal.procurement.journeySteps.trial]
-blurb = "Ebaluatu Stirling zure dokumentu eta lan-fluxuen aurka."
+blurb = "Ebaluatu HVH PDF zure dokumentu eta lan-fluxuen aurka."
 gatingAction = "Eraiki zure aurrekontua"
 label = "Probaldia"
 
@@ -10636,14 +10636,14 @@ trialFileHint = "Hau zure proba-lizentziaren fitxategia da. Zure akordioa indarr
 
 [portal.procurement.link]
 cta = "Lotu kontua"
-description = "Erosketa zure lotutako Stirling kontuan exekutatzen da: horrela hornitzen dugu probaldia, aurrekontuaren prezioa kalkulatzen dugu eta fakturazioa hasten dugu. Lotu kontu bat hasteko."
+description = "Erosketa zure lotutako HVH PDF kontuan exekutatzen da: horrela hornitzen dugu probaldia, aurrekontuaren prezioa kalkulatzen dugu eta fakturazioa hasten dugu. Lotu kontu bat hasteko."
 eyebrow = "Enterprise"
 title = "Lotu zure kontua hasteko"
 
 [portal.procurement.live]
 description = "Zure harpidetza aktibo dago eta zure lizentzia jaulkita dago. Zure taldea hornituta dago eta fakturazioa hasi da."
 eyebrow = "Martxan"
-title = "Stirling Enterprise-n martxan zaude"
+title = "HVH PDF Enterprise-n martxan zaude"
 
 [portal.procurement.milestone]
 downloadError = "Oraindik ezin izan da aurrekontuaren PDFa deskargatu — saiatu berriro une batean."
@@ -10678,11 +10678,11 @@ airgapSub = "Zigilatua, irteerarik gabe"
 back = "Atzera"
 businessName = "Enpresaren izena"
 businessNamePlaceholder = "Acme Corp"
-cloud = "Stirling Cloud"
+cloud = "HVH PDF Cloud"
 cloudSub = "Kudeatua, hasiera azkarrena"
 continue = "Jarraitu"
 deployment = "Non zabaldu behar da?"
-eula = "Stirling EULA eta merkataritza-baldintzak onartzen ditut."
+eula = "HVH PDF EULA eta merkataritza-baldintzak onartzen ditut."
 fullName = "Izen-abizenak"
 fullNamePlaceholder = "Zure izena"
 invites = "Gonbidatu taldekideak · aukerakoa"
@@ -10721,7 +10721,7 @@ account-link = "Kontuaren konexioa"
 [portal.shell.sidebar]
 appEditor = "Editorea"
 appProcessor = "Prozesadorea"
-linkAccount = "Lotu Stirling kontua"
+linkAccount = "Lotu HVH PDF kontua"
 primaryNav = "Nabigazio nagusia"
 
 [portal.shell.topbar]
@@ -10952,15 +10952,15 @@ adminOnly = "Zerbitzari honen hileko kredituak bertako guztiek partekatzen dituz
 barAria = "Geratzen diren doako kredituak"
 capSuffix_one = "{{allowance}} doako kreditutik bat geratzen da hilabete honetan"
 capSuffix_other = "{{allowance}} doako kreditutik geratzen dira hilabete honetan"
-connect = "Konektatu Stirling kontu bat"
+connect = "Konektatu HVH PDF kontu bat"
 connectBody = "Konektatzeak bigarren hileko esleipena gehitzen du, zerbitzari honek izan ditzakeen erabiltzaileak handitzen ditu eta Processor aktibatzen du."
-connectTitle = "Zerbitzari honek ez du Stirling konturik"
+connectTitle = "Zerbitzari honek ez du HVH PDF konturik"
 loadError = "Ezin izan da zerbitzari honen kreditu-erabilera irakurri. Saiatu berriro une batean."
 loadErrorTitle = "Ezin izan da kreditu-erabilera kargatu"
 resets = "Berrezartzea: {{date}}"
 
 [portal.usage.sessionExpired]
-body = "Zure Stirling kontuaren saioa iraungi da. Hasi saioa berriro fakturazioa ikusteko — zure instantziak lotuta jarraitzen du."
+body = "Zure HVH PDF kontuaren saioa iraungi da. Hasi saioa berriro fakturazioa ikusteko — zure instantziak lotuta jarraitzen du."
 
 [portal.users]
 title = "Erabiltzaileak"
@@ -11285,7 +11285,7 @@ files = "Fitx."
 account = "Kontua"
 docs = "Dokumentazioa"
 editor = "Editorea"
-home = "Stirling"
+home = "HVH PDF"
 invite = "Gonbidatu"
 landmark = "Nabigazio azkarra"
 noProcessorAccess = "Eskatu administratzaile bati processor sarbidea"
@@ -11710,7 +11710,7 @@ yd = "Yardak (yd)"
 back = "Atzera"
 continue = "Jarraitu"
 subtitle = "Aukeratu non exekutatuko den."
-title = "Non exekutatu nahi duzu Stirling?"
+title = "Non exekutatu nahi duzu HVH PDF?"
 
 [runLocation.choice.browser]
 description = "Web aplikazioa."
@@ -11902,8 +11902,8 @@ hideTools = "Ezkutatu erabilgarri ez dauden tresnak ▴"
 messageNoFallback = "Tresnak ez daude erabilgarri zure zerbitzaria linean egon arte."
 messageWithFallback = "Zenbait tresnek zerbitzariarekiko konexioa behar dute."
 showTools = "Ikusi erabilgarri ez dauden tresnak ▾"
-title = "Ezin da atzitu zure Stirling-PDF zerbitzaria"
-toolNotAvailableLocally = "Zure Stirling-PDF zerbitzaria lineaz kanpo dago eta \"{{endpoint}}\" ez dago erabilgarri tokiko backend-ean."
+title = "Ezin da atzitu zure HVH PDF zerbitzaria"
+toolNotAvailableLocally = "Zure HVH PDF zerbitzaria lineaz kanpo dago eta \"{{endpoint}}\" ez dago erabilgarri tokiko backend-ean."
 
 [session]
 expired = "Zure saioa iraungi da. Freskatu orria eta saiatu berriro."
@@ -11941,7 +11941,7 @@ storageSharing = "Fitxategi biltegiratzea eta partekatzea"
 systemSettings = "Sistemaren ezarpenak"
 
 [settings.connectedInstances]
-confirmBody = "Honek instantziak Stirling Cloud-en zure taldera duen sarbidea baliogabetzen du. Ez ditu tokiko fitxategiak ezabatzen eta ez du dagoeneko erregistratutako erabilera kentzen. Berriro konektatzeko, jarraitu instantziako jatorrizko konexio-urratsak."
+confirmBody = "Honek instantziak HVH PDF Cloud-en zure taldera duen sarbidea baliogabetzen du. Ez ditu tokiko fitxategiak ezabatzen eta ez du dagoeneko erregistratutako erabilera kentzen. Berriro konektatzeko, jarraitu instantziako jatorrizko konexio-urratsak."
 confirmTitle = "Kendu {{name}}?"
 connectedAt = "Konektatuta: {{date}}"
 connectedDate = "Konektatuta"
@@ -11975,7 +11975,7 @@ unknown = "Ez dago erabilgarri"
 yourTeam = "Zure taldea"
 
 [settings.connection]
-description = "Lan egin lokalki makina honetan edo konektatu aplikazioa Stirling zerbitzari batera."
+description = "Lan egin lokalki makina honetan edo konektatu aplikazioa HVH PDF zerbitzari batera."
 localDescription = "Tokiko backend-a erabiltzen ari zara konturik gabe. Hodei-prozesamendua edo norberak ostatatutako zerbitzaria behar duten tresna batzuk ez daude erabilgarri."
 logout = "Saioa amaitu"
 server = "Zerbitzaria"
@@ -11985,12 +11985,12 @@ user = "Saioa hasita:"
 
 [settings.connection.mode]
 local = "Tokikoa bakarrik"
-saas = "Stirling Cloud"
+saas = "HVH PDF Cloud"
 selfhosted = "Auto-ostatua"
 
 [settings.developer]
 apiKeys = "API gakoak"
-apiKeysDescription = "Stirling API scriptetatik eta integrazioetatik deitzeko gako pertsonalak."
+apiKeysDescription = "HVH PDF API scriptetatik eta integrazioetatik deitzeko gako pertsonalak."
 title = "Garatzailea"
 
 [settings.general]
@@ -11999,7 +11999,7 @@ autoUnzipFileLimit = "Auto-deskonprimitze fitxategi-muga"
 autoUnzipFileLimitTooltip = "Deskonprimitu soilik ZIPak hainbeste fitxategi edo gutxiago baditu. Ezarri handiagoa ZIP handiagoak erauzteko."
 autoUnzipTooltip = "Automatikoki deskonprimitu API eragiketek itzultzen dituzten ZIP fitxategiak. Desgaitu ZIP fitxategiak bere horretan mantentzeko. Honek ez du eraginik automatizazio-fluxuetan."
 defaultPdfEditor = "PDF editore lehenetsia"
-defaultPdfEditorActive = "Stirling PDF zure PDF editore lehenetsia da"
+defaultPdfEditorActive = "HVH PDF zure PDF editore lehenetsia da"
 defaultPdfEditorChecking = "Egiaztatzen..."
 defaultPdfEditorInactive = "Beste aplikazio bat dago lehenetsi gisa"
 defaultPdfEditorSet = "Dagoeneko lehenetsia"
@@ -12069,7 +12069,7 @@ updateBehavior = "Eguneratzeen portaera"
 updateBehaviorDescription = "Aukeratu eguneratzeak instalatu aurretik galdetzea, automatikoki instalatzea edo eguneratzeen egiaztapenak erabat saltatzea."
 updateBehaviorError = "Ezin izan da eguneratzeen portaera aldatu"
 updateBehaviorErrorLocked = "Ezarpen hau administratzaileak blokeatu du."
-updateBehaviorLockedDescription = "Zure administratzaileak konfiguratu du Stirling-PDF nola kudeatzen duen eguneratzeak makina honetan. Jarri harekin harremanetan aldatzeko."
+updateBehaviorLockedDescription = "Zure administratzaileak konfiguratu du HVH PDF nola kudeatzen duen eguneratzeak makina honetan. Jarri harekin harremanetan aldatzeko."
 updateBehaviorSaved = "Eguneratzeen portaera gordeta."
 versionMismatch = "Zure mahaigaineko aplikazioa eta zerbitzaria bertsio desberdinetan ari dira exekutatzen. Eguneratu biak bertsio berera bateragarritasun-arazoak saihesteko."
 viewDetails = "Xehetasunak ikusi"
@@ -12161,7 +12161,7 @@ title = "Monitorizazioa"
 [settings.planBilling]
 currentPlan = "Uneko plana"
 loading = "Fakturazio-informazioa kargatzen..."
-notAvailable = "Planak eta Fakturazioa erabilgarri daude soilik Stirling Cloud-era konektatuta dagoenean (SaaS modua)."
+notAvailable = "Planak eta Fakturazioa erabilgarri daude soilik HVH PDF Cloud-era konektatuta dagoenean (SaaS modua)."
 title = "Plana eta Fakturazioa"
 
 [settings.planBilling.billing]
@@ -12341,7 +12341,7 @@ step3 = "Berrabiarazi zerbitzaria"
 title = "Saio-hasiera ez dago gaituta"
 
 [setup.server.url]
-description = "Sartu zure auto-ostatuko Stirling PDF zerbitzariaren URLa osoa"
+description = "Sartu zure auto-ostatuko HVH PDF zerbitzariaren URLa osoa"
 label = "Zerbitzariaren URLa"
 
 [sharedSign]
@@ -12795,7 +12795,7 @@ pleaseFillAllFields = "Bete eremu guztiak, mesedez"
 signUp = "Eman izena"
 signUpWith = "Erregistratu honekin"
 skip = "Saltatu"
-subtitle = "Batu Stirling PDFra hasteko"
+subtitle = "Batu HVH PDF PDFra hasteko"
 title = "Sortu kontu bat"
 unableToAccessTool = "Ezin da tresnara sartu: {{error}}"
 unexpectedError = "Ustekabeko errorea: {{message}}"
@@ -13077,7 +13077,7 @@ download = "Deskargatu"
 downloaded = "Deskargatuta"
 downloadFailed = "Ezin da fitxategi hau deskargatu."
 downloadsCount = "Deskargak: {{count}}"
-emailWarningBody = "Honek helbide elektroniko baten itxura du. Pertsona hau Stirling PDF erabiltzailea ez bada, ezin izango du fitxategia atzitu."
+emailWarningBody = "Honek helbide elektroniko baten itxura du. Pertsona hau HVH PDF erabiltzailea ez bada, ezin izango du fitxategia atzitu."
 emailWarningConfirm = "Partekatu hala ere"
 emailWarningTitle = "Helbide elektronikoa"
 errorTitle = "Partekatzea huts egin du"
@@ -13108,7 +13108,7 @@ manageTitle = "Partekatzea kudeatu"
 noActivity = "Oraindik ez dago jarduerarik."
 noLinks = "Ez dago partekatzeko esteka aktiborik oraindik."
 noSharedUsers = "Oraindik ez du inork atzipenik."
-openInApp = "Ireki Stirling PDF"
+openInApp = "Ireki HVH PDF"
 ownerLabel = "Jabea"
 ownerUnknown = "Ezezaguna"
 removeLink = "Kendu esteka"
@@ -13166,7 +13166,7 @@ all = "Guztiak"
 ariaLabel = "Super bilaketa"
 filtersAriaLabel = "Bilaketa-iragazkiak"
 hint = "Idatzi bilatzeko"
-placeholder = "Bilatu Stirling"
+placeholder = "Bilatu HVH PDF"
 placeholderShort = "Bilatu"
 showLess = "Erakutsi gutxiago"
 showMore = "Erakutsi beste {{count}}"
@@ -13180,7 +13180,7 @@ settings = "Ezarpenak"
 tools = "Tresnak"
 
 [survey]
-title = "Stirling-PDF inkesta"
+title = "HVH PDF inkesta"
 
 [swagger]
 clickHere = "egin klik hemen"
@@ -13349,7 +13349,7 @@ favorites = "Gogokoak"
 heading = "Tresna guztiak (pantaila osoko ikuspegia)"
 noResults = "Saiatu bilaketa moldatzen edo deskribapenak txandakatzen behar duzuna aurkitzeko."
 recommended = "Gomendatua"
-selfHostedOffline = "Zure Stirling-PDF zerbitzaria behar da (unean lineaz kanpo):"
+selfHostedOffline = "Zure HVH PDF zerbitzaria behar da (unean lineaz kanpo):"
 showDetails = "Erakutsi xehetasunak"
 unavailable = "Zerbitzariaren administratzaileak desgaituta:"
 unavailableDependency = "Ez dago eskuragarri - beharrezko tresna falta da zerbitzarian:"
@@ -13358,7 +13358,7 @@ unfavorite = "Kendu gogokoetatik"
 [toolPanel.modePrompt]
 chooseFullscreen = "Erabili pantaila osoko modua"
 chooseSidebar = "Erabili alboko barra modua"
-description = "Aurrebista bi diseinuak eta erabaki nola arakatu nahi dituzun Stirling PDF tresnak."
+description = "Aurrebista bi diseinuak eta erabaki nola arakatu nahi dituzun HVH PDF tresnak."
 dismiss = "Agian geroago"
 fullscreenDescription = "Arakatu tresna guztiak katalogo batean, tresna bat aukeratu arte lan-eremua estaltzen duena."
 fullscreenTitle = "Pantaila osoko modua - (ondarea)"
@@ -13425,7 +13425,7 @@ loadingDetailedInfo = "Informazio zehatza kargatzen..."
 migrationGuide = "Migrazio-gida"
 migrationGuides = "Migrazio-gidak"
 migrationGuidesDesc = "Berrikusi aldaketa garrantzitsuak eguneratu aurretik."
-modalSubtitle = "Stirling PDFren bertsio berria instalatzeko prest dago."
+modalSubtitle = "HVH PDF PDFren bertsio berria instalatzeko prest dago."
 modalTitle = "Eguneratzea eskuragarri"
 notes = "Oharrak"
 releaseNotes = "Argitalpen-oharrak"
@@ -13451,7 +13451,7 @@ urgent = "Premiazko"
 attentionBody = "Zure administratzaileak saioa hasi behar du informazio gehiago ikusteko. Jarri harekin harremanetan berehala."
 attentionBodyAdmin = "Berrikusi lizentzia-eskakizunak zerbitzari hau betean mantentzeko."
 attentionTitle = "Zerbitzari honek admin arreta behar du"
-message = "Atera etekinik handiena Stirling PDF-i 100 erabiltzailerekin, PDF testu-edizioarekin eta funtzio aurreratuekin"
+message = "Atera etekinik handiena HVH PDF PDF-i 100 erabiltzailerekin, PDF testu-edizioarekin eta funtzio aurreratuekin"
 seeInfo = "Ikusi informazioa"
 title = "Eguneratu Team planera"
 upgradeButton = "Eguneratu orain"
@@ -13589,7 +13589,7 @@ authWeb = "Pasahitza"
 create = "Sortu kontua"
 createSubtitle = "Sortu self-hosted kontu bat pasahitzarekin edo SSOrekin."
 createTitle = "Sortu kontua"
-editorDesc = "Editatu PDFak Stirling PDF Editor-en. Denek jasotzen dute hau."
+editorDesc = "Editatu PDFak HVH PDF Editor-en. Denek jasotzen dute hau."
 email = "Email helbidea"
 emailError = "Sartu baliozko email helbide bat"
 emailPlaceholder2 = "name@company.com"
@@ -13604,7 +13604,7 @@ processorDeferred = "Gonbidapena bidalita, baina Processor sarbidea oraindik ezi
 processorDesc = "Gobernantza-azalera, pipelineak, agenteak eta API exekutatzeko."
 role = "Rola"
 send2 = "Bidali gonbidapena"
-subtitle2 = "Mezu elektroniko bat jasoko dute zure Stirling lan-eremura sartzeko."
+subtitle2 = "Mezu elektroniko bat jasoko dute zure HVH PDF lan-eremura sartzeko."
 team = "Taldea"
 title = "Gonbidatu pertsonak"
 username = "Erabiltzaile-izena"
@@ -13746,7 +13746,7 @@ downloads = "Deskargak"
 entryLabel = "Sinaduraren laburpena"
 filesEvaluated_one = "{{count}} fitxategi ebaluatu da"
 filesEvaluated_other = "{{count}} fitxategi ebaluatu dira"
-footer = "Balidatua Stirling PDF bidez"
+footer = "Balidatua HVH PDF bidez"
 generatedAt = "Sortuta"
 noPdf = "PDF txostena erabilgarri egongo da balidazio arrakastatsu baten ostean."
 page = "Orria"

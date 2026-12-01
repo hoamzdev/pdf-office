@@ -178,7 +178,7 @@ function RootRow({ fileCount, isActive, onSelect, onDropFiles }: RootRowProps) {
       <span className="files-page-tree-name">
         {localOnly
           ? t("desktopPrivacy.localFiles", "Local files")
-          : t("filesPage.allFiles", "Stirling library")}
+          : t("filesPage.allFiles", "HVH PDF library")}
       </span>
       <span className="files-page-tree-count">{fileCount}</span>
     </div>
@@ -465,7 +465,7 @@ function TreeNodeRow({
                 }
               >
                 {kind === "local"
-                  ? t("filesPage.removeLocalFolder", "Unmount from Stirling")
+                  ? t("filesPage.removeLocalFolder", "Unmount from HVH PDF")
                   : t("filesPage.treeMenu.delete", "Delete folder")}
               </Menu.Item>
             )}

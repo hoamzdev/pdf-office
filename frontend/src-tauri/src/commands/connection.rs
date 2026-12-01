@@ -337,14 +337,14 @@ pub fn apply_provisioning_if_present(app_handle: &AppHandle) -> Result<(), Strin
         ProvisioningLoad::Ready(config) => config,
         ProvisioningLoad::Quarantined { backup, reason } => {
             let message = format!(
-                "Your per-user provisioning file could not be applied. Existing settings have been kept.\n\n{reason}\n\nA recovery copy is saved at:\n{}\n\nCorrect that copy and save it as:\n{}\nThen restart Stirling PDF to apply it.",
+                "Your per-user provisioning file could not be applied. Existing settings have been kept.\n\n{reason}\n\nA recovery copy is saved at:\n{}\n\nCorrect that copy and save it as:\n{}\nThen restart HVH PDF to apply it.",
                 backup.display(), provisioning_path.display()
             );
             add_log(message.clone());
             app_handle
                 .dialog()
                 .message(message)
-                .title("HHV PDF provisioning")
+                .title("HVH PDF provisioning")
                 .kind(MessageDialogKind::Warning)
                 .show(|_| {});
             return Ok(());

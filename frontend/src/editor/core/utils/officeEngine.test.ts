@@ -7,8 +7,8 @@ import {
 } from "@editor/hooks/tools/convert/useConvertOperation";
 import { defaultParameters } from "@editor/hooks/tools/convert/useConvertParameters";
 
-describe("Stirling Office Convert switch disabled for pdf_tools", () => {
-  test("never enables the legacy Stirling cloud office switch", () => {
+describe("HVH PDF Office Convert switch disabled for pdf_tools", () => {
+  test("never enables the legacy HVH PDF cloud office switch", () => {
     expect(usesOfficeEngine("pdf", "docx")).toBe(false);
     expect(usesOfficeEngine("pdf", "pptx")).toBe(false);
     expect(usesOfficeEngine("pdf", "xlsx")).toBe(false);

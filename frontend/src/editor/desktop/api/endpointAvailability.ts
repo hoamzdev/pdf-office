@@ -21,7 +21,7 @@ export function isSelfHostedOffline(): boolean {
 
 /**
  * Resolve availability against the static pdf_tools backend catalog.
- * Avoids hitting Stirling's removed /endpoints-availability and /endpoint-enabled APIs.
+ * Avoids hitting HVH PDF's removed /endpoints-availability and /endpoint-enabled APIs.
  */
 export async function resolveEndpointsAvailability(
   _endpoints: string[],

@@ -113,7 +113,7 @@ test("?action=open is removed from the URL when opening fails", async ({
   await page.reload({ waitUntil: "domcontentloaded" });
   await expect(page.getByText(FILE_NAME, { exact: true })).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Open in Stirling PDF" }),
+    page.getByRole("button", { name: "Open in HVH PDF" }),
   ).toBeEnabled();
   expect(downloadRequests).toBe(1);
 });

@@ -86,7 +86,7 @@ export const useConfigNavSections = (
         label: t("settings.connection.title", "Connection Mode"),
         description: t(
           "settings.connection.description",
-          "Work locally on this machine or connect the app to a Stirling server.",
+          "Work locally on this machine or connect the app to a HVH PDF server.",
         ),
         icon: "cloud",
         component: <ConnectionSettings />,

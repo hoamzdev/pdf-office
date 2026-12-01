@@ -8,7 +8,7 @@ export const DEFAULT_APP_CONFIG: AppConfig = { enableLogin: true };
 
 /**
  * Static capability catalog for the local `pdf_tools` backend.
- * Replaces Stirling's runtime `/api/v1/config/endpoints-availability`,
+ * Replaces HVH PDF's runtime `/api/v1/config/endpoints-availability`,
  * `/endpoint-enabled`, and `/group-enabled` feature-toggle endpoints.
  */
 const ENABLED_ENDPOINTS = new Set<string>([

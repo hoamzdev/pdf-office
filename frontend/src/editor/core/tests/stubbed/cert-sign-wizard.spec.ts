@@ -40,12 +40,12 @@ async function mockHardwareEndpoints(page: Page) {
       route.fulfill({
         json: [
           {
-            alias: "Anthony Stirling",
+            alias: "Anthony HVH PDF",
             source: "WINDOWS_STORE",
-            subject: "CN=Anthony Stirling",
-            issuer: "CN=Anthony Stirling",
-            subjectCommonName: "Anthony Stirling",
-            issuerCommonName: "Anthony Stirling",
+            subject: "CN=Anthony HVH PDF",
+            issuer: "CN=Anthony HVH PDF",
+            subjectCommonName: "Anthony HVH PDF",
+            issuerCommonName: "Anthony HVH PDF",
             serialNumber: "abc123",
             keyAlgorithm: "RSA",
             notBefore: "2026-01-01T00:00:00Z",

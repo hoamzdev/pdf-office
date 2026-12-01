@@ -176,7 +176,7 @@ function lineCount(info: ParaInfo): number {
   return uniq.size;
 }
 
-const INTRO = "Stirling\\s+PDF\\s+is\\s+a\\s+robust";
+const INTRO = "HVH PDF\\s+PDF\\s+is\\s+a\\s+robust";
 const CARD = "Comprehensive\\s+toolkit";
 
 test.describe("PDF text editor - paragraph editing battery", () => {

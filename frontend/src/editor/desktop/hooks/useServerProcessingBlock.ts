@@ -15,6 +15,6 @@ export function useServerProcessingBlock(): string | null {
   if (connected) return null;
   return t(
     "filesPage.processing.blockedNeedsConnection",
-    "Sign in to Stirling Cloud or connect a self-hosted server to process folders.",
+    "Sign in to HVH PDF Cloud or connect a self-hosted server to process folders.",
   );
 }

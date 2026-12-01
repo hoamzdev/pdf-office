@@ -446,7 +446,7 @@ const useTelegramProvider = (): Provider => {
         ),
         description: t(
           "admin.settings.telegram.enabled.description",
-          "Allow users to interact with Stirling PDF through your configured Telegram bot.",
+          "Allow users to interact with HVH PDF through your configured Telegram bot.",
         ),
         defaultValue: false,
       },
@@ -916,7 +916,7 @@ const useGoogleDriveProvider = (): Provider => {
         label: t("provider.googledrive.accountScope.label", "Drive access"),
         description: t(
           "provider.googledrive.accountScope.description",
-          "drive reaches every file (Google must verify a public app for it); drive.file only files people pick or Stirling creates",
+          "drive reaches every file (Google must verify a public app for it); drive.file only files people pick or HVH PDF creates",
         ),
         placeholder: "drive",
         defaultValue: "drive",

@@ -3,7 +3,7 @@ import { invoke } from "@tauri-apps/api/core";
 /** Service for managing default PDF handler settings */
 export const defaultAppService = {
   /**
-   * Check if Stirling PDF is the default PDF handler
+   * Check if HVH PDF is the default PDF handler
    */
   async isDefaultPdfHandler(): Promise<boolean> {
     try {
@@ -16,7 +16,7 @@ export const defaultAppService = {
   },
 
   /**
-   * Set or prompt to set Stirling PDF as default PDF handler
+   * Set or prompt to set HVH PDF as default PDF handler
    * Returns a status string indicating what happened
    */
   async setAsDefaultPdfHandler(): Promise<

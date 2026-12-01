@@ -3,7 +3,7 @@ import * as path from "path";
 import * as fs from "fs";
 
 /**
- * Seed test for Stirling-PDF E2E tests.
+ * Seed test for HVH PDF E2E tests.
  * This file is copied into generated tests by the Playwright Test Agents.
  * It provides the baseline environment: navigates to the app and verifies it loaded.
  */
@@ -62,9 +62,9 @@ export const TEST_FILES = {
   corrupted: resolveFixturePath("corrupted.pdf"),
 } as const;
 
-test.describe("Stirling-PDF seed", () => {
+test.describe("HVH PDF seed", () => {
   test("seed - app loads", async ({ page }) => {
-    // Navigate to the Stirling-PDF frontend
+    // Navigate to the HVH PDF frontend
     await page.goto("/editor");
 
     // The app may redirect to /login if authentication is enabled.
@@ -72,12 +72,12 @@ test.describe("Stirling-PDF seed", () => {
     await expect(
       page
         .locator(
-          '.h-screen, .mobile-layout, [data-testid="dashboard"], img[alt*="Stirling"]',
+          '.h-screen, .mobile-layout, [data-testid="dashboard"], img[alt*="HVH PDF"]',
         )
         .first(),
     ).toBeVisible({ timeout: 15000 });
 
-    // Verify the title contains Stirling PDF
+    // Verify the title contains HVH PDF
     await expect(page).toHaveTitle(/Stirling/i);
   });
 });

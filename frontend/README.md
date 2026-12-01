@@ -1,86 +1,149 @@
-# Frontend
+# HVH PDF Frontend
 
-All frontend commands are run from the repository root using [Task](https://taskfile.dev/):
+Frontend React/TypeScript dùng Vite, kết nối backend Spring Boot ở
+[`../pdf_tools`](../pdf_tools/README.md). Hướng dẫn chạy cả hệ thống nằm ở
+[README gốc](../README.md).
 
-- `task frontend:dev` — start Vite dev server (localhost:5173)
-- `task frontend:build` — production build
-- `task frontend:test` — run tests
-- `task frontend:test:watch` — run tests in watch mode
-- `task frontend:lint` — run linting
-- `task frontend:typecheck` — run TypeScript type checking
-- `task frontend:check` — run typecheck + lint + test
-- `task frontend:install` — install npm dependencies
+## Setup và chạy web
 
-For desktop app development, see the [Tauri](#tauri) section below.
-
-## Layout
-
-`frontend/` is a workspace containing one or more apps. Today it holds the
-PDF editor under `frontend/`; new apps (the developer portal, etc.)
-will sit alongside it as siblings. Shared tooling — `package.json`, `node_modules`,
-`.storybook/`, oxlint, oxfmt — lives at `frontend/` so every app installs
-once and lints with the same config.
-
-## Environment Variables
-
-The editor's environment variables live in committed `.env` files at
-`frontend/`:
-
-- `.env` — used by all builds (core, proprietary, and desktop)
-- `.env.desktop` — additional vars loaded in desktop (Tauri) mode
-
-These files contain non-secret defaults and are checked into Git, so most dev work needs no further setup.
-
-To override values locally (API keys, machine-specific settings), create an uncommitted sibling `.env.local` / `.env.desktop.local`. Vite automatically layers these on top of the committed files.
-
-## Docker Setup
-
-For Docker deployments and configuration, see the [Docker README](../docker/README.md).
-
-## Tauri
-
-All desktop tasks are available via [Task](https://taskfile.dev). From the root of the repo:
-
-### Dev
+Cần Node.js 22.12 trở lên và npm. Chạy các lệnh trong thư mục `frontend/`:
 
 ```bash
-task desktop:dev
+node --version
+npm --version
+npm ci
+npm run dev
 ```
 
-This ensures the JLink runtime and backend JAR exist (skipping if already built), then starts Tauri in dev mode.
+Mở **http://localhost:5173**. Backend cần chạy ở **http://localhost:8080**.
+Script `dev` dùng `vite --mode proprietary --port 5173`, bật Spring auth cho
+đăng ký, đăng nhập tài khoản/mật khẩu và Google nếu BE đã cấu hình.
 
-### Build
+Không cần tạo `.env.local` nếu dùng các cổng mặc định. `npm ci` cài dependency
+theo `package-lock.json`; sau khi chủ động cập nhật dependency bằng `npm install`,
+commit cả `package.json` và lockfile.
+
+## Biến môi trường
+
+| File | Mục đích |
+| --- | --- |
+| `.env` | Cấu hình chung đã có trong repo |
+| `.env.proprietary` | Cấu hình bổ sung cho mode web mặc định |
+| `.env.local` | Ghi đè riêng trên máy, không commit |
+| `.env.proprietary.local` | Ghi đè riêng cho mode proprietary, không commit |
+| `.env.desktop` / `.env.desktop.local` | Cấu hình desktop Tauri |
+
+Vite nạp file theo mode; file theo mode ưu tiên hơn file chung. Biến môi trường
+đã truyền từ shell có ưu tiên cao nhất. Restart Vite sau khi sửa `.env`.
+
+Cấu hình web mặc định trong `.env`:
+
+```dotenv
+VITE_API_BASE_URL=/
+BACKEND_URL=http://localhost:8080
+VITE_INCLUDE_PORTAL=false
+```
+
+- `VITE_API_BASE_URL=/`: browser gọi API cùng origin với FE.
+- `BACKEND_URL`: đích proxy phía Vite, dùng cho cả `dev` và `preview`.
+- `VITE_EDITOR_URL=/` trong `.env.proprietary`: editor chạy ở đường dẫn gốc.
+- Các tích hợp feedback, analytics và Google Drive để trống khi chưa dùng.
+  Google Drive credentials khác với cấu hình đăng nhập Google ở backend.
+
+Ví dụ BE chạy ở cổng 8081: thêm hoặc sửa dòng sau trong `.env.local`:
+
+```dotenv
+BACKEND_URL=http://localhost:8081
+```
+
+Giữ `VITE_API_BASE_URL=/` khi dùng proxy. Không đặt thành `/api/v1`, vì request
+trong source đã có prefix này. Không đưa mật khẩu MySQL, JWT secret hoặc Google
+client secret vào FE; biến `VITE_*` được đưa vào mã browser khi build.
+
+## Proxy tới backend
+
+Vite chuyển tiếp các đường dẫn sau tới `BACKEND_URL`:
+
+```text
+/api
+/oauth2
+/login/oauth2
+/swagger-ui
+/v3/api-docs
+/actuator
+```
+
+Các route giao diện như `/login`, `/signup` và `/auth/callback` do FE xử lý.
+Google redirect URI local là `http://localhost:5173/login/oauth2/code/google`;
+đường dẫn này đi qua Vite tới BE, rồi BE đưa người dùng về `/auth/callback`.
+
+Kiểm tra khi FE và BE đang chạy:
 
 ```bash
-task desktop:build
+curl http://localhost:5173/api/v1/info/status
 ```
 
-This does a full clean rebuild of the backend JAR and JLink runtime, then builds the Tauri app for production.
+Kết quả có `"status":"UP"`. Nếu báo `ECONNREFUSED` hoặc HTTP 5xx từ proxy,
+kiểm tra BE đã chạy và `BACKEND_URL` khớp cổng thực tế.
 
-Platform-specific dev builds are also available:
+## Build và kiểm tra
+
+Chạy trong `frontend/`:
 
 ```bash
-task desktop:build:dev           # No bundling
-task desktop:build:dev:mac       # macOS .app bundle
-task desktop:build:dev:windows   # Windows NSIS installer
-task desktop:build:dev:linux     # Linux AppImage
+npm run typecheck
+npm test
+npm run build
+npm run preview
 ```
 
-### JLink Tasks
+Build xuất vào `frontend/dist/`. Preview phục vụ bản build ở cổng 5173 và vẫn
+proxy tới BE; dừng dev server trước để tránh trùng cổng.
 
-You can also run JLink steps individually:
+Ví dụ chỉ chạy nhóm test auth:
 
 ```bash
-task desktop:jlink          # Build JAR + create JLink runtime
-task desktop:jlink:jar      # Build backend JAR only
-task desktop:jlink:runtime  # Create JLink custom JRE only
-task desktop:jlink:clean    # Remove JLink artifacts
+npx vitest run --project proprietary src/editor/proprietary/auth/springAuthClient.test.ts src/editor/proprietary/services/apiClientSetup.test.ts src/editor/proprietary/routes/Login.test.tsx
 ```
 
-### Clean
+## Triển khai bản web
+
+Đưa nội dung `dist/` lên web server. Proxy của Vite chỉ áp dụng khi chạy Vite;
+web server triển khai cần cấu hình reverse proxy tới BE và SPA fallback về
+`index.html` cho route giao diện.
+
+Có mẫu [Nginx](../pdf_tools/deploy/nginx/default.conf) proxy API, OAuth và font
+tới `backend:8080`. Hostname này chỉ dùng được khi Nginx cùng Docker network
+với service backend. Đổi upstream nếu chạy Nginx trực tiếp trên máy.
+Compose hiện tại chỉ có MySQL và BE, chưa có service đóng gói FE.
+
+## Desktop Tauri
+
+Desktop là cách chạy riêng, không cần để sử dụng bản web. Cần Rust/Cargo và
+các thư viện hệ điều hành mà Tauri yêu cầu. Sau khi chuẩn bị môi trường Tauri:
 
 ```bash
-task desktop:clean
+npm run desktop:typecheck
+npm run desktop:dev
 ```
 
-Removes all desktop build artifacts including JLink runtime, bundled JARs, Cargo build, and dist/build directories.
+Build desktop bằng `npm run desktop:build`. Bản desktop hiện kết nối backend
+ngoài; vẫn cần khởi động BE. URL mặc định trong `.env.desktop` là:
+
+```dotenv
+VITE_DESKTOP_BACKEND_URL=http://localhost:8080
+```
+
+Đổi riêng trên máy bằng `.env.desktop.local`, hoặc chọn server trong giao diện
+desktop. Repo hiện dùng các script npm trong `package.json`, không có các lệnh
+`task frontend:*` hoặc `task desktop:*` được nhắc trong hướng dẫn upstream cũ.
+
+## Lỗi thường gặp
+
+| Hiện tượng | Kiểm tra |
+| --- | --- |
+| Vite báo Node không hỗ trợ | Dùng Node.js 22.12 trở lên, chạy lại `npm ci` |
+| Cổng 5173 bận | Dừng process cũ hoặc chạy `npm run dev -- --strictPort` để xác định lỗi |
+| API gọi sai cổng | Kiểm tra `BACKEND_URL` trong shell và các file `.env*`, restart Vite |
+| Google quay về sai địa chỉ | Đồng bộ cổng FE với `FRONTEND_URL`, `CORS_ALLOWED_ORIGINS`, `GOOGLE_REDIRECT_URI` ở BE |
+| Đổi cấu hình nhưng không thấy hiệu lực | Restart dev server; với bản build cần build và triển khai lại |

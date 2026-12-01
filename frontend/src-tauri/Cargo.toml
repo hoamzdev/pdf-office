@@ -1,8 +1,8 @@
 [package]
 name = "stirling-pdf"
 version = "0.1.0"
-description = "HHV-PDF Desktop Application"
-authors = ["HHV-PDF Contributors"]
+description = "HVH PDF Desktop Application"
+authors = ["HVH PDF Contributors"]
 license = ""
 repository = ""
 edition = "2021"

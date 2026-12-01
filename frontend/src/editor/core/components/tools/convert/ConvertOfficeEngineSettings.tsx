@@ -10,7 +10,7 @@ interface ConvertOfficeEngineSettingsProps {
   endpointName?: string;
 }
 
-/** Picks Stirling Office Convert or the standard converter; starts from the server setting. */
+/** Picks HVH PDF Office Convert or the standard converter; starts from the server setting. */
 const ConvertOfficeEngineSettings = ({
   parameters,
   onParameterChange,
@@ -26,7 +26,7 @@ const ConvertOfficeEngineSettings = ({
       data-testid="stirling-office-convert-switch"
       label={t(
         "convert.stirlingOfficeConvert",
-        "Use Stirling Office Convert (beta)",
+        "Use HVH PDF Office Convert (beta)",
       )}
       description={t(
         "convert.stirlingOfficeConvertDescription",

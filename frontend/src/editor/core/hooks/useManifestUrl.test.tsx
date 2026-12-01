@@ -24,8 +24,8 @@ import {
 } from "@editor/hooks/useManifestUrl";
 
 const MODERN_MANIFEST: StaticManifest = {
-  short_name: "Stirling PDF",
-  name: "Stirling PDF",
+  short_name: "HVH PDF",
+  name: "HVH PDF",
   icons: [
     {
       src: "modern-logo/favicon.ico",

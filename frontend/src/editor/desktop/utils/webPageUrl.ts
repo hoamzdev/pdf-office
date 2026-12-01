@@ -1,5 +1,5 @@
 /**
- * Link to a page of a Stirling web app, for handing to the system browser.
+ * Link to a page of a HVH PDF web app, for handing to the system browser.
  * `path` is joined under `base`'s own path, so a sub-path deployment such as
  * `https://stirling.com/app` keeps its prefix. Query, hash and credentials on
  * `base` are dropped. Throws when `base` is missing or not http(s).
