@@ -1,0 +1,328 @@
+// @vitest-environment node
+/**
+ * Unit tests for convertUtils
+ */
+
+import { describe, test, expect } from "vitest";
+import {
+  getEndpointName,
+  getEndpointUrl,
+  isConversionSupported,
+  isImageFormat,
+  usesOfficeEngine,
+} from "@editor/utils/convertUtils";
+
+describe("convertUtils", () => {
+  describe("getEndpointName", () => {
+    test("should return correct endpoint names for all supported conversions", () => {
+      // PDF to Image formats
+      expect(getEndpointName("pdf", "png")).toBe("pdf-to-img");
+      expect(getEndpointName("pdf", "jpg")).toBe("pdf-to-img");
+      expect(getEndpointName("pdf", "gif")).toBe("pdf-to-img");
+      expect(getEndpointName("pdf", "tiff")).toBe("pdf-to-img");
+      expect(getEndpointName("pdf", "bmp")).toBe("pdf-to-img");
+      expect(getEndpointName("pdf", "webp")).toBe("");
+
+      // PDF to Office formats
+      expect(getEndpointName("pdf", "docx")).toBe("pdf-to-word");
+      expect(getEndpointName("pdf", "odt")).toBe("");
+      expect(getEndpointName("pdf", "pptx")).toBe("pdf-to-presentation");
+      expect(getEndpointName("pdf", "odp")).toBe("");
+
+      // PDF to Data formats
+      expect(getEndpointName("pdf", "csv")).toBe("pdf-to-csv");
+      expect(getEndpointName("pdf", "txt")).toBe("pdf-to-text");
+      expect(getEndpointName("pdf", "rtf")).toBe("pdf-to-rtf");
+      expect(getEndpointName("pdf", "md")).toBe("pdf-to-markdown");
+
+      // PDF to XML
+      expect(getEndpointName("pdf", "html")).toBe("");
+      expect(getEndpointName("pdf", "xml")).toBe("pdf-to-xml");
+
+      // Office Documents to PDF
+      expect(getEndpointName("docx", "pdf")).toBe("file-to-pdf");
+      expect(getEndpointName("doc", "pdf")).toBe("file-to-pdf");
+      expect(getEndpointName("odt", "pdf")).toBe("file-to-pdf");
+
+      // Spreadsheets to PDF
+      expect(getEndpointName("xlsx", "pdf")).toBe("file-to-pdf");
+      expect(getEndpointName("xls", "pdf")).toBe("file-to-pdf");
+      expect(getEndpointName("ods", "pdf")).toBe("file-to-pdf");
+
+      // Presentations to PDF
+      expect(getEndpointName("pptx", "pdf")).toBe("file-to-pdf");
+      expect(getEndpointName("ppt", "pdf")).toBe("file-to-pdf");
+      expect(getEndpointName("odp", "pdf")).toBe("file-to-pdf");
+
+      // Images to PDF
+      expect(getEndpointName("jpg", "pdf")).toBe("img-to-pdf");
+      expect(getEndpointName("jpeg", "pdf")).toBe("img-to-pdf");
+      expect(getEndpointName("png", "pdf")).toBe("img-to-pdf");
+      expect(getEndpointName("gif", "pdf")).toBe("img-to-pdf");
+      expect(getEndpointName("bmp", "pdf")).toBe("img-to-pdf");
+      expect(getEndpointName("tiff", "pdf")).toBe("img-to-pdf");
+
+      // Markdown to PDF
+      expect(getEndpointName("md", "pdf")).toBe("markdown-to-pdf");
+
+      // SVG / CBZ
+      expect(getEndpointName("svg", "pdf")).toBe("svg-to-pdf");
+      expect(getEndpointName("cbz", "pdf")).toBe("cbz-to-pdf");
+      expect(getEndpointName("pdf", "cbz")).toBe("pdf-to-cbz");
+
+      // Text formats to PDF
+      expect(getEndpointName("txt", "pdf")).toBe("file-to-pdf");
+      expect(getEndpointName("rtf", "pdf")).toBe("file-to-pdf");
+    });
+
+    test("should return empty string for unsupported conversions", () => {
+      expect(getEndpointName("pdf", "exe")).toBe("");
+      expect(getEndpointName("wav", "pdf")).toBe("file-to-pdf"); // Try using file to pdf as fallback
+      expect(getEndpointName("png", "docx")).toBe(""); // Images can't convert to Word docs
+    });
+
+    test("should handle empty or invalid inputs", () => {
+      expect(getEndpointName("", "")).toBe("");
+      expect(getEndpointName("pdf", "")).toBe("");
+      expect(getEndpointName("", "pdf")).toBe("");
+      expect(getEndpointName("nonexistent", "alsononexistent")).toBe("");
+    });
+  });
+
+  describe("getEndpointUrl", () => {
+    test("should return correct endpoint URLs for all supported conversions", () => {
+      // PDF to Image formats
+      expect(getEndpointUrl("pdf", "png")).toBe("/api/v1/convert/pdf/img");
+      expect(getEndpointUrl("pdf", "jpg")).toBe("/api/v1/convert/pdf/img");
+      expect(getEndpointUrl("pdf", "gif")).toBe("/api/v1/convert/pdf/img");
+      expect(getEndpointUrl("pdf", "tiff")).toBe("/api/v1/convert/pdf/img");
+      expect(getEndpointUrl("pdf", "bmp")).toBe("/api/v1/convert/pdf/img");
+      expect(getEndpointUrl("pdf", "webp")).toBe("");
+
+      // PDF to Office formats
+      expect(getEndpointUrl("pdf", "docx")).toBe("/api/v1/convert/pdf/word");
+      expect(getEndpointUrl("pdf", "odt")).toBe("");
+      expect(getEndpointUrl("pdf", "pptx")).toBe(
+        "/api/v1/convert/pdf/presentation",
+      );
+      expect(getEndpointUrl("pdf", "odp")).toBe("");
+
+      // PDF to Data formats
+      expect(getEndpointUrl("pdf", "csv")).toBe("/api/v1/convert/pdf/csv");
+      expect(getEndpointUrl("pdf", "txt")).toBe("/api/v1/convert/pdf/text");
+      expect(getEndpointUrl("pdf", "rtf")).toBe("/api/v1/convert/pdf/text");
+      expect(getEndpointUrl("pdf", "md")).toBe("/api/v1/convert/pdf/markdown");
+
+      // PDF to XML
+      expect(getEndpointUrl("pdf", "html")).toBe("");
+      expect(getEndpointUrl("pdf", "xml")).toBe("/api/v1/convert/pdf/xml");
+
+      // Office Documents to PDF
+      expect(getEndpointUrl("docx", "pdf")).toBe("/api/v1/convert/file/pdf");
+      expect(getEndpointUrl("doc", "pdf")).toBe("/api/v1/convert/file/pdf");
+      expect(getEndpointUrl("odt", "pdf")).toBe("/api/v1/convert/file/pdf");
+
+      // Spreadsheets to PDF
+      expect(getEndpointUrl("xlsx", "pdf")).toBe("/api/v1/convert/file/pdf");
+      expect(getEndpointUrl("xls", "pdf")).toBe("/api/v1/convert/file/pdf");
+      expect(getEndpointUrl("ods", "pdf")).toBe("/api/v1/convert/file/pdf");
+
+      // Presentations to PDF
+      expect(getEndpointUrl("pptx", "pdf")).toBe("/api/v1/convert/file/pdf");
+      expect(getEndpointUrl("ppt", "pdf")).toBe("/api/v1/convert/file/pdf");
+      expect(getEndpointUrl("odp", "pdf")).toBe("/api/v1/convert/file/pdf");
+
+      // Images to PDF
+      expect(getEndpointUrl("jpg", "pdf")).toBe("/api/v1/convert/img/pdf");
+      expect(getEndpointUrl("jpeg", "pdf")).toBe("/api/v1/convert/img/pdf");
+      expect(getEndpointUrl("png", "pdf")).toBe("/api/v1/convert/img/pdf");
+      expect(getEndpointUrl("gif", "pdf")).toBe("/api/v1/convert/img/pdf");
+      expect(getEndpointUrl("bmp", "pdf")).toBe("/api/v1/convert/img/pdf");
+      expect(getEndpointUrl("tiff", "pdf")).toBe("/api/v1/convert/img/pdf");
+
+      // Markdown to PDF
+      expect(getEndpointUrl("md", "pdf")).toBe("/api/v1/convert/markdown/pdf");
+
+      // Text formats to PDF
+      expect(getEndpointUrl("txt", "pdf")).toBe("/api/v1/convert/file/pdf");
+      expect(getEndpointUrl("rtf", "pdf")).toBe("/api/v1/convert/file/pdf");
+    });
+
+    test("should return empty string for unsupported conversions", () => {
+      expect(getEndpointUrl("pdf", "exe")).toBe("");
+      expect(getEndpointUrl("wav", "pdf")).toBe("/api/v1/convert/file/pdf"); // Try using file to pdf as fallback
+      expect(getEndpointUrl("invalid", "invalid")).toBe("");
+    });
+
+    test("should handle empty inputs", () => {
+      expect(getEndpointUrl("", "")).toBe("");
+      expect(getEndpointUrl("pdf", "")).toBe("");
+      expect(getEndpointUrl("", "pdf")).toBe("");
+    });
+  });
+
+  describe("isConversionSupported", () => {
+    test("should return true for all supported conversions", () => {
+      // PDF to Image formats
+      expect(isConversionSupported("pdf", "png")).toBe(true);
+      expect(isConversionSupported("pdf", "jpg")).toBe(true);
+      expect(isConversionSupported("pdf", "gif")).toBe(true);
+      expect(isConversionSupported("pdf", "tiff")).toBe(true);
+      expect(isConversionSupported("pdf", "bmp")).toBe(true);
+      expect(isConversionSupported("pdf", "webp")).toBe(false);
+
+      // PDF to Office formats
+      expect(isConversionSupported("pdf", "docx")).toBe(true);
+      expect(isConversionSupported("pdf", "odt")).toBe(false);
+      expect(isConversionSupported("pdf", "pptx")).toBe(true);
+      expect(isConversionSupported("pdf", "odp")).toBe(false);
+
+      // PDF to Data formats
+      expect(isConversionSupported("pdf", "csv")).toBe(true);
+      expect(isConversionSupported("pdf", "txt")).toBe(true);
+      expect(isConversionSupported("pdf", "rtf")).toBe(true);
+      expect(isConversionSupported("pdf", "md")).toBe(true);
+
+      // PDF to XML
+      expect(isConversionSupported("pdf", "html")).toBe(false);
+      expect(isConversionSupported("pdf", "xml")).toBe(true);
+
+      // Office Documents to PDF
+      expect(isConversionSupported("docx", "pdf")).toBe(true);
+      expect(isConversionSupported("doc", "pdf")).toBe(true);
+      expect(isConversionSupported("odt", "pdf")).toBe(true);
+
+      // Spreadsheets to PDF
+      expect(isConversionSupported("xlsx", "pdf")).toBe(true);
+      expect(isConversionSupported("xls", "pdf")).toBe(true);
+      expect(isConversionSupported("ods", "pdf")).toBe(true);
+
+      // Presentations to PDF
+      expect(isConversionSupported("pptx", "pdf")).toBe(true);
+      expect(isConversionSupported("ppt", "pdf")).toBe(true);
+      expect(isConversionSupported("odp", "pdf")).toBe(true);
+
+      // Images to PDF
+      expect(isConversionSupported("jpg", "pdf")).toBe(true);
+      expect(isConversionSupported("jpeg", "pdf")).toBe(true);
+      expect(isConversionSupported("png", "pdf")).toBe(true);
+      expect(isConversionSupported("gif", "pdf")).toBe(true);
+      expect(isConversionSupported("bmp", "pdf")).toBe(true);
+      expect(isConversionSupported("tiff", "pdf")).toBe(true);
+
+      // Markdown to PDF
+      expect(isConversionSupported("md", "pdf")).toBe(true);
+
+      // Text formats to PDF
+      expect(isConversionSupported("txt", "pdf")).toBe(true);
+      expect(isConversionSupported("rtf", "pdf")).toBe(true);
+    });
+
+    test("should return false for unsupported conversions", () => {
+      expect(isConversionSupported("pdf", "exe")).toBe(false);
+      expect(isConversionSupported("wav", "pdf")).toBe(true); // Fallback to file to pdf
+      expect(isConversionSupported("png", "docx")).toBe(false);
+      expect(isConversionSupported("nonexistent", "alsononexistent")).toBe(
+        false,
+      );
+    });
+
+    test("should handle empty inputs", () => {
+      expect(isConversionSupported("", "")).toBe(false);
+      expect(isConversionSupported("pdf", "")).toBe(false);
+      expect(isConversionSupported("", "pdf")).toBe(false);
+    });
+  });
+
+  describe("isImageFormat", () => {
+    test("should return true for image formats", () => {
+      expect(isImageFormat("png")).toBe(true);
+      expect(isImageFormat("jpg")).toBe(true);
+      expect(isImageFormat("jpeg")).toBe(true);
+      expect(isImageFormat("gif")).toBe(true);
+      expect(isImageFormat("tiff")).toBe(true);
+      expect(isImageFormat("bmp")).toBe(true);
+      expect(isImageFormat("webp")).toBe(false);
+    });
+
+    test("should return false for non-image formats", () => {
+      expect(isImageFormat("pdf")).toBe(false);
+      expect(isImageFormat("docx")).toBe(false);
+      expect(isImageFormat("txt")).toBe(false);
+      expect(isImageFormat("csv")).toBe(false);
+      expect(isImageFormat("html")).toBe(false);
+      expect(isImageFormat("xml")).toBe(false);
+    });
+
+    test("should handle case insensitivity", () => {
+      expect(isImageFormat("PNG")).toBe(true);
+      expect(isImageFormat("JPG")).toBe(true);
+      expect(isImageFormat("JPEG")).toBe(true);
+      expect(isImageFormat("Png")).toBe(true);
+      expect(isImageFormat("JpG")).toBe(true);
+    });
+
+    test("should handle empty and invalid inputs", () => {
+      expect(isImageFormat("")).toBe(false);
+      expect(isImageFormat("invalid")).toBe(false);
+      expect(isImageFormat("123")).toBe(false);
+      expect(isImageFormat(".")).toBe(false);
+    });
+
+    test("should handle mixed case and edge cases", () => {
+      expect(isImageFormat("webP")).toBe(false);
+      expect(isImageFormat("WEBP")).toBe(false);
+      expect(isImageFormat("tIFf")).toBe(true);
+      expect(isImageFormat("bMp")).toBe(true);
+    });
+  });
+
+  describe("Edge Cases and Error Handling", () => {
+    test("should handle null and undefined inputs gracefully", () => {
+      // Note: TypeScript prevents these, but test runtime behavior for robustness
+      // The current implementation handles these gracefully by returning falsy values
+      expect(
+        getEndpointName(null as unknown as string, null as unknown as string),
+      ).toBe("");
+      expect(
+        getEndpointUrl(
+          undefined as unknown as string,
+          undefined as unknown as string,
+        ),
+      ).toBe("");
+      expect(
+        isConversionSupported(
+          null as unknown as string,
+          null as unknown as string,
+        ),
+      ).toBe(false);
+
+      // isImageFormat will throw because it calls toLowerCase() on null/undefined
+      expect(() => isImageFormat(null as unknown as string)).toThrow();
+      expect(() => isImageFormat(undefined as unknown as string)).toThrow();
+    });
+
+    test("should handle special characters in file extensions", () => {
+      expect(isImageFormat("png@")).toBe(false);
+      expect(isImageFormat("jpg#")).toBe(false);
+      expect(isImageFormat("png.")).toBe(false);
+      expect(getEndpointName("pdf@", "png")).toBe("");
+      expect(getEndpointName("pdf", "png#")).toBe("");
+    });
+
+    test("should handle very long extension names", () => {
+      const longExtension = "a".repeat(100);
+      expect(isImageFormat(longExtension)).toBe(false);
+      expect(getEndpointName("pdf", longExtension)).toBe("");
+      expect(getEndpointName(longExtension, "pdf")).toBe("file-to-pdf"); // Fallback to file to pdf
+    });
+  });
+
+  describe("usesOfficeEngine", () => {
+    test("returns false because pdf_tools does not use Stirling cloud office switch", () => {
+      expect(usesOfficeEngine("pdf", "txt")).toBe(false);
+      expect(usesOfficeEngine("pdf", "rtf")).toBe(false);
+      expect(usesOfficeEngine("pdf", "xml")).toBe(false);
+    });
+  });
+});

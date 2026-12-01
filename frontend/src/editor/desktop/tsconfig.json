@@ -1,0 +1,22 @@
+{
+  "extends": "../../../tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "@editor/*": [
+        "../../editor/desktop/*",
+        "../../editor/proprietary/*",
+        "../../editor/core/*"
+      ],
+      "@editor-proprietary/*": ["../../editor/proprietary/*"],
+      "@editor-core/*": ["../../editor/core/*"]
+    }
+  },
+  "include": [
+    "../../global.d.ts",
+    "../../*.js",
+    "../../*.ts",
+    "../../*.tsx",
+    "../core/setupTests.ts",
+    "."
+  ]
+}

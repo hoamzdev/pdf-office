@@ -1,0 +1,26 @@
+version: "3"
+
+includes:
+  frontend: .taskfiles/frontend.yml
+
+tasks:
+  dev:
+    desc: Start the desktop client
+    deps:
+      - task: frontend:prepare
+        vars: { MODE: desktop }
+    cmds:
+      - npm run desktop:dev
+
+  build:
+    desc: Package the desktop client
+    deps:
+      - task: frontend:prepare
+        vars: { MODE: desktop }
+    cmds:
+      - npm run desktop:build
+
+  check:
+    desc: Check the frontend
+    cmds:
+      - task: frontend:check
