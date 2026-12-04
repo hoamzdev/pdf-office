@@ -48,12 +48,15 @@ export function FileOriginBadge({
 }: FileOriginBadgeProps) {
   const { t } = useTranslation();
 
+  // Local files do not have a server backup workflow.
+  if (origin === "local" && !onDisk) return null;
+
   const config = (() => {
     switch (origin) {
       case "cloud":
         return {
           label: t("filesPage.origin.cloud", "Cloud"),
-          icon: <Icon name="cloud-check" size={"0.85rem"} />,
+          icon: <Icon name="server" size={"0.85rem"} />,
           style: styles.cloud,
           tooltip: t(
             "filesPage.origin.cloudHint",
@@ -71,13 +74,9 @@ export function FileOriginBadge({
       default:
         return {
           label: t("filesPage.origin.local", "Local"),
-          icon: (
-            <Icon name={onDisk ? "monitor" : "cloud-off"} size={"0.85rem"} />
-          ),
+          icon: <Icon name="monitor" size={"0.85rem"} />,
           style: styles.local,
-          tooltip: onDisk
-            ? t("filesPage.origin.diskFileHint", "Stored on your computer")
-            : t("filesPage.origin.localHint", "Not backed up"),
+          tooltip: t("filesPage.origin.diskFileHint", "Stored on your computer"),
         };
     }
   })();

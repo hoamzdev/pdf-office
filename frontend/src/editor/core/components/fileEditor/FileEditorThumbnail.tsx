@@ -31,7 +31,6 @@ import HoverActionMenu, {
 } from "@editor/components/shared/HoverActionMenu";
 import { PrivateContent } from "@editor/components/shared/PrivateContent";
 import { CloseFilesConfirmModal } from "@editor/components/shared/CloseFilesConfirmModal";
-import UploadToServerModal from "@editor/components/shared/UploadToServerModal";
 import ShareFileModal from "@editor/components/shared/ShareFileModal";
 import { VersionHistoryModal } from "@editor/components/filesPage/VersionHistoryModal";
 import { useAppConfig } from "@editor/contexts/AppConfigContext";
@@ -159,16 +158,7 @@ const FileEditorThumbnail = ({
   const isOwnedOrLocal = file.remoteOwnedByCurrentUser !== false;
   const isSharedFile =
     file.remoteOwnedByCurrentUser === false || file.remoteSharedViaLink;
-  const localUpdatedAt = file.createdAt ?? file.lastModified ?? 0;
-  const remoteUpdatedAt = file.remoteStorageUpdatedAt ?? 0;
-  const isUploaded = Boolean(file.remoteStorageId);
-  const isUpToDate = isUploaded && remoteUpdatedAt >= localUpdatedAt;
-  const canUpload =
-    uploadEnabled &&
-    isOwnedOrLocal &&
-    file.isLeaf &&
-    (!isUploaded || !isUpToDate);
-  const canShare = shareLinksEnabled && isOwnedOrLocal && file.isLeaf;
+  const canShare = shareLinksEnabled && isOwnedOrLocal && file.isLeaf && Boolean(file.remoteStorageId);
 
   const pageLabel = useMemo(
     () =>
@@ -188,7 +178,6 @@ const FileEditorThumbnail = ({
 
   const [isDragging, setIsDragging] = useState(false);
   const [showCloseModal, setShowCloseModal] = useState(false);
-  const [showUploadModal, setShowUploadModal] = useState(false);
   const [showShareModal, setShowShareModal] = useState(false);
   const [showSharedEditNotice, setShowSharedEditNotice] = useState(false);
   const sharedEditNoticeShownRef = useRef(false);
@@ -296,9 +285,6 @@ const FileEditorThumbnail = ({
       saveTarget && SAVES_TO_DISK
         ? t("saveFile.menu.saveCopy", "Save a copy...")
         : terminology.download;
-    const uploadLabel = isUploaded
-      ? t("fileManager.updateOnServer", "Update on Server")
-      : t("fileManager.uploadToServer", "Upload to Server");
     const enforcingTooltip = (action: string): React.ReactNode => (
       <Stack gap={4} py={2} w={180}>
         <Group gap={6} wrap="nowrap">
@@ -402,23 +388,6 @@ const FileEditorThumbnail = ({
           onDownloadFile(file.id);
         },
       },
-      ...(canUpload
-        ? [
-            {
-              id: "upload",
-              icon: <Icon name="cloud-upload" size={20} />,
-              label: uploadLabel,
-              disabled: policyEnforcing,
-              tooltip: policyEnforcing
-                ? enforcingTooltip(uploadLabel)
-                : undefined,
-              onClick: (e: React.MouseEvent) => {
-                e.stopPropagation();
-                setShowUploadModal(true);
-              },
-            },
-          ]
-        : []),
       ...(canShare
         ? [
             {
@@ -498,9 +467,7 @@ const FileEditorThumbnail = ({
     onUnzipFile,
     handleCloseWithConfirmation,
     policyEnforcing,
-    canUpload,
     canShare,
-    isUploaded,
     pinFile,
     unpinFile,
   ]);
@@ -812,14 +779,6 @@ const FileEditorThumbnail = ({
           </Group>
         </Stack>
       </Modal>
-
-      {canUpload && (
-        <UploadToServerModal
-          opened={showUploadModal}
-          onClose={() => setShowUploadModal(false)}
-          file={file}
-        />
-      )}
       {canShare && (
         <ShareFileModal
           opened={showShareModal}

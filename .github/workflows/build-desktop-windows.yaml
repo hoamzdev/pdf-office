@@ -47,12 +47,17 @@ jobs:
         with:
           workspaces: frontend/src-tauri
 
-      - name: Install frontend dependencies
-        run: npm ci
-
       - name: Configure desktop backend URL
         shell: bash
         run: |
+          if [ -z "${GOOGLE_DRIVE_DESKTOP_CLIENT_ID}" ]; then
+            echo "::error::Missing VITE_GOOGLE_DRIVE_DESKTOP_CLIENT_ID. Set it in repository Actions secrets or variables before building."
+            exit 1
+          fi
+          if [ -z "${GOOGLE_DRIVE_DESKTOP_CLIENT_SECRET}" ]; then
+            echo "::error::Missing repository secret VITE_GOOGLE_DRIVE_DESKTOP_CLIENT_SECRET. Set the secret for the Desktop OAuth client before building."
+            exit 1
+          fi
           echo "VITE_DESKTOP_BACKEND_URL=${BACKEND_URL_INPUT}" > .env.desktop.local
           echo "VITE_DESKTOP_LOCK_SERVER=true" >> .env.desktop.local
           if [ -n "${GOOGLE_DRIVE_DESKTOP_CLIENT_ID}" ]; then
@@ -67,6 +72,12 @@ jobs:
           else
             echo "Google Drive Desktop Client Secret: not set"
           fi
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Test desktop Google Drive build validation
+        run: node --test scripts/desktopGoogleDriveConfig.test.mjs
 
       - name: Build Tauri Windows installer (.exe / .msi)
         run: npm run desktop:build -- --bundles nsis,msi

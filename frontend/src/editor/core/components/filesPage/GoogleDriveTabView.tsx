@@ -111,7 +111,11 @@ export function GoogleDriveTabView({
         setNextPageToken(result.nextPageToken);
       } catch (err) {
         console.error("[GoogleDriveTabView] loadFolder failed:", err);
-        setError(t("common.genericError", "Có lỗi xảy ra. Vui lòng thử lại."));
+        setError(
+          err instanceof Error
+            ? err.message
+            : t("common.genericError", "Có lỗi xảy ra. Vui lòng thử lại."),
+        );
         if (!isGoogleDriveConnected()) setConnected(false);
       } finally {
         setLoading(false);
@@ -147,7 +151,10 @@ export function GoogleDriveTabView({
       console.error("[GoogleDriveTabView] action failed:", err);
       alert({
         title: "Google Drive",
-        body: t("common.genericError", "Có lỗi xảy ra. Vui lòng thử lại."),
+        body:
+          err instanceof Error
+            ? err.message
+            : t("common.genericError", "Có lỗi xảy ra. Vui lòng thử lại."),
         alertType: "error",
         privateBody: true,
       });
@@ -195,7 +202,10 @@ export function GoogleDriveTabView({
       console.error("[GoogleDriveTabView] action failed:", err);
       alert({
         title: "Google Drive",
-        body: t("common.genericError", "Có lỗi xảy ra. Vui lòng thử lại."),
+        body:
+          err instanceof Error
+            ? err.message
+            : t("common.genericError", "Có lỗi xảy ra. Vui lòng thử lại."),
         alertType: "error",
         privateBody: true,
       });
@@ -229,7 +239,10 @@ export function GoogleDriveTabView({
       console.error("[GoogleDriveTabView] action failed:", err);
       alert({
         title: "Google Drive",
-        body: t("common.genericError", "Có lỗi xảy ra. Vui lòng thử lại."),
+        body:
+          err instanceof Error
+            ? err.message
+            : t("common.genericError", "Có lỗi xảy ra. Vui lòng thử lại."),
         alertType: "error",
         privateBody: true,
       });
@@ -298,7 +311,13 @@ export function GoogleDriveTabView({
         onChange={(e) => void handleUploadFiles(e.target.files)}
       />
 
-      <Group justify="space-between" align="center" mb="sm" wrap="wrap" gap="sm">
+      <Group
+        justify="space-between"
+        align="center"
+        mb="sm"
+        wrap="wrap"
+        gap="sm"
+      >
         <Group gap={6} wrap="wrap">
           {breadcrumbs.map((crumb, index) => {
             const isLast = index === breadcrumbs.length - 1 && !activeSearch;
@@ -341,7 +360,10 @@ export function GoogleDriveTabView({
           >
             <TextInput
               size="xs"
-              placeholder={t("googleDrive.searchPlaceholder", "Tìm trên Drive…")}
+              placeholder={t(
+                "googleDrive.searchPlaceholder",
+                "Tìm trên Drive…",
+              )}
               value={searchInput}
               onChange={(e) => {
                 const value = e.currentTarget.value;
@@ -417,7 +439,10 @@ export function GoogleDriveTabView({
         <Stack align="center" py="xl" gap="xs">
           <Loader size="sm" />
           <Text size="sm" c="dimmed">
-            {t("googleDrive.loading", "Đang tải danh sách file từ Google Drive…")}
+            {t(
+              "googleDrive.loading",
+              "Đang tải danh sách file từ Google Drive…",
+            )}
           </Text>
         </Stack>
       ) : items.length === 0 ? (
@@ -472,10 +497,7 @@ export function GoogleDriveTabView({
                     flex: 1,
                   }}
                 >
-                  <Icon
-                    name={isFolder ? "folder" : "file-text"}
-                    size={18}
-                  />
+                  <Icon name={isFolder ? "folder" : "file-text"} size={18} />
                   <div style={{ minWidth: 0, flex: 1 }}>
                     <Text size="sm" fw={isFolder ? 600 : 500} truncate>
                       {item.name}
@@ -541,7 +563,12 @@ export function GoogleDriveTabView({
             variant="secondary"
             disabled={loadingMore}
             onClick={() =>
-              void loadFolder(currentFolder.id, activeSearch, nextPageToken, true)
+              void loadFolder(
+                currentFolder.id,
+                activeSearch,
+                nextPageToken,
+                true,
+              )
             }
           >
             {loadingMore

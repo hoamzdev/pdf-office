@@ -53,7 +53,10 @@ export interface SpringLoginState {
   loginMethod: string;
   isUserPassAllowed: boolean;
   hasProviders: boolean;
-  signInWithEmail: () => Promise<void>;
+  signInWithEmail: (credentials?: {
+    email: string;
+    password: string;
+  }) => Promise<void>;
   signInWithProvider: (provider: OAuthProvider) => Promise<void>;
 }
 
@@ -108,54 +111,59 @@ export function useSpringLogin(
     };
   }, [ready]);
 
-  const signInWithEmail = useCallback(async () => {
-    if (!email || !password) {
-      setError(
-        t("login.pleaseEnterBoth", "Please enter both email and password"),
-      );
-      return;
-    }
-    if (requiresMfa && !mfaCode.trim()) {
-      setError(t("login.mfaRequired", "Two-factor code required"));
-      return;
-    }
-    try {
-      setIsSubmitting(true);
-      setError(null);
-      optionsRef.current.onSignInStart?.();
-      const {
-        user,
-        session,
-        error: signInError,
-      } = await springAuth.signInWithPassword({
-        email: email.trim(),
-        password,
-        mfaCode: requiresMfa ? mfaCode.trim() : undefined,
-      });
-      if (signInError) {
-        setError(signInError.message);
-        if (
-          signInError.mfaRequired ||
-          signInError.code === "invalid_mfa_code"
-        ) {
-          setRequiresMfa(true);
-        }
-      } else if (user && session) {
-        setRequiresMfa(false);
-        setMfaCode("");
-        // Auth state updates via the provider; the host handles post-login nav.
+  const signInWithEmail = useCallback(
+    async (credentials?: { email: string; password: string }) => {
+      const submittedEmail = credentials?.email ?? email;
+      const submittedPassword = credentials?.password ?? password;
+      if (!submittedEmail || !submittedPassword) {
+        setError(
+          t("login.pleaseEnterBoth", "Please enter both email and password"),
+        );
+        return;
       }
-    } catch (err) {
-      setError(
-        t("login.unexpectedError", {
-          defaultValue: "Unexpected error: {{message}}",
-          message: err instanceof Error ? err.message : "Unknown error",
-        }),
-      );
-    } finally {
-      setIsSubmitting(false);
-    }
-  }, [email, password, mfaCode, requiresMfa, t]);
+      if (requiresMfa && !mfaCode.trim()) {
+        setError(t("login.mfaRequired", "Two-factor code required"));
+        return;
+      }
+      try {
+        setIsSubmitting(true);
+        setError(null);
+        optionsRef.current.onSignInStart?.();
+        const {
+          user,
+          session,
+          error: signInError,
+        } = await springAuth.signInWithPassword({
+          email: submittedEmail.trim(),
+          password: submittedPassword,
+          mfaCode: requiresMfa ? mfaCode.trim() : undefined,
+        });
+        if (signInError) {
+          setError(signInError.message);
+          if (
+            signInError.mfaRequired ||
+            signInError.code === "invalid_mfa_code"
+          ) {
+            setRequiresMfa(true);
+          }
+        } else if (user && session) {
+          setRequiresMfa(false);
+          setMfaCode("");
+          // Auth state updates via the provider; the host handles post-login nav.
+        }
+      } catch (err) {
+        setError(
+          t("login.unexpectedError", {
+            defaultValue: "Unexpected error: {{message}}",
+            message: err instanceof Error ? err.message : "Unknown error",
+          }),
+        );
+      } finally {
+        setIsSubmitting(false);
+      }
+    },
+    [email, password, mfaCode, requiresMfa, t],
+  );
 
   const signInWithProvider = useCallback(
     async (provider: OAuthProvider) => {

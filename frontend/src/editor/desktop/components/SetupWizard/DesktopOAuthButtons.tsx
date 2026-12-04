@@ -26,6 +26,7 @@ interface DesktopOAuthButtonsProps {
   isDisabled: boolean;
   serverUrl: string;
   providers: DesktopSSOProvider[];
+  onPendingChange?: (pending: boolean) => void;
 }
 
 export const DesktopOAuthButtons: React.FC<DesktopOAuthButtonsProps> = ({
@@ -34,6 +35,7 @@ export const DesktopOAuthButtons: React.FC<DesktopOAuthButtonsProps> = ({
   isDisabled,
   serverUrl,
   providers,
+  onPendingChange,
 }) => {
   const { t } = useTranslation();
   const [oauthLoading, setOauthLoading] = useState(false);
@@ -46,6 +48,7 @@ export const DesktopOAuthButtons: React.FC<DesktopOAuthButtonsProps> = ({
 
     try {
       setOauthLoading(true);
+      onPendingChange?.(true);
 
       const userInfo = await authService.loginWithSelfHostedOAuth(
         provider.path || provider.id,
@@ -66,7 +69,9 @@ export const DesktopOAuthButtons: React.FC<DesktopOAuthButtonsProps> = ({
             );
 
       onError(errorMessage);
+    } finally {
       setOauthLoading(false);
+      onPendingChange?.(false);
     }
   };
 
@@ -84,9 +89,6 @@ export const DesktopOAuthButtons: React.FC<DesktopOAuthButtonsProps> = ({
   const isKnownProvider = (id: OAuthProviderId): id is KnownProviderId =>
     (id as KnownProviderId) in providerConfig;
   const GENERIC_PROVIDER_ICON = "oidc.svg";
-
-  console.log("[DesktopOAuthButtons] Received providers:", providers);
-  console.log("[DesktopOAuthButtons] Server URL:", serverUrl);
 
   if (providers.length === 0) {
     console.warn(
@@ -131,17 +133,23 @@ export const DesktopOAuthButtons: React.FC<DesktopOAuthButtonsProps> = ({
                     className="oauth-icon-tiny-desktop"
                   />
                 </span>
-                <span className="oauth-button-text-desktop">{label}</span>
+                <span className="oauth-button-text-desktop">
+                  {t("auth.continueWithProvider", {
+                    defaultValue: "Tiếp tục với {{provider}}",
+                    provider: label,
+                  })}
+                </span>
               </span>
             </Button>
           );
         })}
       {oauthLoading && (
         <p
+          role="status"
           style={{
             margin: "0.5rem 0",
             fontSize: "0.875rem",
-            color: "#6b7280",
+            color: "var(--auth-text-primary)",
             textAlign: "center",
           }}
         >

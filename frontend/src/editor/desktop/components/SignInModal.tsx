@@ -26,7 +26,8 @@ export function SignInModal() {
       onClose={() => {
         if (!locked) setOpened(false);
       }}
-      size={520}
+      size={1040}
+      yOffset="1rem"
       centered
       withCloseButton={!locked}
       closeOnClickOutside={!locked}
@@ -34,6 +35,14 @@ export function SignInModal() {
       padding={0}
       radius="lg"
       zIndex={Z_INDEX_SIGN_IN_MODAL}
+      styles={{
+        content: {
+          maxHeight: "calc(100dvh - 2rem)",
+          overflowY: "auto",
+          overflowX: "hidden",
+          overscrollBehaviorY: "contain",
+        },
+      }}
     >
       <SetupWizard
         noLayout

@@ -4,8 +4,11 @@
 import i18next from "i18next";
 import { googleDriveFetch } from "@editor/services/googleDriveTransport";
 
-const SCOPE =
-  "https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/drive.file";
+const SCOPES = [
+  "https://www.googleapis.com/auth/drive.readonly",
+  "https://www.googleapis.com/auth/drive.file",
+] as const;
+const SCOPE = SCOPES.join(" ");
 const API = "https://www.googleapis.com/drive/v3/files";
 export const GOOGLE_DRIVE_FOLDER_MIME = "application/vnd.google-apps.folder";
 const FOLDER = GOOGLE_DRIVE_FOLDER_MIME;
@@ -28,11 +31,9 @@ export interface GoogleDriveListResult {
 }
 
 export function googleDriveConfigured(): boolean {
-  return Boolean(
-    import.meta.env.VITE_GOOGLE_DRIVE_CLIENT_ID?.trim() &&
-    import.meta.env.VITE_GOOGLE_DRIVE_API_KEY?.trim() &&
-    import.meta.env.VITE_GOOGLE_DRIVE_APP_ID?.trim(),
-  );
+  // The in-app file browser uses Drive REST + OAuth; Picker credentials are
+  // only needed by the optional Google Picker below.
+  return Boolean(import.meta.env.VITE_GOOGLE_DRIVE_CLIENT_ID?.trim());
 }
 
 export function googleDriveSupported(): boolean {
@@ -92,38 +93,9 @@ export function prepareGoogleDrive(): Promise<void> {
     );
   }
   preparation ??= (async () => {
-    await Promise.all([
-      typeof google !== "undefined" && google.accounts?.oauth2
-        ? Promise.resolve()
-        : loadScript("https://accounts.google.com/gsi/client"),
-      typeof gapi !== "undefined"
-        ? Promise.resolve()
-        : loadScript("https://apis.google.com/js/api.js"),
-    ]);
-    await new Promise<void>((resolve, reject) => {
-      gapi.load("picker", {
-        callback: resolve,
-        onerror: () =>
-          reject(
-            new Error(
-              i18next.t(
-                "googleDrive.loadFailed",
-                "Không tải được Google Drive. Kiểm tra kết nối rồi thử lại.",
-              ),
-            ),
-          ),
-        timeout: 20000,
-        ontimeout: () =>
-          reject(
-            new Error(
-              i18next.t(
-                "googleDrive.loadFailed",
-                "Không tải được Google Drive. Kiểm tra kết nối rồi thử lại.",
-              ),
-            ),
-          ),
-      });
-    });
+    if (typeof google === "undefined" || !google.accounts?.oauth2) {
+      await loadScript("https://accounts.google.com/gsi/client");
+    }
   })().catch((error) => {
     preparation = undefined;
     throw error;
@@ -131,8 +103,45 @@ export function prepareGoogleDrive(): Promise<void> {
   return preparation;
 }
 
+async function prepareGooglePicker(): Promise<void> {
+  if (
+    !import.meta.env.VITE_GOOGLE_DRIVE_API_KEY?.trim() ||
+    !import.meta.env.VITE_GOOGLE_DRIVE_APP_ID?.trim()
+  ) {
+    throw new Error("Google Picker requires an API key and app ID.");
+  }
+  if (typeof gapi === "undefined") {
+    await loadScript("https://apis.google.com/js/api.js");
+  }
+  await new Promise<void>((resolve, reject) => {
+    gapi.load("picker", {
+      callback: resolve,
+      onerror: () =>
+        reject(
+          new Error(
+            i18next.t(
+              "googleDrive.loadFailed",
+              "Không tải được Google Drive. Kiểm tra kết nối rồi thử lại.",
+            ),
+          ),
+        ),
+      timeout: 20000,
+      ontimeout: () =>
+        reject(
+          new Error(
+            i18next.t(
+              "googleDrive.loadFailed",
+              "Không tải được Google Drive. Kiểm tra kết nối rồi thử lại.",
+            ),
+          ),
+        ),
+    });
+  });
+}
+
 /** Call directly from a click, after prepareGoogleDrive, to preserve popup permission. */
-export function authorizeGoogleDrive(): Promise<string> {
+export async function authorizeGoogleDrive(): Promise<string> {
+  await prepareGoogleDrive();
   if (token && token.expiresAt > Date.now())
     return Promise.resolve(token.value);
   return new Promise((resolve, reject) => {
@@ -143,13 +152,13 @@ export function authorizeGoogleDrive(): Promise<string> {
       callback: (response) => {
         if (
           response.error ||
-          !google.accounts.oauth2.hasGrantedAllScopes(response, SCOPE)
+          !google.accounts.oauth2.hasGrantedAllScopes(response, ...SCOPES)
         ) {
           reject(
             new Error(
               i18next.t(
-                "googleDrive.permissionDenied",
-                "Bạn chưa cấp quyền truy cập Google Drive.",
+                "googleDrive.browsePermissionDenied",
+                "Chưa được cấp đủ quyền Google Drive. Hãy kết nối lại và cấp cả quyền xem file trên Drive và lưu file của ứng dụng.",
               ),
             ),
           );
@@ -186,10 +195,11 @@ export function disconnectGoogleDrive(): void {
   if (previous) google.accounts.oauth2.revoke(previous.value, () => {});
 }
 
-export function pickGoogleDriveFiles(
+export async function pickGoogleDriveFiles(
   accessToken: string,
   foldersOnly = false,
 ): Promise<google.picker.DocumentObject[]> {
+  await prepareGooglePicker();
   return new Promise((resolve, reject) => {
     const view = new google.picker.DocsView(google.picker.ViewId.DOCS)
       .setIncludeFolders(true)
@@ -265,10 +275,57 @@ async function driveRequest(
       ),
     );
   }
+  const body = (await response.json().catch(() => undefined)) as
+    | {
+        error?: {
+          errors?: { reason?: string }[];
+          details?: { reason?: string }[];
+        };
+      }
+    | undefined;
+  const reasons = [
+    ...(body?.error?.errors ?? []),
+    ...(body?.error?.details ?? []),
+  ].map((entry) => entry.reason);
+  if (
+    reasons.some(
+      (reason) =>
+        reason === "accessNotConfigured" || reason === "SERVICE_DISABLED",
+    )
+  ) {
+    throw new Error(
+      i18next.t(
+        "googleDrive.apiDisabled",
+        "Google Drive API chưa được bật cho dự án Google Cloud này. Hãy bật Google Drive API rồi thử lại.",
+      ),
+    );
+  }
+  if (
+    reasons.some(
+      (reason) =>
+        reason === "insufficientPermissions" ||
+        reason === "ACCESS_TOKEN_SCOPE_INSUFFICIENT",
+    )
+  ) {
+    throw new Error(
+      i18next.t(
+        "googleDrive.insufficientScope",
+        "Thiếu quyền đọc Google Drive. Hãy ngắt kết nối rồi kết nối lại và cấp quyền xem file trên Drive.",
+      ),
+    );
+  }
+  if (response.status === 403) {
+    throw new Error(
+      i18next.t(
+        "googleDrive.forbidden",
+        "Google Drive từ chối truy cập (403). Kiểm tra quyền của tài khoản và quyền truy cập file hoặc thư mục này.",
+      ),
+    );
+  }
   throw new Error(
     i18next.t(
       "googleDrive.requestFailed",
-      "Có lỗi xảy ra. Vui lòng thử lại.",
+      `Không tải được dữ liệu Google Drive (HTTP ${response.status}). Vui lòng thử lại.`,
     ),
   );
 }

@@ -55,7 +55,7 @@ export function DiskLinkBadge({ file, compact = false }: DiskLinkBadgeProps) {
     state === "unavailable"
       ? {
           label: t("filesPage.diskLink.unavailable", "Unavailable"),
-          icon: <Icon name="cloud-off" size={"0.85rem"} />,
+          icon: <Icon name="unlink" size={"0.85rem"} />,
           tooltip: t(
             ...unavailableHint[file.diskUnavailableReason ?? "unknown"],
           ),

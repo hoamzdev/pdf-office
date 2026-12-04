@@ -36,9 +36,12 @@ afterEach(() => {
 });
 
 describe("Google Drive file transfers", () => {
-  it("requires all three public configuration values", () => {
+  it("only requires the web client ID for the in-app Drive browser", () => {
     expect(service.googleDriveConfigured()).toBe(true);
     vi.stubEnv("VITE_GOOGLE_DRIVE_APP_ID", " ");
+    vi.stubEnv("VITE_GOOGLE_DRIVE_API_KEY", " ");
+    expect(service.googleDriveConfigured()).toBe(true);
+    vi.stubEnv("VITE_GOOGLE_DRIVE_CLIENT_ID", " ");
     expect(service.googleDriveConfigured()).toBe(false);
   });
 
@@ -48,12 +51,10 @@ describe("Google Drive file transfers", () => {
   });
 
   it("downloads binary files with authorization and resource keys", async () => {
-    fetchMock
-      .mockResolvedValueOnce(metadata())
-      .mockResolvedValueOnce({
-        ok: true,
-        blob: async () => new Blob(["pdf-data"]),
-      });
+    fetchMock.mockResolvedValueOnce(metadata()).mockResolvedValueOnce({
+      ok: true,
+      blob: async () => new Blob(["pdf-data"]),
+    });
     const file = await service.downloadGoogleDriveFile(doc, "access-token");
     expect(file.name).toBe("Report.pdf");
     expect(file.type).toBe("application/pdf");
@@ -166,19 +167,33 @@ describe("Google authorization", () => {
     const requestAccessToken = vi.fn();
     const initTokenClient = vi.fn((config) => {
       requestAccessToken.mockImplementation(() =>
-        config.callback({ access_token: "token", expires_in: "3600" }),
+        config.callback({
+          access_token: "token",
+          expires_in: "3600",
+          scope:
+            "https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/drive.file",
+        }),
       );
       return { requestAccessToken };
     });
+    const hasGrantedAllScopes = vi.fn(
+      (response: { scope: string }, ...scopes: string[]) =>
+        scopes.every((scope) => response.scope.split(" ").includes(scope)),
+    );
     vi.stubGlobal("google", {
       accounts: {
-        oauth2: { initTokenClient, hasGrantedAllScopes: () => true, revoke },
+        oauth2: { initTokenClient, hasGrantedAllScopes, revoke },
       },
     });
     expect(await service.authorizeGoogleDrive()).toBe("token");
     expect(await service.authorizeGoogleDrive()).toBe("token");
     expect(initTokenClient).toHaveBeenCalledTimes(1);
     expect(initTokenClient.mock.calls[0][0].scope).toBe(
+      "https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/drive.file",
+    );
+    expect(hasGrantedAllScopes).toHaveBeenCalledWith(
+      expect.any(Object),
+      "https://www.googleapis.com/auth/drive.readonly",
       "https://www.googleapis.com/auth/drive.file",
     );
     service.disconnectGoogleDrive();
@@ -201,7 +216,98 @@ describe("Google authorization", () => {
       },
     });
     await expect(service.authorizeGoogleDrive()).rejects.toThrow(
-      "chưa cấp quyền",
+      "Chưa được cấp đủ quyền",
+    );
+  });
+
+  it("rejects partial consent without saving a connected session", async () => {
+    vi.stubGlobal("google", {
+      accounts: {
+        oauth2: {
+          initTokenClient: (config: {
+            callback: (response: unknown) => void;
+          }) => ({
+            requestAccessToken: () =>
+              config.callback({
+                access_token: "partial-token",
+                expires_in: "3600",
+                scope: "https://www.googleapis.com/auth/drive.file",
+              }),
+          }),
+          hasGrantedAllScopes: (
+            response: { scope: string },
+            ...scopes: string[]
+          ) =>
+            scopes.every((scope) => response.scope.split(" ").includes(scope)),
+        },
+      },
+    });
+    await expect(service.authorizeGoogleDrive()).rejects.toThrow(
+      "Chưa được cấp đủ quyền",
+    );
+    expect(service.isGoogleDriveConnected()).toBe(false);
+  });
+});
+
+describe("Drive browsing failures", () => {
+  it("loads a page of files with the granted access token", async () => {
+    fetchMock.mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          files: [
+            { id: "one", name: "Report.pdf", mimeType: "application/pdf" },
+          ],
+          nextPageToken: "next",
+        }),
+      ),
+    );
+    const result = await service.listGoogleDriveFiles("granted-token");
+    expect(result.files[0].name).toBe("Report.pdf");
+    expect(result.nextPageToken).toBe("next");
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(new URL(url).searchParams.get("q")).toBe(
+      "trashed = false and 'root' in parents",
+    );
+    expect(init.headers.get("Authorization")).toBe("Bearer granted-token");
+  });
+
+  it.each(["accessNotConfigured", "SERVICE_DISABLED"])(
+    "explains that the API must be enabled for %s",
+    async (reason) => {
+      fetchMock.mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            error: { errors: [{ reason }], details: [{ reason }] },
+          }),
+          { status: 403 },
+        ),
+      );
+      await expect(service.listGoogleDriveFiles("token")).rejects.toThrow(
+        "Google Drive API chưa được bật",
+      );
+    },
+  );
+
+  it("explains insufficient scope instead of reporting an empty Drive", async () => {
+    fetchMock.mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          error: { errors: [{ reason: "insufficientPermissions" }] },
+        }),
+        { status: 403 },
+      ),
+    );
+    await expect(service.listGoogleDriveFiles("token")).rejects.toThrow(
+      "Thiếu quyền đọc Google Drive",
+    );
+  });
+
+  it("handles non-JSON error responses", async () => {
+    fetchMock.mockResolvedValueOnce(
+      new Response("Unavailable", { status: 503 }),
+    );
+    await expect(service.listGoogleDriveFiles("token")).rejects.toThrow(
+      "HTTP 503",
     );
   });
 });

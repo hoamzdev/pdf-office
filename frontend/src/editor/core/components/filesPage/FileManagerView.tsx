@@ -64,9 +64,7 @@ import { usePoliciesEnabled } from "@editor/components/policies/usePoliciesEnabl
 import { FolderSweepWall } from "@editor/components/policies/SweepRunWall";
 import { RestoreOriginalsDialog } from "@editor/components/filesPage/RestoreOriginalsDialog";
 import { FileDetailsPanel } from "@editor/components/filesPage/FileDetailsPanel";
-import { AddToLibraryModal } from "@editor/components/filesPage/AddToLibraryModal";
 import { isBrowserOnlyFile } from "@editor/components/filesPage/fileOrigin";
-import { useAppConfig } from "@editor/contexts/AppConfigContext";
 import { canPickDirectory } from "@editor/services/directoryPicker";
 import { isDiskFolderId } from "@editor/types/folder";
 import { useNewFolderFlow } from "@editor/hooks/useNewFolderFlow";
@@ -111,9 +109,6 @@ export default function FileManagerView() {
 
   const detailsAsSheet = useMediaQuery("(max-width: 640px)") ?? false;
   const [mobileDetailsOpen, setMobileDetailsOpen] = useState(false);
-  const [saveToServerTarget, setSaveToServerTarget] = useState<
-    HVHFileStub[] | null
-  >(null);
 
   const [versionHistoryFile, setVersionHistoryFile] =
     useState<HVHFileStub | null>(null);
@@ -127,7 +122,6 @@ export default function FileManagerView() {
     [activeWorkspaceFileIds],
   );
   const { addFiles } = useFileHandler();
-  const { config: appConfig } = useAppConfig();
   const isMobile = useIsMobile();
   // Guests cannot use server storage; explain the disabled control before a request fails.
   const { isAnonymous } = useAuth();
@@ -143,16 +137,7 @@ export default function FileManagerView() {
           "filesPage.refreshNeedsConnection",
           "Sign in to refresh from the server.",
         ));
-  const uploadEnabled = appConfig?.storageEnabled === true;
   const localProcessingOnly = useLocalProcessingOnly();
-  const saveToServerDisabledReason: string | null =
-    signInRequiredReason ??
-    (uploadEnabled
-      ? null
-      : t(
-          "filesPage.saveToServerDisabledHint",
-          "Saving to the server isn't enabled on this server. Ask your admin to enable it.",
-        ));
   const { actions: navActions } = useNavigationActions();
   const { requestNavigation } = useNavigationGuard();
   const { setActiveFileId } = useViewer();
@@ -982,15 +967,6 @@ export default function FileManagerView() {
   // On phones, selection actions and filters compete for width.
   const mobileSelection = isMobile && selectedFiles.length > 0;
 
-  const localOnlySelectedStubs = useMemo(
-    () =>
-      selectedFiles
-        .map((id) => fileMap.get(id))
-        .filter(
-          (s): s is HVHFileStub => Boolean(s) && s!.remoteStorageId == null,
-        ),
-    [selectedFiles, fileMap],
-  );
   const movableSelectedFiles = selectedFiles.filter((id) => {
     const file = fileMap.get(id);
     return file && !isBrowserOnlyFile(file);
@@ -1093,12 +1069,6 @@ export default function FileManagerView() {
       <FilesToolbarBulkMenu
         selectedCount={selectedFiles.length}
         onAddToWorkspace={() => handleAddToWorkspace(selectedFiles)}
-        onSaveToServer={
-          !localProcessingOnly && localOnlySelectedStubs.length > 0
-            ? () => setSaveToServerTarget(localOnlySelectedStubs)
-            : undefined
-        }
-        saveToServerDisabledReason={saveToServerDisabledReason ?? undefined}
         onShowDetails={
           selectedFiles.length === 1 && isCompactDetailsViewport
             ? () => setMobileDetailsOpen(true)
@@ -1367,16 +1337,10 @@ export default function FileManagerView() {
                   }),
                 )
               }
-              onSaveToServer={
-                localProcessingOnly
-                  ? undefined
-                  : (file) => setSaveToServerTarget([file])
-              }
               onVersionHistory={(file) => setVersionHistoryFile(file)}
               onDownloadFile={handleDownloadFile}
               onRenameFile={setRenameTarget}
               onDuplicateFile={handleDuplicateFile}
-              saveToServerDisabledReason={saveToServerDisabledReason}
               onEmptyUpload={isMobile ? openFilePicker : undefined}
               emptyNewFolderControl={
                 isMobile ? (
@@ -1429,12 +1393,6 @@ export default function FileManagerView() {
             onAddToWorkspace={handleAddToWorkspace}
             onMove={promptMoveFiles}
             onRemove={handleRemoveFiles}
-            onSaveToServer={
-              localProcessingOnly
-                ? undefined
-                : (files) => setSaveToServerTarget(files)
-            }
-            saveToServerDisabledReason={saveToServerDisabledReason}
           />
         )}
       </div>
@@ -1483,12 +1441,6 @@ export default function FileManagerView() {
               onAddToWorkspace={handleAddToWorkspace}
               onMove={promptMoveFiles}
               onRemove={handleRemoveFiles}
-              onSaveToServer={
-                localProcessingOnly
-                  ? undefined
-                  : (files) => setSaveToServerTarget(files)
-              }
-              saveToServerDisabledReason={saveToServerDisabledReason}
               compactVersions
               onOpenVersionHistory={() => {
                 const f = fileMap.get(selectedFiles[0]);
@@ -1593,12 +1545,6 @@ export default function FileManagerView() {
         onClose={() => setVersionHistoryFile(null)}
         file={versionHistoryFile}
         onChanged={refresh}
-      />
-
-      <AddToLibraryModal
-        key={`save-${(saveToServerTarget ?? []).map((s) => s.id).join(",")}`}
-        onClose={() => setSaveToServerTarget(null)}
-        files={saveToServerTarget ?? []}
       />
     </div>
   );

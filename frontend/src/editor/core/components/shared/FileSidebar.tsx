@@ -14,7 +14,6 @@ import { Button } from "@editor/ui/Button";
 import { Icon, type IconName } from "@editor/ui/Icon";
 import { useTranslation } from "react-i18next";
 import { useFileState, useFileActions } from "@editor/contexts/file/fileHooks";
-import { useAppConfig } from "@editor/contexts/AppConfigContext";
 import {
   useNavigationState,
   useNavigationActions,
@@ -40,7 +39,6 @@ import {
   useFileSidebarGroups,
   type FileSidebarGroup,
 } from "@editor/components/shared/fileSidebarGrouping";
-import BulkUploadToServerModal from "@editor/components/shared/BulkUploadToServerModal";
 import { getFileOrigin } from "@editor/components/filesPage/fileOrigin";
 import { VersionHistoryModal } from "@editor/components/filesPage/VersionHistoryModal";
 import { DeleteFilesDialog } from "@editor/components/filesPage/DeleteFilesDialog";
@@ -509,7 +507,6 @@ const FileSidebar = forwardRef<HTMLDivElement, FileSidebarProps>(
       null,
     );
 
-    const { config } = useAppConfig();
     const { state } = useFileState();
     const { actions: fileActions } = useFileActions();
     const damagedRepair = useDamagedFileRepair();
@@ -548,9 +545,6 @@ const FileSidebar = forwardRef<HTMLDivElement, FileSidebarProps>(
         setIngestsInFlight((n) => n - 1);
       }
     }, []);
-    const [saveToServerTarget, setSaveToServerTarget] = useState<
-      HVHFileStub[] | null
-    >(null);
     const [versionHistoryTarget, setVersionHistoryTarget] =
       useState<HVHFileStub | null>(null);
     // Kebab "Delete" target when the file is on the cloud; drives the
@@ -561,9 +555,6 @@ const FileSidebar = forwardRef<HTMLDivElement, FileSidebarProps>(
       null,
     );
     const [renameTarget, setRenameTarget] = useState<HVHFileStub | null>(null);
-    // Storage gate: only offer Save-to-cloud when the server allows it and
-    // the user is signed in (guests have no cloud library).
-    const storageEnabled = config?.storageEnabled === true && !isAnonymous;
 
     // Only the newest read may publish: coalesced refreshes overlap when a scan
     // outlasts the window, and a slow one finishing last would otherwise
@@ -675,13 +666,6 @@ const FileSidebar = forwardRef<HTMLDivElement, FileSidebarProps>(
       [deleteTarget, fileActions, refreshStubs],
     );
 
-    const handleSaveToCloud = useCallback(
-      (fileId: FileId) => {
-        const stub = allFileStubs.find((s) => s.id === fileId);
-        if (stub) setSaveToServerTarget([stub]);
-      },
-      [allFileStubs],
-    );
 
     const handleVersionHistory = useCallback(
       (fileId: FileId) => {
@@ -1116,9 +1100,6 @@ const FileSidebar = forwardRef<HTMLDivElement, FileSidebarProps>(
           onOpenInNewWindow={
             canOpenInNewWindow(stub) ? handleOpenInNewWindow : undefined
           }
-          onSaveToCloud={handleSaveToCloud}
-          canSaveToCloud={storageEnabled && fileOrigin !== "shared-with-me"}
-          isUploadedToCloud={fileOrigin === "cloud"}
           onVersionHistory={handleVersionHistory}
           hasVersionHistory={(stub.versionNumber ?? 1) > 1}
           primaryLabel={
@@ -1207,13 +1188,6 @@ const FileSidebar = forwardRef<HTMLDivElement, FileSidebarProps>(
             </div>
           </NavSurface>
         </div>
-
-        <BulkUploadToServerModal
-          opened={Boolean(saveToServerTarget && saveToServerTarget.length > 0)}
-          onClose={() => setSaveToServerTarget(null)}
-          files={saveToServerTarget ?? []}
-          onUploaded={refreshStubs}
-        />
 
         <VersionHistoryModal
           opened={Boolean(versionHistoryTarget)}

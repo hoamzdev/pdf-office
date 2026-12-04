@@ -4,7 +4,7 @@
  * Integrates with the Spring Security + JWT backend.
  * - Uses localStorage for JWT storage (sent via Authorization header)
  * - JWT validation handled server-side
- * - No email confirmation flow (auto-confirmed on registration)
+ * - Registration requires the email OTP sent by the backend
  *
  * This is the platform-agnostic engine. The HTTP transport, base path and
  * platform-specific behaviour are injected via `@editor/auth/config` so the
@@ -493,12 +493,43 @@ class SpringAuthClient {
   }
 
   /**
+   * Send the registration email OTP using the same CSRF transport as sign-in.
+   */
+  async sendRegistrationOtp(email: string): Promise<{
+    email: string;
+    expiresInSeconds: number;
+    resendCooldownSeconds: number;
+  }> {
+    try {
+      const csrf = await this.ensureCsrfToken();
+      const config: AuthRequestConfig = {
+        ...(csrf ? { headers: { "X-XSRF-TOKEN": csrf } } : {}),
+        withCredentials: true,
+        suppressErrorToast: true,
+      };
+      const response = await http().post(
+        "/api/v1/auth/register/otp",
+        { email: email.trim().toLowerCase() },
+        config,
+      );
+      return response.data;
+    } catch (error: unknown) {
+      const message =
+        error instanceof AxiosError
+          ? error.response?.data?.message || error.response?.data?.detail
+          : undefined;
+      throw new Error(message || "Không thể gửi mã OTP. Vui lòng thử lại.");
+    }
+  }
+
+  /**
    * Register a new local user account via /api/v1/auth/register
    */
   async register(credentials: {
-    username: string;
+    username?: string;
     email: string;
     password: string;
+    otpCode: string;
   }): Promise<AuthResponse> {
     try {
       const csrf = await this.ensureCsrfToken();
@@ -513,6 +544,7 @@ class SpringAuthClient {
           username: credentials.username,
           email: credentials.email,
           password: credentials.password,
+          otpCode: credentials.otpCode.trim(),
         },
         config,
       );
@@ -614,10 +646,7 @@ class SpringAuthClient {
         )
         .forEach((key) => localStorage.removeItem(key));
       if (typeof window !== "undefined") {
-        window.sessionStorage.setItem(
-          "hvh_sso_auto_login_logged_out",
-          "1",
-        );
+        window.sessionStorage.setItem("hvh_sso_auto_login_logged_out", "1");
       }
 
       if (await platform().shouldCallBackendLogout()) {

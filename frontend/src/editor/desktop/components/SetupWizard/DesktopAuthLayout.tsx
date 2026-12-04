@@ -1,5 +1,5 @@
 import React from "react";
-import { AuthShell } from "@editor/auth/ui/AuthShell";
+import AuthPresentation from "@editor/auth/ui/AuthPresentation";
 
 interface DesktopAuthLayoutProps {
   children: React.ReactNode;
@@ -8,5 +8,5 @@ interface DesktopAuthLayoutProps {
 export const DesktopAuthLayout: React.FC<DesktopAuthLayoutProps> = ({
   children,
 }) => {
-  return <AuthShell>{children}</AuthShell>;
+  return <div className="auth-page-stage"><AuthPresentation>{children}</AuthPresentation></div>;
 };

@@ -15,6 +15,8 @@ import { iconSvgr } from "./scripts/icons/svgrOptions.mts";
 // oxlint-disable-next-line no-restricted-imports -- config runs in node, before the aliases exist
 import { embedpdfFontFallbackPlugin } from "./scripts/embedpdfFontFallbackPatch.mts";
 import { viteStaticCopy } from "vite-plugin-static-copy";
+// oxlint-disable-next-line no-restricted-imports -- build-time config validation
+import { validateDesktopGoogleDriveConfig } from "./scripts/desktopGoogleDriveConfig.mjs";
 
 const gzipPromise = promisify(gzip);
 const brotliPromise = promisify(brotliCompress);
@@ -503,6 +505,9 @@ export default defineConfig(async ({ mode, command }) => {
       : "proprietary");
 
   const tsconfigProject = TSCONFIG_MAP[effectiveMode];
+  if (effectiveMode === "desktop" && command === "build") {
+    validateDesktopGoogleDriveConfig(env);
+  }
 
   // Subpath the app is served under (base becomes "/<runSubpath>/"). Empty = root.
   const runSubpath = (env.RUN_SUBPATH || "").replace(/^\/+|\/+$/g, "");

@@ -24,12 +24,11 @@ export function QuickNavRailAccount({
   const displayName =
     identity?.displayName ?? t("auth.displayName.user", "User");
   const profilePictureUrl = identity?.profilePictureUrl ?? null;
-  const label = `${displayName} — ${t("quickNav.account", "Account")}`;
 
   return (
     <div className="quick-nav-rail-account" data-active={active || undefined}>
       <Tooltip
-        content={<PrivateContent>{label}</PrivateContent>}
+        content={<PrivateContent>{displayName}</PrivateContent>}
         position="right"
         arrow
       >
@@ -44,7 +43,7 @@ export function QuickNavRailAccount({
             name={displayName}
             size="sm"
             onClick={onOpen}
-            ariaLabel={label}
+            ariaLabel={displayName}
             ariaCurrent={active ? "page" : undefined}
             className={`quick-nav-rail-avatar ${privateContentClassName}`}
           />

@@ -22,6 +22,7 @@ import { listen } from "@tauri-apps/api/event";
 import "@editor/auth/ui/auth.css";
 import { DisabledButtonWithTooltip } from "@editor/components/shared/DisabledButtonWithTooltip";
 import { isServerLockedByBuild } from "@editor/config/lockedServer";
+import AuthPresentation from "@editor/auth/ui/AuthPresentation";
 
 const getDefaultBackendUrl = (): string =>
   (import.meta.env.VITE_DESKTOP_BACKEND_URL || "").trim().replace(/\/+$/, "");
@@ -514,6 +515,7 @@ export const SetupWizard: React.FC<SetupWizardProps> = ({
             <SelfHostedLoginScreen
               serverUrl={serverConfig?.url || ""}
               enabledOAuthProviders={serverConfig?.enabledOAuthProviders}
+              onClearError={() => setError(null)}
               loginMethod={serverConfig?.loginMethod}
               onLogin={handleSelfHostedLogin}
               onRegister={handleSelfHostedRegister}
@@ -585,7 +587,7 @@ export const SetupWizard: React.FC<SetupWizardProps> = ({
   );
 
   if (noLayout) {
-    return <div style={{ padding: "2rem" }}>{wizardContent}</div>;
+    return <AuthPresentation>{wizardContent}</AuthPresentation>;
   }
 
   return <DesktopAuthLayout>{wizardContent}</DesktopAuthLayout>;
