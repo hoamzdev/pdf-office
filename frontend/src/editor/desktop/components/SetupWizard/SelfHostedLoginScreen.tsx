@@ -10,6 +10,7 @@ import { UserInfo } from "@editor/services/authService";
 import { SSOProviderConfig } from "@editor/services/connectionModeService";
 import "@editor/auth/ui/auth.css";
 import { privateContentClassName } from "@editor/components/shared/privateContentClassName";
+import { isServerLockedByBuild } from "@editor/config/lockedServer";
 
 interface SelfHostedLoginScreenProps {
   serverUrl: string;
@@ -98,12 +99,14 @@ export const SelfHostedLoginScreen: React.FC<SelfHostedLoginScreenProps> = ({
 
       <ErrorMessage error={displayError} />
 
-      <Text size="sm" mb="md">
-        {t("setup.login.connectingTo", "Connecting to:")}{" "}
-        <Text span fw="500" className={privateContentClassName}>
-          {serverUrl}
+      {!isServerLockedByBuild() && (
+        <Text size="sm" mb="md">
+          {t("setup.login.connectingTo", "Connecting to:")}{" "}
+          <Text span fw="500" className={privateContentClassName}>
+            {serverUrl}
+          </Text>
         </Text>
-      </Text>
+      )}
 
       {/* Show OAuth buttons if providers are available */}
       {enabledOAuthProviders && enabledOAuthProviders.length > 0 && (

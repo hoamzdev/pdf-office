@@ -21,6 +21,7 @@ import { fetch as tauriFetch } from "@tauri-apps/plugin-http";
 import { listen } from "@tauri-apps/api/event";
 import "@editor/auth/ui/auth.css";
 import { DisabledButtonWithTooltip } from "@editor/components/shared/DisabledButtonWithTooltip";
+import { isServerLockedByBuild } from "@editor/config/lockedServer";
 
 const getDefaultBackendUrl = (): string =>
   (import.meta.env.VITE_DESKTOP_BACKEND_URL || "").trim().replace(/\/+$/, "");
@@ -404,13 +405,18 @@ export const SetupWizard: React.FC<SetupWizardProps> = ({
               )}
             >
               <Text size="sm">
-                {t(
-                  "setup.selfhosted.unreachable.message",
-                  "Could not reach {{url}}. Check that the server is running and accessible.",
-                  {
-                    url: serverConfig?.url,
-                  },
-                )}
+                {isServerLockedByBuild()
+                  ? t(
+                      "setup.selfhosted.unreachable.messageHidden",
+                      "Could not reach the server. Check your connection and try again.",
+                    )
+                  : t(
+                      "setup.selfhosted.unreachable.message",
+                      "Could not reach {{url}}. Check that the server is running and accessible.",
+                      {
+                        url: serverConfig?.url,
+                      },
+                    )}
               </Text>
             </Alert>
             <Button
@@ -420,7 +426,7 @@ export const SetupWizard: React.FC<SetupWizardProps> = ({
             >
               {t("setup.selfhosted.unreachable.retry", "Retry")}
             </Button>
-            {lockConnectionMode ? (
+            {isServerLockedByBuild() ? null : lockConnectionMode ? (
               <DisabledButtonWithTooltip
                 tooltip={t(
                   "setup.selfhosted.changeServerLocked",
@@ -448,7 +454,7 @@ export const SetupWizard: React.FC<SetupWizardProps> = ({
                 )}
               </Button>
             )}
-            {!requireSignIn && (
+            {!requireSignIn && !isServerLockedByBuild() && (
               <Button
                 variant="tertiary"
                 accent="neutral"
@@ -480,7 +486,7 @@ export const SetupWizard: React.FC<SetupWizardProps> = ({
               loading={loading}
               error={error}
             />
-            {!requireSignIn && (
+            {!requireSignIn && !isServerLockedByBuild() && (
               <div
                 className="navigation-link-container"
                 style={{

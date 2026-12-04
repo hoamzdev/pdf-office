@@ -9,6 +9,7 @@ import { SetupWizard } from "@editor/components/SetupWizard";
 import WelcomeSlide from "@editor/components/onboarding/slides/WelcomeSlide";
 import { connectionModeService } from "@editor/services/connectionModeService";
 import { useBypassOnboarding } from "@editor/components/onboarding/useBypassOnboarding";
+import { isServerLockedByBuild } from "@editor/config/lockedServer";
 
 /** Bumped whenever the welcome copy changes materially: it means "has seen the current
  *  welcome", not "has launched before". The old key is left behind, not migrated. */
@@ -80,7 +81,7 @@ export function DesktopOnboardingModal() {
   // reconstructed on every render while the modal is open.
   const welcomeSlide = useMemo(() => WelcomeSlide(), []);
 
-  if (bypassOnboarding) return null;
+  if (isServerLockedByBuild() || bypassOnboarding) return null;
 
   if (!visible) return null;
 

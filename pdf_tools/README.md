@@ -139,7 +139,7 @@ MYSQL_PORT=3306
 BACKEND_PORT=8080
 SPRING_DATASOURCE_URL=jdbc:mysql://localhost:3306/pdfapp?connectionTimeZone=UTC
 FRONTEND_URL=http://localhost:5173
-CORS_ALLOWED_ORIGINS=http://localhost:5173
+CORS_ALLOWED_ORIGINS=http://localhost:5173,http://tauri.localhost,tauri://localhost
 GOOGLE_REDIRECT_URI=http://localhost:5173/login/oauth2/code/google
 AUTH_COOKIE_SECURE=false
 LIBREOFFICE_EXECUTABLE=soffice

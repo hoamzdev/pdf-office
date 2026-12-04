@@ -28,7 +28,7 @@ export function SignInModal() {
       }}
       size={520}
       centered
-      withCloseButton={false}
+      withCloseButton={!locked}
       closeOnClickOutside={!locked}
       closeOnEscape={!locked}
       padding={0}

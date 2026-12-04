@@ -4,9 +4,18 @@ on:
   workflow_dispatch:
     inputs:
       backend_url:
-        description: "Backend URL baked into the desktop installer"
+        description: "Backend URL baked into the desktop app (hidden from users)"
         required: true
-        default: "https://hvhofficepdf.com"
+        default: "http://localhost:8080"
+  push:
+    branches:
+      - master
+      - "dev/**"
+    paths:
+      - "frontend/**"
+      - ".github/workflows/build-desktop-windows.yml"
+    tags:
+      - "desktop-v*"
 
 jobs:
   build-windows:
@@ -14,6 +23,9 @@ jobs:
     defaults:
       run:
         working-directory: frontend
+    env:
+      BACKEND_URL_INPUT: ${{ inputs.backend_url || 'http://localhost:8080' }}
+      GOOGLE_DRIVE_DESKTOP_CLIENT_ID: ${{ secrets.VITE_GOOGLE_DRIVE_DESKTOP_CLIENT_ID || vars.VITE_GOOGLE_DRIVE_DESKTOP_CLIENT_ID || '' }}
 
     steps:
       - name: Checkout repository
@@ -40,10 +52,17 @@ jobs:
       - name: Configure desktop backend URL
         shell: bash
         run: |
-          echo "VITE_DESKTOP_BACKEND_URL=${{ inputs.backend_url }}" > .env.desktop.local
+          echo "VITE_DESKTOP_BACKEND_URL=${BACKEND_URL_INPUT}" > .env.desktop.local
+          echo "VITE_DESKTOP_LOCK_SERVER=true" >> .env.desktop.local
+          if [ -n "${GOOGLE_DRIVE_DESKTOP_CLIENT_ID}" ]; then
+            echo "VITE_GOOGLE_DRIVE_DESKTOP_CLIENT_ID=${GOOGLE_DRIVE_DESKTOP_CLIENT_ID}" >> .env.desktop.local
+            echo "Google Drive Desktop Client ID: configured"
+          else
+            echo "Google Drive Desktop Client ID: not set"
+          fi
 
       - name: Build Tauri Windows installer (.exe / .msi)
-        run: npm run desktop:build
+        run: npm run desktop:build -- --bundles nsis,msi
 
       - name: Upload Windows installer artifacts
         uses: actions/upload-artifact@v4

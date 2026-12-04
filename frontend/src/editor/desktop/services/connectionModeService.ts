@@ -3,6 +3,7 @@ import i18n from "i18next";
 import { fetch } from "@tauri-apps/plugin-http";
 import { endpointAvailabilityService } from "@editor/services/endpointAvailabilityService";
 import { selfHostedServerMonitor } from "@editor/services/selfHostedServerMonitor";
+import { LOCKED_SERVER_URL } from "@editor/config/lockedServer";
 
 export type ConnectionMode = "selfhosted" | "local";
 
@@ -139,6 +140,21 @@ export class ConnectionModeService {
         localFlag === null
       ) {
         config.mode = "local";
+      }
+
+      // Build-time lock: always use the baked-in server, never let the user change it.
+      // Enter Home directly (same view-only guest flow as web); sign-in is prompted on edit.
+      if (LOCKED_SERVER_URL) {
+        const savedUrl = config.server_config?.url?.replace(/\/+$/, "");
+        config.server_config =
+          config.server_config && savedUrl === LOCKED_SERVER_URL
+            ? config.server_config
+            : { url: LOCKED_SERVER_URL };
+        config.lock_connection_mode = true;
+        config.require_sign_in = false;
+        config.cloud_only = false;
+        config.mode = "selfhosted";
+        localStorage.removeItem(LOCAL_MODE_STORAGE_KEY);
       }
 
       this.currentConfig = config;
@@ -1245,6 +1261,9 @@ export class ConnectionModeService {
   }
 
   async isFirstLaunch(): Promise<boolean> {
+    if (LOCKED_SERVER_URL) {
+      return false;
+    }
     try {
       const result = await invoke<boolean>("is_first_launch");
       return result;

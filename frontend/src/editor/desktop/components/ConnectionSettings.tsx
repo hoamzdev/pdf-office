@@ -10,6 +10,7 @@ import { authService, UserInfo } from "@editor/services/authService";
 import { OPEN_SIGN_IN_EVENT } from "@editor/constants/signInEvents";
 import { useAuth } from "@editor/auth/UseSession";
 import { privateContentClassName } from "@editor/components/shared/privateContentClassName";
+import { isServerLockedByBuild } from "@editor/config/lockedServer";
 
 export const ConnectionSettings: React.FC = () => {
   const { t } = useTranslation();
@@ -60,7 +61,9 @@ export const ConnectionSettings: React.FC = () => {
         );
         await authService.logout();
       }
-      if (!config?.require_sign_in) await connectionModeService.switchToLocal();
+      if (!config?.require_sign_in && !isServerLockedByBuild()) {
+        await connectionModeService.switchToLocal();
+      }
 
       // Reload config
       const newConfig = await connectionModeService.getCurrentConfig();
@@ -115,14 +118,20 @@ export const ConnectionSettings: React.FC = () => {
 
           {config.mode === "selfhosted" && config.server_config && (
             <>
-              <div>
-                <Text size="sm" fw={500}>
-                  {t("settings.connection.server", "Server")}
-                </Text>
-                <Text size="sm" c="dimmed" className={privateContentClassName}>
-                  {config.server_config.url}
-                </Text>
-              </div>
+              {!isServerLockedByBuild() && (
+                <div>
+                  <Text size="sm" fw={500}>
+                    {t("settings.connection.server", "Server")}
+                  </Text>
+                  <Text
+                    size="sm"
+                    c="dimmed"
+                    className={privateContentClassName}
+                  >
+                    {config.server_config.url}
+                  </Text>
+                </div>
+              )}
 
                 {userInfo && (
                   <div>
@@ -143,7 +152,8 @@ export const ConnectionSettings: React.FC = () => {
             )}
 
           <Group mt="md">
-            {config.mode === "local" ? (
+            {config.mode === "local" ||
+            (isServerLockedByBuild() && !userInfo) ? (
               <Button onClick={handleSignIn} variant="secondary">
                 {t("settings.connection.signIn", "Sign In")}
               </Button>

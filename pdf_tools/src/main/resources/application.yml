@@ -76,7 +76,8 @@ app:
     access-token-ttl: ${JWT_ACCESS_TOKEN_TTL:15m}
     refresh-token-ttl: ${JWT_REFRESH_TOKEN_TTL:7d}
   cors:
-    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+    # http://tauri.localhost = desktop app (Windows build), tauri://localhost = desktop app (macOS/Linux, desktop:dev)
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://tauri.localhost,tauri://localhost}
   pdf:
     temp-directory: ${PDF_TEMP_DIRECTORY:${java.io.tmpdir}/pdf-tools}
     font-directories: ${PDF_FONT_DIRECTORIES:/usr/share/fonts}

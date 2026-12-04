@@ -97,7 +97,10 @@ pub async fn get_connection_config(
         mode,
         server_config,
         lock_connection_mode,
-        require_sign_in: true,
+        require_sign_in: store
+            .get(REQUIRE_SIGN_IN_KEY)
+            .and_then(|v| v.as_bool())
+            .unwrap_or(false),
         cloud_only: store
             .get(CLOUD_ONLY_KEY)
             .or_else(|| store.get("saas_only"))
