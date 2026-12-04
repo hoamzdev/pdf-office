@@ -2,7 +2,7 @@
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "HVH PDF Desktop Client",
   "mainBinaryName": "HVH-PDF-Client",
-  "version": "3.3.0",
+  "version": "1.0.0",
   "identifier": "hvh.pdf.local-client",
   "build": {
     "frontendDist": "../dist",
