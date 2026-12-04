@@ -101,8 +101,7 @@ const FullscreenToolList = ({
     const isSelected = selectedToolKey === id;
 
     const handleClick = () => {
-      if (!tool.component && !tool.link && id !== "read" && id !== "multiTool")
-        return;
+      if (!tool.component && !tool.link && id !== "read") return;
       if (tool.link) {
         window.open(tool.link, "_blank", "noopener,noreferrer");
         return;

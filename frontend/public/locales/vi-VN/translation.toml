@@ -2286,106 +2286,6 @@ textFields = "Trường văn bản"
 title_one = "Đã thêm {{count}} trường có thể điền"
 title_other = "Đã thêm {{count}} trường có thể điền"
 
-[automate]
-copyToSaved = "Sao chép vào Đã lưu"
-desc = "Xây dựng quy trình nhiều bước bằng cách xâu chuỗi các thao tác PDF. Lý tưởng cho tác vụ lặp lại."
-export = "Xuất"
-exportForFolderScanning = "Xuất cho quét thư mục"
-import = "Nhập"
-importPartialSuccess_one = "Đã nhập với {{count}} thao tác chưa được ánh xạ: {{ops}}"
-importPartialSuccess_other = "Đã nhập với {{count}} thao tác chưa được ánh xạ: {{ops}}"
-importSuccess = "Đã nhập tự động hóa: {{name}}"
-invalidStep = "Bước không hợp lệ"
-reviewTitle = "Kết quả tự động hóa"
-tags = "workflow,trình tự,tự động hóa,tự động,xử lý hàng loạt,pipeline,chuỗi,nhiều bước,lặp lại,đã lên lịch,tự động,xử lý nhiều,thao tác hàng loạt"
-title = "Tự động hóa"
-
-[automate.config]
-cancel = "Hủy"
-description = "Cấu hình cài đặt cho công cụ này. Các cài đặt sẽ được áp dụng khi tự động hóa chạy."
-noSettings = "Công cụ này không có cài đặt cấu hình."
-save = "Lưu cấu hình"
-title = "Cấu hình {{toolName}}"
-
-[automate.creation]
-createTitle = "Tạo tự động hóa"
-editTitle = "Chỉnh sửa tự động hóa"
-export = "Xuất"
-exportForFolderScanning = "Xuất cho quét thư mục"
-intro = "Tự động hóa chạy các công cụ tuần tự. Để bắt đầu, hãy thêm công cụ theo thứ tự bạn muốn chạy."
-save = "Lưu tự động hóa"
-
-[automate.creation.description]
-label = "Mô tả (tùy chọn)"
-placeholder = "Mô tả tự động hóa này làm gì..."
-
-[automate.creation.icon]
-label = "Biểu tượng"
-
-[automate.creation.name]
-label = "Tên tự động hóa"
-placeholder = "Tự động hóa của tôi"
-
-[automate.creation.tools]
-add = "Thêm một công cụ..."
-addTool = "Thêm công cụ"
-configure = "Cấu hình công cụ"
-notConfigured = "! Chưa cấu hình"
-remove = "Xóa công cụ"
-selected = "Công cụ đã chọn"
-selectTool = "Chọn một công cụ..."
-
-[automate.creation.unsavedChanges]
-cancel = "Hủy"
-confirm = "Quay lại"
-message = "Bạn có thay đổi chưa lưu. Bạn có chắc muốn quay lại? Mọi thay đổi sẽ bị mất."
-title = "Thay đổi chưa lưu"
-
-[automate.entryMenu]
-label = "Mở menu cho {{title}}"
-
-[automate.importModal]
-cancel = "Hủy"
-confirm = "Nhập"
-detectedAutomation = "JSON Tự động hóa"
-detectedFolderScan = "JSON Quét thư mục"
-dropHint = "Thả JSON vào đây hoặc nhấp để chọn một tệp"
-dropSubhint = "Chấp nhận cả cấu hình Tự động hóa và Quét thư mục"
-dropzoneAriaLabel = "Thả một tệp JSON tự động hóa vào đây"
-intro = "Thả một tệp JSON hoặc dán nội dung của nó bên dưới. Định dạng (Tự động hóa hoặc Quét thư mục) được phát hiện tự động."
-opCount_one = "{{count}} thao tác"
-opCount_other = "{{count}} thao tác"
-parseError = "Không thể phân tích cú pháp: {{message}}"
-pasteLabel = "Hoặc dán JSON"
-pastePlaceholder = "Dán JSON tự động hóa của bạn vào đây…"
-title = "Nhập tự động hóa"
-unresolved = "Chưa ánh xạ: {{ops}}"
-
-[automate.run]
-progress = "Tiến trình: {{current}}/{{total}}"
-title = "Chạy tự động hóa"
-
-[automate.selection]
-title = "Chọn tự động hóa"
-
-[automate.selection.createNew]
-title = "Tạo tự động hóa mới"
-
-[automate.selection.saved]
-title = "Đã lưu"
-
-[automate.selection.suggested]
-title = "Đề xuất"
-
-[automate.sequence]
-finish = "Hoàn tất"
-run = "Chạy tự động hóa"
-running = "Đang chạy tự động hóa..."
-signInToRun = "Đăng nhập để chạy tự động hóa."
-steps_one = "{{count}} bước"
-steps_other = "{{count}} bước"
-unnamed = "Tự động hóa chưa đặt tên"
-
 [automation.suggested]
 emailPreparation = "Chuẩn bị email"
 emailPreparationDesc = "Tối ưu hóa PDF để gửi email bằng cách nén tệp, tách tài liệu lớn thành các phần 20MB để tương thích email, và xóa siêu dữ liệu để bảo vệ quyền riêng tư."
@@ -4405,92 +4305,6 @@ selectOption = "Chọn một tùy chọn"
 edit = "Sửa"
 editSecretValue = "Sửa giá trị bí mật"
 
-[editTableOfContents]
-submit = "Áp dụng mục lục"
-tags = "bookmark,nội dung,chỉnh sửa,mục lục,TOC,dàn ý,điều hướng,chương,phần,thêm bookmark,chỉnh sửa bookmark,dàn ý PDF"
-workbenchLabel = "Không gian làm việc dàn ý"
-
-[editTableOfContents.actions]
-clipboardUnavailable = "Trình duyệt này không cho phép truy cập bộ nhớ tạm."
-export = "Xuất dấu trang"
-exportClipboard = "Sao chép JSON vào bộ nhớ tạm"
-exportJson = "Tải JSON"
-importClipboard = "Dán JSON từ bộ nhớ tạm"
-importJson = "Nhập JSON"
-loadFromPdf = "Tải từ PDF đã chọn"
-noFile = "Chọn một PDF để trích xuất dấu trang hiện có."
-selectedFile = "Đã tải từ {{file}}"
-source = "Tải dấu trang"
-
-[editTableOfContents.editor]
-addTopLevel = "Thêm dấu trang cấp cao"
-childBadge = "Con"
-confirmRemove = "Xóa dấu trang này và tất cả mục con?"
-defaultChildTitle = "Dấu trang con"
-defaultSiblingTitle = "Dấu trang mới"
-defaultTitle = "Dấu trang mới"
-description = "Thêm, lồng và sắp xếp lại dấu trang để tạo đề cương PDF."
-heading = "Trình chỉnh sửa dấu trang"
-pagePreview = "Trang {{page}}"
-untitled = "Dấu trang không tiêu đề"
-
-[editTableOfContents.editor.actions]
-addChild = "Thêm dấu trang con"
-addSibling = "Thêm dấu trang cùng cấp"
-remove = "Xóa dấu trang"
-toggle = "Đóng/mở mục con"
-
-[editTableOfContents.editor.empty]
-action = "Thêm dấu trang đầu tiên"
-description = "Nhập dấu trang hiện có hoặc bắt đầu bằng cách thêm mục đầu tiên."
-title = "Chưa có dấu trang"
-
-[editTableOfContents.editor.field]
-page = "Số trang đích"
-title = "Tiêu đề dấu trang"
-
-[editTableOfContents.error]
-failed = "Không thể cập nhật mục lục"
-
-[editTableOfContents.info]
-line1 = "Mỗi dấu trang cần một tiêu đề mô tả và trang sẽ mở."
-line2 = "Dùng dấu trang con để tạo phân cấp cho chương, mục, hoặc tiểu mục."
-line3 = "Nhập dấu trang từ PDF đã chọn hoặc từ tệp JSON để tiết kiệm thời gian."
-
-[editTableOfContents.messages]
-copied = "Đã sao chép vào bộ nhớ tạm"
-copiedBody = "Đã sao chép JSON dấu trang thành công."
-copyFailed = "Sao chép thất bại"
-exported = "Sẵn sàng tải JSON"
-imported = "Đã nhập dấu trang"
-importedBody = "Đề cương JSON của bạn đã thay thế nội dung hiện tại."
-importedClipboard = "Dữ liệu bộ nhớ tạm đã thay thế danh sách dấu trang hiện tại."
-invalidJson = "Cấu trúc JSON không hợp lệ"
-invalidJsonBody = "Vui lòng cung cấp tệp JSON dấu trang hợp lệ và thử lại."
-loadedBody = "Dấu trang hiện có từ PDF đã được tải vào trình chỉnh sửa."
-loadedTitle = "Đã trích xuất dấu trang"
-loadFailed = "Không thể trích xuất dấu trang từ PDF đã chọn."
-noBookmarks = "Không tìm thấy dấu trang trong PDF đã chọn."
-
-[editTableOfContents.results]
-subtitle = "Tải tệp đã xử lý hoặc hoàn tác thao tác bên dưới."
-title = "PDF đã cập nhật kèm dấu trang"
-
-[editTableOfContents.settings]
-replaceExisting = "Thay thế dấu trang hiện có (bỏ chọn để nối thêm)"
-replaceExistingHint = "Khi tắt, đề cương mới sẽ được nối thêm sau các dấu trang hiện tại."
-title = "Dấu trang & đề cương"
-
-[editTableOfContents.workbench]
-changeFile = "Đổi PDF"
-filePrompt = "Chọn một PDF từ thư viện hoặc tải lên tệp mới để bắt đầu."
-selectFile = "Chọn PDF"
-subtitle = "Nhập dấu trang, tạo phân cấp và áp dụng đề cương mà không cần các bảng bên chật chội."
-
-[editTableOfContents.workbench.empty]
-description = "Chọn công cụ Chỉnh sửa Mục lục để tải không gian làm việc."
-title = "Mở công cụ để bắt đầu chỉnh sửa"
-
 [encryptedPdfUnlock]
 actionIgnored = "Đã bỏ qua hạn chế {{action}}"
 actionUnlocked = "Đã mở khóa {{action}} cho phiên này"
@@ -4716,8 +4530,6 @@ storageUsed = "Dung lượng đã dùng"
 title = "Tải tệp PDF lên"
 unsupported = "Không được hỗ trợ"
 unzip = "Giải nén"
-updateOnServer = "Cập nhật trên Máy chủ"
-uploadToServer = "Tải lên Máy chủ"
 versionHistory = "Lịch sử phiên bản"
 
 [filePicker]
@@ -4740,7 +4552,7 @@ limit = "Chọn tối đa {{count}} tệp."
 selectedLimit = "Đã chọn {{count}} trên {{limit}}"
 selectVersion = "Chọn phiên bản {{version}}"
 sources = "Nguồn tệp"
-subtitle = "Chọn từ thư viện của bạn hoặc thêm nội dung mới."
+subtitle = "Chọn tệp gần đây hoặc thêm nội dung mới."
 title = "Thêm tệp"
 unsupported = "Loại tệp này không được công cụ đã chọn hỗ trợ."
 
@@ -4814,9 +4626,6 @@ duplicate = "Nhân bản"
 moreActions = "Thêm hành động"
 openInViewer = "Mở trong trình xem"
 rename = "Đổi tên"
-savedToServer = "Đã lưu lên server"
-updateOnServer = "Cập nhật trên server"
-uploadToServer = "Tải lên server"
 versionHistory = "Lịch sử phiên bản"
 
 [fileSidebar.groupsModal]
@@ -4834,13 +4643,9 @@ save = "Đổi tên"
 title = "Đổi tên tệp"
 
 [filesPage]
-addedToLibrary = "Đã thêm vào thư viện HVH PDF"
-addingToLibrary = "Đang thêm vào thư viện HVH PDF…"
-addToLibrary = "Thêm vào thư viện HVH PDF…"
-addToLibraryFailed = "Không thể thêm một số tệp"
 addToWorkspace = "Thêm vào không gian làm việc"
 addToWorkspaceCount = "Thêm {{count}} vào không gian làm việc"
-allFiles = "Thư viện HVH PDF"
+allFiles = "Tệp cục bộ"
 back = "Quay lại"
 backToFolder = "Quay lại {{folder}}"
 backToMyFiles = "Quay lại Thư viện tệp"
@@ -4868,7 +4673,7 @@ deleteFolderContents_one = "Đồng thời xóa {{count}} tệp bên trong thư 
 deleteFolderContents_other = "Đồng thời xóa {{count}} tệp bên trong thư mục"
 deleteFolderContentsWarning = "Các tệp sẽ bị xóa vĩnh viễn và không thể phục hồi."
 deleteFolderError = "Không thể xóa thư mục. Hãy thử lại."
-deleteFolderKeepHint = "Các tệp bên trong sẽ được chuyển vào thư viện HVH PDF."
+deleteFolderKeepHint = "Các tệp bên trong vẫn được giữ trong Gần đây."
 deleteFolderTitle = "Xóa thư mục?"
 deselectAll = "Bỏ chọn"
 details = "Chi tiết"
@@ -4906,7 +4711,7 @@ moveSkippedRemote_other = "Không thể di chuyển {{count}} tệp trên server
 moveTo = "Di chuyển đến…"
 newFolder = "Thư mục mới"
 newFolderStorageDisabled = "Lưu trữ thư mục trên server chưa được bật."
-newFolderTabUnavailable = "Chuyển sang thư viện HVH PDF để tạo thư mục."
+newFolderTabUnavailable = "Mở một thư mục cục bộ để tạo thư mục con."
 offlineNoFolderEdits = "Đồng bộ thư mục trên máy chủ không khả dụng - thay đổi thư mục bị vô hiệu. Kiểm tra đăng nhập và cấu hình lưu trữ."
 open = "Mở"
 openVersionInWorkspace = "Mở trong không gian làm việc"
@@ -4921,8 +4726,6 @@ rename = "Đổi tên"
 renamed = "Đã đổi tên"
 renameFolder = "Đổi tên thư mục"
 save = "Lưu"
-saveToServer = "Lưu lên máy chủ"
-saveToServerDisabledHint = "Lưu lên máy chủ chưa được bật trên máy chủ này. Hãy yêu cầu quản trị viên bật nó."
 selectAll = "Chọn tất cả"
 selectedCount = "Đã chọn {{count}}"
 selectedFile = "{{name}}, đã chọn"
@@ -5317,92 +5120,6 @@ skippedEdits_other = "Không thể áp dụng {{count}} thay đổi:"
 skippedEditsTruncated = "Còn {{count}} mục khác không được liệt kê."
 unsavedChanges = "Thay đổi chưa lưu"
 
-[formFill.create]
-empty = "Chưa vẽ trường nào."
-goToField = "Đi tới trường này"
-hint = "Chọn loại trường, sau đó vẽ nó trên trang."
-placing = "Vẽ trường {{type}} trên trang. Nhấn Esc để dừng."
-preview = "Giữ để xem trước"
-previewHelp = "Giữ để xem các trường sẽ trông như thế nào sau khi được thêm, không có đường viền chỉnh sửa."
-removeField = "Xóa trường"
-
-[formFill.editor]
-action = "Hành động của nút"
-actionHelp = "Điều nút sẽ thực hiện khi được bấm."
-actionNone = "Không có"
-actionPrint = "In"
-actionReset = "Đặt lại biểu mẫu"
-actionSubmit = "Gửi đến URL"
-actionUri = "Mở URL"
-actionUrl = "URL"
-actionUrlHelp = "Địa chỉ mà nút mở hoặc gửi đến."
-addOption = "Thêm lựa chọn"
-caption = "Chú thích nút"
-captionHelp = "Văn bản được in trên mặt nút."
-defaultValue = "Giá trị mặc định"
-defaultValueHelp = "Nội dung trường có trước khi có người điền vào. Để trống nếu muốn trường trống."
-fontSize = "Cỡ chữ"
-fontSizeHelp = "Kích thước văn bản bên trong trường. Để trống để trình đọc tự điều chỉnh cho vừa."
-label = "Nhãn"
-labelHelp = "Nội dung hiển thị cho người điền biểu mẫu. Để trống để dùng tên trường."
-maxLength = "Độ dài tối đa (comb)"
-maxLengthHelp = "Giới hạn số ký tự có thể nhập, được vẽ thành các ô cách đều nhau."
-multiline = "Nhiều dòng"
-multilineHelp = "Cho phép nhiều hơn một dòng văn bản và tự xuống dòng ở cạnh trường."
-multiSelect = "Cho phép chọn nhiều"
-multiSelectHelp = "Cho phép chọn nhiều hơn một lựa chọn cùng lúc."
-name = "Tên trường"
-nameHelp = "Tên nội bộ của trường. Được dùng khi xuất dữ liệu hoặc điền biểu mẫu từ hệ thống khác, vì vậy hãy giữ tên này duy nhất và không có khoảng trắng."
-optionGap = "Khoảng cách lựa chọn"
-optionGapHelp = "Khoảng cách giữa các nút, tính bằng điểm. Để trống để dàn đều chúng xuống trong khung."
-optionPlaceholder = "Lựa chọn {{n}}"
-options = "Lựa chọn"
-optionsEmpty = "Thêm ít nhất một lựa chọn."
-optionsHelp = "Các lựa chọn được cung cấp trong danh sách. Mỗi lựa chọn được lưu đúng như đã nhập, vì vậy hãy giữ chúng ngắn gọn và khác biệt."
-optionSize = "Kích thước lựa chọn"
-optionSizeHelp = "Chiều rộng và chiều cao của mỗi nút, tính bằng điểm. Để trống để khớp chúng với khung bạn đã vẽ."
-readOnly = "Chỉ đọc"
-readOnlyHelp = "Hiển thị một giá trị nhưng không cho phép bất kỳ ai chỉnh sửa."
-removeOption = "Xóa lựa chọn"
-required = "Bắt buộc"
-requiredHelp = "Không thể gửi biểu mẫu cho đến khi trường này được điền."
-signatureNote = "Chỉ là chỗ giữ chỗ - bạn không ký tại đây. Nó đánh dấu vị trí cần chữ ký để trình ký PDF (Adobe Acrobat, dịch vụ ký, v.v.) đặt chữ ký vào vị trí này khi tài liệu được ký."
-tooltip = "Chú giải"
-tooltipHelp = "Gợi ý hiển thị khi ai đó di chuột lên trường trong trình đọc PDF."
-type = "Loại"
-typeHelp = "Đây là loại trường nào. Thay đổi loại sẽ tạo lại trường, nên giá trị hiện tại sẽ không được giữ lại."
-
-[formFill.fieldTypes]
-button = "Nút"
-checkbox = "Ô chọn"
-combobox = "Danh sách thả xuống"
-listbox = "Hộp danh sách"
-radio = "Radio"
-radioGroup = "Nhóm radio"
-signature = "Chữ ký"
-text = "Văn bản"
-
-[formFill.mode]
-create = "Tạo"
-fill = "Điền"
-label = "Chế độ trình chỉnh sửa biểu mẫu"
-modify = "Sửa đổi"
-
-[formFill.modify]
-commit = "Lưu {{count}} thay đổi"
-delete = "Xóa"
-empty = "PDF này chưa có trường biểu mẫu nào."
-groupSizeHint = "Sử dụng kích thước lựa chọn"
-hint = "Chọn một trường để chỉnh sửa thuộc tính, kéo nó trên trang hoặc xóa nó."
-restore = "Khôi phục"
-
-[formFill.sidebar]
-close = "Đóng thanh bên"
-empty = "Không tìm thấy trường biểu mẫu nào trong PDF này"
-loading = "Đang tải các trường biểu mẫu..."
-pageNumber = "Trang {{page}}"
-title = "Trường biểu mẫu"
-
 [getPdfInfo]
 downloadJson = "Tải xuống JSON"
 downloads = "Tải xuống"
@@ -5630,11 +5347,6 @@ tags = "biểu mẫu,phát hiện,có thể điền,acroform,tự động phát 
 title = "Tự động phát hiện biểu mẫu"
 unavailable = "Cần mô hình phát hiện AI, nhưng mô hình này chưa được cài đặt trên máy chủ này. Quản trị viên có thể thêm trong Cài đặt > Tính năng > AI Form Detection."
 
-[home.automate]
-desc = "Xây dựng quy trình nhiều bước bằng cách xâu chuỗi các thao tác PDF. Lý tưởng cho các tác vụ lặp lại."
-tags = "workflow,chuỗi,tự động hóa,tự động,xử lý hàng loạt,xử lý batch,pipeline,chuỗi,nhiều bước,lặp lại,đã lên lịch,tự động,xử lý nhiều,thao tác hàng loạt"
-title = "Tự động hóa"
-
 [home.autoRename]
 desc = "Tự động đổi tên tệp PDF dựa trên tiêu đề được phát hiện"
 tags = "tự động phát hiện,dựa trên đầu trang,sắp xếp,gắn nhãn lại,tự động đổi tên,đổi tên tự động,đổi tên thông minh,đổi tên theo nội dung,tên tệp,đặt tên tệp,phát hiện tiêu đề"
@@ -5658,20 +5370,10 @@ desc = "Tạo booklet với thứ tự trang chuẩn và bố cục nhiều tran
 tags = "sổ tay,in,đóng gáy,bình trang,in sổ tay,khâu gáy,gấp,tờ rơi,tập quảng cáo,in booklet,duplex,in hai mặt,signature,bố cục sách,bình trang,bố cục in"
 title = "Dàn trang Booklet"
 
-[home.certSign]
-desc = "Ký PDF bằng Chứng chỉ/Khóa (PEM/P12)"
-tags = "xác thực,PEM,P12,chính thức,mã hóa,ký,chứng chỉ,PKCS12,JKS,máy chủ,thủ công,tự động,chứng chỉ số,chữ ký chứng chỉ,PKI,chữ ký mật mã,chữ ký đáng tin cậy"
-title = "Ký bằng chứng chỉ"
-
 [home.changeMetadata]
 desc = "Thay đổi/Xóa/Thêm metadata từ tài liệu PDF"
 tags = "chỉnh sửa,sửa đổi,cập nhật,metadata,thuộc tính,thuộc tính tài liệu,tác giả,tiêu đề,chủ đề,từ khóa,người tạo,nhà sản xuất,thông tin,thông tin tài liệu,thuộc tính tệp"
 title = "Thay đổi Metadata"
-
-[home.changePermissions]
-desc = "Thay đổi hạn chế và quyền của tài liệu"
-tags = "quyền,hạn chế,quyền hạn,kiểm soát truy cập,cho phép,từ chối,in,sao chép,chỉnh sửa,sửa quyền,cài đặt bảo mật,quyền người dùng"
-title = "Thay đổi quyền"
 
 [home.classify]
 desc = "Xác định đây là loại tài liệu nào và gắn thẻ cho nó."
@@ -5722,11 +5424,6 @@ desc = "Liên kết tới hướng dẫn SSO"
 tags = "SSO,single sign-on,xác thực,SAML,OAuth,OIDC,login,doanh nghiệp,nhà cung cấp danh tính,IdP"
 title = "Hướng dẫn SSO"
 
-[home.editTableOfContents]
-desc = "Thêm hoặc chỉnh sửa dấu trang và mục lục trong tài liệu PDF"
-tags = "dấu trang,mục lục,chỉnh sửa,bảng mục lục,TOC,dàn ý,điều hướng,chương,phần,thêm dấu trang,chỉnh sửa dấu trang,dàn ý PDF"
-title = "Chỉnh sửa Mục lục"
-
 [home.extractImages]
 desc = "Trích xuất tất cả hình ảnh từ PDF và lưu chúng vào tệp zip"
 tags = "kéo,lưu,xuất,trích xuất hình ảnh,lấy hình ảnh,lưu hình ảnh,xuất hình ảnh,trích xuất ảnh,trích xuất hình,kéo hình ảnh,tải xuống hình ảnh,rip hình ảnh,trích xuất đồ họa,lưu ảnh"
@@ -5741,10 +5438,6 @@ title = "Trích xuất trang"
 desc = "Xóa tất cả các phần tử tương tác và biểu mẫu từ PDF"
 tags = "đơn giản hóa,xóa,tương tác,làm phẳng,làm phẳng biểu mẫu,xóa trường biểu mẫu,làm tĩnh,hoàn tất biểu mẫu,khóa biểu mẫu,tắt chỉnh sửa,chuyển đổi thành hình ảnh,không thể chỉnh sửa"
 title = "Làm phẳng"
-
-[home.formFill]
-desc = "Điền, tạo, chỉnh sửa và xóa các trường biểu mẫu PDF bằng trình chỉnh sửa trực quan"
-title = "Trình chỉnh sửa biểu mẫu"
 
 [home.getPdfInfo]
 desc = "Lấy bất kỳ và tất cả thông tin có thể về PDF"
@@ -5769,11 +5462,6 @@ toolsSlide = "Bảng chọn công cụ"
 viewSwitcher = "Chuyển chế độ xem không gian làm việc"
 workbenchSlide = "Bảng không gian làm việc"
 workspace = "Không gian làm việc"
-
-[home.multiTool]
-desc = "Ghép nối, Xoay, Sắp xếp lại và Xóa trang"
-tags = "nhiều,công cụ,multi-tool,tất cả trong một,dao Thụy Sĩ,trình sắp xếp trang,trình chỉnh sửa trang,chỉnh sửa trang,quản lý trang,sắp xếp,tổ chức lại"
-title = "Đa công cụ PDF"
 
 [home.ocr]
 desc = "Dọn dẹp bản quét và phát hiện văn bản từ hình ảnh trong PDF và thêm lại dưới dạng văn bản."
@@ -5809,11 +5497,6 @@ desc = "Xem và chú thích PDF. Tô sáng văn bản, vẽ hoặc chèn bình l
 tags = "xem,mở,hiển thị,đọc,trình xem,trình xem PDF,trình đọc PDF,mở PDF,xem PDF,hiển thị PDF,xem trước,duyệt"
 title = "Đọc"
 
-[home.redact]
-desc = "Che/xóa (bôi đen) PDF dựa trên văn bản đã chọn, hình dạng đã vẽ và/hoặc trang đã chọn"
-tags = "kiểm duyệt,bôi đen,ẩn,redact,redaction,bôi đen,che,xóa dữ liệu nhạy cảm,ẩn văn bản,quyền riêng tư,bảo mật,GDPR,PII,dữ liệu nhạy cảm,xóa vĩnh viễn,che phủ,redaction pháp lý"
-title = "Che nội dung"
-
 [home.removeAnnotations]
 desc = "Xóa tất cả các bình luận/chú thích khỏi PDF"
 tags = "xóa,làm sạch,loại bỏ,xóa chú thích,xóa bình luận,xóa bình luận,xóa đánh dấu,xóa tô sáng,làm sạch chú thích,loại bỏ bình luận,xóa ghi chú,xóa đánh dấu,xóa sạch bình luận"
@@ -5848,11 +5531,6 @@ title = "Xóa mật khẩu"
 desc = "Sắp xếp lại, nhân bản hoặc xóa trang PDF bằng thao tác kéo thả trực quan."
 tags = "sắp xếp lại,đổi thứ tự,sắp xếp,tổ chức lại,di chuyển trang,thứ tự trang,sắp xếp trang,sắp đặt trang,xáo trộn,đánh lại thứ tự"
 title = "Sắp xếp lại Trang"
-
-[home.repair]
-desc = "Cố gắng sửa chữa PDF bị hỏng/lỗi"
-tags = "sửa,khôi phục,sửa chữa,sửa PDF,sửa bị hỏng,sửa bị lỗi,sửa chữa PDF,sửa chữa tệp lỗi,PDF bị hỏng,PDF lỗi,PDF bị hư,khôi phục,sửa lỗi,PDF không mở được,không thể mở PDF,lỗi PDF,khắc phục sự cố,khôi phục PDF,xây dựng lại,bị lỗi"
-title = "Sửa chữa"
 
 [home.replaceColor]
 desc = "Thay thế hoặc đảo ngược màu trong tài liệu PDF"
@@ -6209,10 +5887,6 @@ instructionsNoConvert = "Quét bằng camera điện thoại để tải tệp l
 pollingError = "Lỗi kiểm tra tệp"
 sessionCreateError = "Không thể tạo phiên"
 title = "Tải lên từ Di động"
-
-[multiTool]
-tags = "Đa công cụ,Đa thao tác,Giao diện người dùng,nhấp kéo,phía trước,phía máy khách,tương tác,có thể tương tác,di chuyển"
-title = "Công cụ đa năng PDF"
 
 [navFooter]
 openEditor = "Mở PDF Editor"
@@ -11199,118 +10873,6 @@ search = "Tìm trong tài liệu"
 switchDocument = "Chuyển tài liệu"
 thumbnails = "Trang"
 
-[redact]
-submit = "Manual Redaction"
-tags = "Che,Ẩn,bôi đen,đen,bút đánh dấu,ẩn,tự động che,che thủ công"
-title = "Che nội dung"
-
-[redact.auto]
-caseSensitiveLabel = "Khớp phân biệt chữ hoa/thường"
-colorLabel = "Màu hộp"
-convertPDFToImageLabel = "Chuyển PDF thành PDF-Image"
-customPaddingLabel = "Đệm bổ sung tùy chỉnh"
-useRegexLabel = "Dùng Regex"
-wholeWordSearchLabel = "Tìm cả từ"
-
-[redact.auto.settings]
-advancedTitle = "Nâng cao"
-title = "Thiết lập che"
-
-[redact.auto.wordsToRedact]
-add = "Thêm"
-examples = "Ví dụ: Confidential, Top-Secret"
-placeholder = "Nhập một từ"
-title = "Từ cần che"
-
-[redact.error]
-failed = "Đã xảy ra lỗi khi che thông tin trong PDF."
-
-[redact.manual]
-apply = "Áp dụng"
-applyWarning = "⚠️ Áp dụng vĩnh viễn, không thể hoàn tác và dữ liệu bên dưới sẽ bị xóa"
-colorLabel = "Màu che"
-controlsTitle = "Điều khiển bôi đen thủ công"
-instructions = "Chọn văn bản hoặc vẽ vùng trên PDF để đánh dấu nội dung cần bôi đen."
-notImplemented = "Giao diện che nội dung thủ công sẽ có tại đây khi được triển khai."
-title = "Công cụ bôi đen"
-
-[redact.modeSelector]
-automatic = "Tự động"
-automaticDisabledTooltip = "Chọn tệp trong trình quản lý tệp để bôi đen nhiều tệp cùng lúc"
-manual = "Thủ công"
-mode = "Chế độ"
-title = "Phương thức che"
-
-[redact.tooltip.advanced.caseSensitive]
-text = "Chỉ khớp văn bản có cùng kiểu chữ hoa/thường. Khi bật, 'Secret' sẽ không khớp với 'SECRET', và [A-Z] trong regex chỉ khớp với chữ hoa."
-title = "Khớp phân biệt chữ hoa/thường"
-
-[redact.tooltip.advanced.color]
-text = "Tùy chỉnh giao diện các hộp che. Màu đen là tiêu chuẩn, nhưng bạn có thể chọn màu bất kỳ. Đệm thêm khoảng trống quanh văn bản tìm thấy."
-title = "Màu hộp & đệm"
-
-[redact.tooltip.advanced.convert]
-text = "Chuyển PDF thành PDF dựa trên ảnh sau khi che. Điều này đảm bảo văn bản phía sau hộp che được xóa hoàn toàn và không thể khôi phục."
-title = "Chuyển sang PDF-Image"
-
-[redact.tooltip.advanced.header]
-title = "Thiết lập che nâng cao"
-
-[redact.tooltip.advanced.regex]
-bullet1 = "Ví dụ: \\d{4}-\\d{2}-\\d{2} để khớp mọi ngày theo định dạng YYYY-MM-DD"
-bullet2 = "Sử dụng cẩn trọng - hãy thử nghiệm kỹ"
-text = "Bật biểu thức chính quy để khớp mẫu nâng cao. Hữu ích để tìm số điện thoại, email hoặc mẫu phức tạp."
-title = "Dùng Regex"
-
-[redact.tooltip.advanced.wholeWord]
-text = "Chỉ khớp các từ hoàn chỉnh, không khớp một phần. 'John' sẽ không khớp 'Johnson' khi bật tùy chọn này."
-title = "Tìm cả từ"
-
-[redact.tooltip.manual.apply]
-bullet1 = "Đánh dấu bao nhiêu vùng tùy ý trước khi áp dụng"
-bullet2 = "Tất cả bôi đen đang chờ sẽ được áp dụng cùng lúc"
-bullet3 = "Không thể hoàn tác sau khi áp dụng bôi đen"
-text = "Sau khi đánh dấu nội dung, nhấp 'Áp dụng' để bôi đen vĩnh viễn tất cả vùng đã đánh dấu. Số đang chờ cho biết có bao nhiêu bôi đen sẵn sàng áp dụng."
-title = "Áp dụng bôi đen"
-
-[redact.tooltip.manual.header]
-title = "Điều khiển bôi đen thủ công"
-
-[redact.tooltip.manual.markArea]
-text = "Vẽ các vùng hình chữ nhật trên PDF để đánh dấu khu vực cần bôi đen. Hữu ích để bôi đen hình ảnh, chữ ký, hoặc hình dạng không đều."
-title = "Công cụ đánh dấu vùng"
-
-[redact.tooltip.manual.markText]
-text = "Chọn văn bản trực tiếp trên PDF để đánh dấu bôi đen. Nhấp và kéo để tô sáng phần văn bản bạn muốn bôi đen."
-title = "Công cụ đánh dấu văn bản"
-
-[redact.tooltip.mode.automatic]
-text = "Tự động tìm và che văn bản được chỉ định trên toàn bộ tài liệu. Hoàn hảo để xóa thông tin nhạy cảm lặp lại như tên, địa chỉ hoặc dấu mật."
-title = "Che tự động"
-
-[redact.tooltip.mode.header]
-title = "Phương thức che"
-
-[redact.tooltip.mode.manual]
-text = "Nhấp và kéo để tự chọn vùng cần che. Cho bạn quyền kiểm soát chính xác nội dung được che. (Sắp có)"
-title = "Che thủ công"
-
-[redact.tooltip.words]
-bullet1 = "Thêm từng từ một"
-bullet2 = "Nhấn Enter hoặc bấm 'Thêm nữa' để thêm"
-bullet3 = "Bấm × để xóa từ"
-
-[redact.tooltip.words.description]
-text = "Nhập các từ hoặc cụm từ để tìm và che trong tài liệu của bạn. Mỗi từ sẽ được tìm riêng."
-title = "Khớp văn bản"
-
-[redact.tooltip.words.examples]
-text = "Các từ thường che gồm: thông tin ngân hàng, địa chỉ email hoặc tên cụ thể."
-title = "Ví dụ thường gặp"
-
-[redact.tooltip.words.header]
-title = "Từ cần che"
-
 [releases]
 title = "Ghi chú phát hành"
 
@@ -11478,18 +11040,6 @@ title = "Đã sắp xếp lại trang"
 
 [reorganizePages.settings]
 title = "Cài đặt"
-
-[repair]
-description = "Công cụ này sẽ cố gắng sửa tệp PDF bị hỏng hoặc lỗi. Không cần cài đặt bổ sung."
-submit = "Sửa chữa"
-tags = "sửa,khôi phục,sửa chữa,phục hồi"
-title = "Sửa chữa"
-
-[repair.error]
-failed = "Đã xảy ra lỗi khi sửa PDF."
-
-[repair.results]
-title = "Kết quả sửa chữa"
 
 [replace-color]
 submit = "Thay thế"

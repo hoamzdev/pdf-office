@@ -109,11 +109,19 @@ Desktop dùng Client ID loại Desktop app riêng. Client ID web, API key và Ap
 Giữ các API đã bật và thêm Gmail test vào Audience nếu project đang ở Testing.
 
 Khởi động lại `npm run desktop:dev`, hoặc build lại app sau khi sửa biến môi trường.
-Khi mở/chọn file, app khởi chạy Google Picker trong **trình duyệt hệ thống**, rồi
+Desktop xin từng quyền riêng: kết nối/duyệt/tải xuống dùng `drive.readonly`,
+tải lên dùng `drive.file`. Quyền tải lên chỉ được yêu cầu khi người dùng lưu file;
+token đọc và lưu được quản lý riêng, không gộp hai scope trong yêu cầu OAuth.
+Sau khi cập nhật từ bản xin gộp quyền, cần kết nối lại Drive một lần.
+`drive.readonly` vẫn là quyền hạn chế của Google; nếu project chưa được xác minh
+cho quyền này, Google vẫn có thể hiển thị cảnh báo ứng dụng chưa xác minh.
+
+Khi mở/chọn file bằng Picker, app khởi chạy Google Picker trong **trình duyệt hệ thống**, rồi
 nhận mã OAuth và các file ID qua callback `127.0.0.1` trên cổng ngẫu nhiên.
 Luồng dùng PKCE và kiểm tra `state`; không cần đăng ký redirect URI hoặc
 JavaScript origin Tauri. Native HTTP đảm nhiệm tải/lưu file để tránh giới hạn CORS
-của webview. Token chỉ ở trong bộ nhớ phiên chạy, không lưu refresh token.
+của webview. Phiên đọc và lưu được giữ trong local storage, bao gồm refresh token
+nếu Google cấp; ngắt kết nối xóa cả hai phiên và gửi yêu cầu thu hồi quyền.
 Chế độ **chỉ xử lý trên thiết bị** ẩn các thao tác Drive.
 
 Tham khảo [Google Picker cho desktop](https://developers.google.com/workspace/drive/picker/guides/desktop-mobile-picker)

@@ -24,8 +24,6 @@ import {
 import { fileStorage } from "@editor/services/fileStorage";
 import { writeIntoMount } from "@editor/services/mountWrites";
 import { folderSyncService } from "@editor/services/folderSyncService";
-import { uploadHistoryChain } from "@editor/services/serverStorageUpload";
-import { reconcileServerFiles } from "@editor/services/fileSyncService";
 import { pruneMissingRecentFiles } from "@editor/services/pruneMissingRecentFiles";
 import {
   deleteServerFile,
@@ -41,8 +39,6 @@ import { useCoalescedCallback } from "@editor/hooks/useCoalescedCallback";
 import { useFolders } from "@editor/contexts/FolderContext";
 import { getFileOrigin } from "@editor/components/filesPage/fileOrigin";
 import { useRoutedLibraryViewState } from "@editor/components/filesPage/useRoutedLibraryViewState";
-import { useAppConfig } from "@editor/contexts/AppConfigContext";
-import { useAuth } from "@editor/auth/UseSession";
 
 export const FILES_PAGE_VIEW_MODES = ["grid", "list"] as const;
 export type FilesPageViewMode = (typeof FILES_PAGE_VIEW_MODES)[number];
@@ -95,7 +91,7 @@ function readPersistedViewMode(): FilesPageViewMode {
 }
 
 interface FilesPageContextValue {
-  /** Leaf versions only; includes local and server library entries. */
+  /** Locally cached leaf versions for Recents. */
   allFiles: HVHFileStub[];
   fileMap: Map<FileId, HVHFileStub>;
   fileCountsByFolder: Map<FolderId | null, number>;
@@ -124,7 +120,7 @@ interface FilesPageContextValue {
 
   currentTab: FilesPageTab;
   setCurrentTab: (tab: FilesPageTab) => void;
-  /** Opens the folder in HVH PDF library with one browser history entry. */
+  /** Opens a local folder with one browser history entry. */
   openFolder: (id: FolderId | null) => void;
 
   folderNameDialog: FolderNameDialogState;
@@ -138,15 +134,11 @@ interface FilesPageContextValue {
   closeMoveDialog: () => void;
 
   /**
-   * Server folders upload local files; moving to root uploads only with uploadToRoot.
-   * Can reject after partial completion; successful uploads and moves are not rolled back.
+   * Moves locally stored files without uploading them to HVH storage.
+   * Can reject after partial completion; successful local moves are not rolled back.
    * Mounted and browser-only destinations report skipped files through FolderContext.
    */
-  moveFilesTo: (
-    fileIds: FileId[],
-    folderId: FolderId | null,
-    options?: { uploadToRoot?: boolean },
-  ) => Promise<void>;
+  moveFilesTo: (fileIds: FileId[], folderId: FolderId | null) => Promise<void>;
   moveFolderTo: (
     folderId: FolderId,
     newParentId: FolderId | null,
@@ -186,8 +178,6 @@ export function FilesPageProvider({ children }: { children: React.ReactNode }) {
   const indexedDBRevision = useIndexedDBRevision();
   const folders = useFolders();
   const { actions: fileActions } = useFileActions();
-  const { config: appConfig } = useAppConfig();
-  const { isAnonymous } = useAuth();
 
   // Refs keep workspace changes from restarting library refreshes.
   const { openFileIdsRef, onOpenFilesDetached } = useDiskLinkReconcile();
@@ -206,8 +196,6 @@ export function FilesPageProvider({ children }: { children: React.ReactNode }) {
   const refreshGenRef = useRef(0);
 
   const setFoldersError = folders.setError;
-  const storageEnabled = appConfig?.storageEnabled === true;
-  const shareLinksEnabled = appConfig?.storageShareLinksEnabled === true;
   const [diskRevision, setDiskRevision] = useState(0);
   const bumpDiskRevision = useCallback(() => setDiskRevision((n) => n + 1), []);
 
@@ -226,15 +214,8 @@ export function FilesPageProvider({ children }: { children: React.ReactNode }) {
         },
       );
       if (gen !== refreshGenRef.current) return;
-      // Render the cache immediately while the server fetch is in flight.
+      // Recent files are read from the local cache.
       setAllFiles(localLeaf);
-      const merged = await reconcileServerFiles(localLeaf, {
-        storageEnabled,
-        shareLinksEnabled,
-        isAnonymous,
-      });
-      if (gen !== refreshGenRef.current) return;
-      setAllFiles(merged);
     } catch (err) {
       if (gen !== refreshGenRef.current) return;
       console.error("[FilesPageContext] refresh failed", err);
@@ -246,14 +227,7 @@ export function FilesPageProvider({ children }: { children: React.ReactNode }) {
     } finally {
       if (gen === refreshGenRef.current) setLoading(false);
     }
-  }, [
-    setFoldersError,
-    storageEnabled,
-    shareLinksEnabled,
-    isAnonymous,
-    openFileIdsRef,
-    onOpenFilesDetached,
-  ]);
+  }, [setFoldersError, openFileIdsRef, onOpenFilesDetached]);
 
   useCoalescedCallback(refresh, indexedDBRevision);
 
@@ -339,7 +313,10 @@ export function FilesPageProvider({ children }: { children: React.ReactNode }) {
         const created = await folders.createFolder(
           name,
           folderNameDialog.parentId ?? folders.currentFolderId,
-          folderNameDialog.kind,
+          folderNameDialog.kind ??
+            ((folderNameDialog.parentId ?? folders.currentFolderId) === null
+              ? "virtual"
+              : undefined),
         );
         navigate(`/files/${created.id}`);
       } else if (
@@ -373,17 +350,11 @@ export function FilesPageProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const moveFilesTo = useCallback(
-    async (
-      fileIds: FileId[],
-      folderId: FolderId | null,
-      options?: { uploadToRoot?: boolean },
-    ) => {
+    async (fileIds: FileId[], folderId: FolderId | null) => {
       if (fileIds.length === 0) return;
       // Newly imported files may not be in the render snapshot yet; read them from storage.
       const fetched = await Promise.all(
-        fileIds.map(
-          (id) => fileMap.get(id) ?? fileStorage.getHVHFileStub(id),
-        ),
+        fileIds.map((id) => fileMap.get(id) ?? fileStorage.getHVHFileStub(id)),
       );
       const stubs = fetched.filter((s): s is HVHFileStub => Boolean(s));
       const localOnly = stubs.filter((s) => s.remoteStorageId == null);
@@ -392,6 +363,10 @@ export function FilesPageProvider({ children }: { children: React.ReactNode }) {
       const targetFolder =
         folderId === null ? null : folders.foldersById.get(folderId);
       const targetKind = targetFolder ? folderKind(targetFolder) : null;
+      if (targetKind === "server")
+        throw new Error(
+          t("filesPage.localFoldersOnly", "Choose a local folder."),
+        );
 
       if (targetKind === "local") {
         // Retire app-side copies only after their bytes have been written into the mounted directory.
@@ -458,46 +433,6 @@ export function FilesPageProvider({ children }: { children: React.ReactNode }) {
         return;
       }
 
-      const uploadErrors: string[] = [];
-      if (
-        (folderId !== null || options?.uploadToRoot) &&
-        localOnly.length > 0
-      ) {
-        // Independent files keep separate server records and can succeed independently.
-        for (const stub of localOnly) {
-          try {
-            const rootId = (stub.originalFileId || stub.id) as FileId;
-            const { remoteId, updatedAt, chain } =
-              await uploadHistoryChain(rootId);
-            for (const chainStub of chain) {
-              fileActions.updateHVHFileStub(chainStub.id, {
-                remoteStorageId: remoteId,
-                remoteStorageUpdatedAt: updatedAt,
-                remoteOwnedByCurrentUser: true,
-                remoteSharedViaLink: false,
-              });
-              await fileStorage.updateFileMetadata(chainStub.id, {
-                remoteStorageId: remoteId,
-                remoteStorageUpdatedAt: updatedAt,
-                remoteOwnedByCurrentUser: true,
-                remoteSharedViaLink: false,
-              });
-            }
-            cloudFiles.push({
-              ...stub,
-              remoteStorageId: remoteId,
-              remoteStorageUpdatedAt: updatedAt,
-              remoteOwnedByCurrentUser: true,
-              remoteSharedViaLink: false,
-            });
-          } catch (err) {
-            uploadErrors.push(
-              `${stub.name}: ${err instanceof Error ? err.message : String(err)}`,
-            );
-          }
-        }
-      }
-
       if (cloudFiles.length > 0) {
         try {
           const remoteIds = cloudFiles
@@ -514,7 +449,6 @@ export function FilesPageProvider({ children }: { children: React.ReactNode }) {
               { count: result.skippedFileIds.length },
             );
             folders.setError(message);
-            if (options?.uploadToRoot) uploadErrors.push(message);
           }
           const movedRemoteSet = new Set(result.movedFileIds);
           const idsToCacheMove = cloudFiles
@@ -534,7 +468,7 @@ export function FilesPageProvider({ children }: { children: React.ReactNode }) {
       }
 
       // Moving a browser copy to root must not implicitly upload it.
-      if (folderId === null && !options?.uploadToRoot && localOnly.length > 0) {
+      if (folderId === null && localOnly.length > 0) {
         const leaving = localOnly
           .filter((s) => (s.folderId ?? null) !== null)
           .map((s) => s.id);
@@ -543,7 +477,6 @@ export function FilesPageProvider({ children }: { children: React.ReactNode }) {
         }
       }
       await refresh();
-      if (uploadErrors.length) throw new Error(uploadErrors.join("\n"));
     },
     [indexedDB, refresh, fileMap, folders, t, fileActions],
   );

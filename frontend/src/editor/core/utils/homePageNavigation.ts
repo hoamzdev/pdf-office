@@ -25,7 +25,7 @@ export function getStartupNavigationAction(
 ): StartupNavigationAction | null {
   // These tools manage their own state when files are added and should not be
   // auto-navigated away from their workbench.
-  if (selectedToolKey === "pdfTextEditor" || selectedToolKey === "multiTool") {
+  if (selectedToolKey === "pdfTextEditor") {
     return null;
   }
 

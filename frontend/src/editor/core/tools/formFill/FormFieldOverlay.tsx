@@ -638,18 +638,12 @@ export function FormFieldOverlay({
   pageHeight,
   fileId,
 }: FormFieldOverlayProps) {
-  const {
-    setValue,
-    setActiveField,
-    effectiveFieldsByPage,
-    state,
-    forFileId,
-    mode,
-    saving,
-  } = useFormFill();
+  const { setValue, setActiveField, fieldsByPage, state, forFileId } =
+    useFormFill();
   // While the editor owns the page the outlines and handles do the interacting; these widgets
   // are here to show what the field looks like, not to be typed into.
-  const editing = mode !== "fill";
+  const editing = false;
+  const saving = false;
   const { activeFieldName, validationErrors } = state;
   const { printActions, scrollActions, exportActions } = useViewer();
 
@@ -690,8 +684,8 @@ export function FormFieldOverlay({
   }, [documentState, pageIndex, pageWidth, pageHeight]);
 
   const pageFields = useMemo(
-    () => effectiveFieldsByPage.get(pageIndex) || [],
-    [effectiveFieldsByPage, pageIndex],
+    () => fieldsByPage.get(pageIndex) || [],
+    [fieldsByPage, pageIndex],
   );
 
   const handleFocus = useCallback(

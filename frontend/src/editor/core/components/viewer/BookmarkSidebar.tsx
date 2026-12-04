@@ -11,7 +11,6 @@ import {
 import { Button } from "@editor/ui/Button";
 import { ActionIcon } from "@editor/ui/ActionIcon";
 import { useViewer } from "@editor/contexts/ViewerContext";
-import { useToolWorkflow } from "@editor/contexts/ToolWorkflowContext";
 import { useFileContext } from "@editor/contexts/FileContext";
 import { isHVHFile } from "@editor/types/fileContext";
 import { createHVHFilesAndStubs } from "@editor/services/fileStubHelpers";
@@ -124,7 +123,6 @@ export const BookmarkSidebar = ({
   const { enabled: canEditBookmarks } = useEndpointEnabled(
     "edit-table-of-contents",
   );
-  const { handleToolSelectForced, readerMode } = useToolWorkflow();
   const { selectors, actions: fileActions } = useFileContext();
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [searchTerm, setSearchTerm] = useState("");
@@ -354,26 +352,15 @@ export const BookmarkSidebar = ({
     setNewBookmarkTitle("");
   }, []);
 
-  // Fallback: open the full Edit Table of Contents tool when inline add is
-  // not viable (e.g. the active file is a preview / unmanaged file we
-  // cannot consume + replace via FileContext).
-  //
-  // Reading has no tool panel to open it in, and taking the reader to the editor
-  // to add a bookmark is the jump this surface exists to avoid: there the inline
-  // form is the whole offer, and the cases it cannot serve say so instead.
   const handleFallbackToTool = useCallback(() => {
-    if (readerMode) {
-      setAddBookmarkError(
-        t(
-          "viewer.bookmarks.editorOnly",
-          "This document's bookmarks can only be edited in the editor.",
-        ),
-      );
-      setIsAddingBookmark(false);
-      return;
-    }
-    handleToolSelectForced("editTableOfContents");
-  }, [handleToolSelectForced, readerMode, t]);
+    setAddBookmarkError(
+      t(
+        "viewer.bookmarks.editorOnly",
+        "This document's bookmarks cannot be edited here.",
+      ),
+    );
+    setIsAddingBookmark(false);
+  }, [t]);
 
   const handleSubmitAddBookmark = useCallback(async () => {
     if (mustSignIn) {
@@ -454,7 +441,7 @@ export const BookmarkSidebar = ({
       const { hvhFiles, stubs } = await createHVHFilesAndStubs(
         [newFile],
         parentStub,
-        "editTableOfContents",
+        "read",
       );
       const outputFileIds = await fileActions.consumeFiles(
         [fileId],

@@ -39,10 +39,6 @@ interface FileDetailsPanelProps {
   onAddToWorkspace?: (fileIds: FileId[]) => void;
   onMove?: (fileIds: FileId[]) => void;
   onRemove?: (fileIds: FileId[]) => void;
-  /** Receives selected files without a server copy; omitting it hides Add to library. */
-  onSaveToServer?: (files: HVHFileStub[]) => void;
-  /** Keeps Add to library visible but disabled, with this explanation as a tooltip. */
-  saveToServerDisabledReason?: string | null;
   /** Replaces the inline version timeline with a button that invokes onOpenVersionHistory. */
   compactVersions?: boolean;
   onOpenVersionHistory?: () => void;
@@ -57,8 +53,6 @@ export function FileDetailsPanel({
   onAddToWorkspace,
   onMove,
   onRemove,
-  onSaveToServer,
-  saveToServerDisabledReason,
   compactVersions = false,
   onOpenVersionHistory,
 }: FileDetailsPanelProps) {
@@ -266,7 +260,7 @@ export function FileDetailsPanel({
                       getFileOrigin(single) === "local" ? (
                       t("filesPage.recentFiles", "Recents")
                     ) : (
-                      t("filesPage.allFiles", "HVH PDF library")
+                      t("desktopPrivacy.localFiles", "Local files")
                     )
                   }
                 />
@@ -399,8 +393,6 @@ export function FileDetailsPanel({
           onAddToWorkspace={onAddToWorkspace}
           onMove={onMove}
           onRemove={onRemove}
-          onSaveToServer={onSaveToServer}
-          saveToServerDisabledReason={saveToServerDisabledReason}
           onShare={() => setShareModalOpen(true)}
         />
       )}

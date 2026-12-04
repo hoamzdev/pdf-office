@@ -1,4 +1,3 @@
-import { lazy, type ComponentType } from "react";
 import { HVHFile } from "@editor/types/fileContext";
 import type { ResponseHandler } from "@editor/utils/toolResponseProcessor";
 import { ToolId } from "@editor/types/toolId";
@@ -316,56 +315,6 @@ export function defineCustomTool<TParams>(
 }
 
 /**
- * One generic source-of-truth for the props every automation settings component
- * accepts: the tool's parameters plus a typed change handler.
- */
-export interface ToolAutomationSettingsProps<TParams> {
-  parameters: TParams;
-  onParameterChange: <K extends keyof TParams>(
-    key: K,
-    value: TParams[K],
-  ) => void;
-  disabled?: boolean;
-}
-
-/**
- * Erased parameter shape stored in the registry. Spreadable and callable, so
- * consumers can merge defaults and invoke buildFormData/customProcessor/endpoint
- * without per-tool type knowledge.
- */
-export type ErasedToolParams = Record<string, unknown>;
-
-export type RegistryToolOperationConfig = ToolOperationConfig<ErasedToolParams>;
-export type RegistryAutomationSettings = ComponentType<
-  ToolAutomationSettingsProps<ErasedToolParams>
-> | null;
-
-/**
- * Store a tool's typed operationConfig in the registry. The input is validated as
- * a real ToolOperationConfig<TParams>, then TParams is erased here. TParams is
- * invariant in ToolOperationConfig, so the erasure cannot be a plain assignment;
- * the `as unknown as` is the localized existential boundary.
- */
-export function asRegistryConfig<TParams>(
-  config: ToolOperationConfig<TParams>,
-): RegistryToolOperationConfig {
-  return config as unknown as RegistryToolOperationConfig;
-}
-
-/**
- * Lazily load a tool's automation settings component for the registry. The loaded
- * component is validated against ToolAutomationSettingsProps<TParams> (inferred
- * from the module), then erased to the registry's shared props shape.
- */
-export function lazySettings<TParams>(
-  loader: () => Promise<{
-    default: ComponentType<ToolAutomationSettingsProps<TParams>>;
-  }>,
-): RegistryAutomationSettings {
-  return lazy(loader) as unknown as RegistryAutomationSettings;
-}
-
-/**
  * Complete tool operation interface returned by useToolOperation.
  */
 export interface ToolOperationHook<TParams = void> {
@@ -386,10 +335,7 @@ export interface ToolOperationHook<TParams = void> {
   // Actions
   /** Non-empty inputs accepted for the current params, using FileContext's protection metadata.
    * Operations with their own execution path can omit this to retain their own selection rules. */
-  getEligibleFiles?: (
-    params: TParams,
-    selectedFiles: HVHFile[],
-  ) => HVHFile[];
+  getEligibleFiles?: (params: TParams, selectedFiles: HVHFile[]) => HVHFile[];
   executeOperation: (
     params: TParams,
     selectedFiles: HVHFile[],

@@ -14,14 +14,7 @@ import ViewerAnnotationControls from "@editor/components/viewer/ViewerAnnotation
 import { useSidebarContext } from "@editor/contexts/SidebarContext";
 import { useWorkbenchBarTooltipSide } from "@editor/hooks/useWorkbenchBarTooltipSide";
 import { useToolWorkflow } from "@editor/contexts/ToolWorkflowContext";
-import {
-  useNavigationState,
-  useNavigationGuard,
-} from "@editor/contexts/NavigationContext";
-import {
-  useRedaction,
-  useRedactionMode,
-} from "@editor/contexts/RedactionContext";
+import { useNavigationState } from "@editor/contexts/NavigationContext";
 import { RulerScaleSettingsButton } from "@editor/components/viewer/RulerScaleSettingsButton";
 import type { MeasureScale } from "@editor/utils/measurementTypes";
 import type { HVHFile } from "@editor/types/fileContext";
@@ -53,12 +46,8 @@ export function useViewerWorkbenchBarButtons(
     sidebarRefs,
     12,
   );
-  const { handleToolSelect, handleToolSelectForced, handleBackToTools } =
-    useToolWorkflow();
+  const { handleToolSelect, handleBackToTools } = useToolWorkflow();
   const { selectedTool } = useNavigationState();
-  const { requestNavigation } = useNavigationGuard();
-  const { redactionsApplied, activeType: redactionActiveType } = useRedaction();
-  const { pendingCount } = useRedactionMode();
 
   useEffect(() => {
     return registerImmediatePanUpdate((newIsPanning) => {
@@ -72,10 +61,6 @@ export function useViewerWorkbenchBarButtons(
 
   const searchLabel = t("workbenchBar.search", "Search PDF");
   const panLabel = t("workbenchBar.panMode", "Pan Mode");
-  const applyRedactionsLabel = t(
-    "workbenchBar.applyRedactionsFirst",
-    "Apply redactions first",
-  );
   const rotateLeftLabel = t("workbenchBar.rotateLeft", "Rotate Left");
   const rotateRightLabel = t("workbenchBar.rotateRight", "Rotate Right");
   const sidebarLabel = t("workbenchBar.toggleSidebar", "Toggle Sidebar");
@@ -172,19 +157,11 @@ export function useViewerWorkbenchBarButtons(
       {
         id: "viewer-pan-mode",
         icon: <Icon name="hand" size="1rem" />,
-        tooltip:
-          !isPanning && pendingCount > 0 && redactionActiveType !== null
-            ? applyRedactionsLabel
-            : panLabel,
-        ariaLabel:
-          !isPanning && pendingCount > 0 && redactionActiveType !== null
-            ? applyRedactionsLabel
-            : panLabel,
+        tooltip: panLabel,
+        ariaLabel: panLabel,
         section: "top" as const,
         order: 20,
         active: isPanning,
-        disabled:
-          !isPanning && pendingCount > 0 && redactionActiveType !== null,
         onClick: () => {
           viewer.panActions.togglePan();
           if (!isPanning && isRulerActive) setIsRulerActive?.(false);
@@ -334,13 +311,7 @@ export function useViewerWorkbenchBarButtons(
                   handleBackToTools();
                   return;
                 }
-                if (pendingCount > 0 || redactionsApplied) {
-                  // The redaction warning answers the save question, so the
-                  // forced selection here avoids a second modal.
-                  requestNavigation(() => handleToolSelectForced("annotate"));
-                } else {
-                  handleToolSelect("annotate");
-                }
+                handleToolSelect("annotate");
               }}
               disabled={disabled}
               aria-pressed={isAnnotationsActive}
@@ -377,7 +348,6 @@ export function useViewerWorkbenchBarButtons(
     isPanning,
     searchLabel,
     panLabel,
-    applyRedactionsLabel,
     rotateLeftLabel,
     rotateRightLabel,
     sidebarLabel,
@@ -389,12 +359,7 @@ export function useViewerWorkbenchBarButtons(
     exitAnnotationsLabel,
     isAnnotationsActive,
     handleToolSelect,
-    handleToolSelectForced,
     handleBackToTools,
-    requestNavigation,
-    redactionsApplied,
-    pendingCount,
-    redactionActiveType,
     rulerLabel,
     rulerSettingsLabel,
     isRulerActive,

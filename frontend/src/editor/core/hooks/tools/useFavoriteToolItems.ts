@@ -16,10 +16,7 @@ export function useFavoriteToolItems(
       .filter(
         ({ id, tool }) =>
           !tool.hiddenFromToolList &&
-          (Boolean(tool.component) ||
-            Boolean(tool.link) ||
-            id === "read" ||
-            id === "multiTool"),
+          (Boolean(tool.component) || Boolean(tool.link) || id === "read"),
       );
   }, [favoriteTools, toolRegistry]);
 }

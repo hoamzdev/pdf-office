@@ -183,7 +183,7 @@ export function GoogleDriveTabView({
           name: item.name,
           mimeType: item.mimeType,
           resourceKey: item.resourceKey,
-        } as google.picker.DocumentObject,
+        },
         accessToken,
       );
       if (mode === "open") {
@@ -325,7 +325,7 @@ export function GoogleDriveTabView({
               <Group key={crumb.id} gap={4}>
                 {index > 0 && <Icon name="chevron-right" size={14} />}
                 <Button
-                  size="xs"
+                  size="sm"
                   variant={isLast ? "secondary" : "tertiary"}
                   onClick={() => {
                     setActiveSearch("");
@@ -341,7 +341,7 @@ export function GoogleDriveTabView({
           {activeSearch && (
             <Group gap={4}>
               <Icon name="chevron-right" size={14} />
-              <Text size="xs" c="dimmed">
+              <Text size="sm" c="dimmed">
                 {t("googleDrive.searchResults", 'Tìm kiếm: "{{query}}"', {
                   query: activeSearch,
                 })}
@@ -359,7 +359,7 @@ export function GoogleDriveTabView({
             style={{ display: "flex", gap: "0.4rem", alignItems: "center" }}
           >
             <TextInput
-              size="xs"
+              size="sm"
               placeholder={t(
                 "googleDrive.searchPlaceholder",
                 "Tìm trên Drive…",
@@ -372,13 +372,13 @@ export function GoogleDriveTabView({
               }}
               style={{ width: 200 }}
             />
-            <Button size="xs" variant="secondary" type="submit">
+            <Button size="sm" variant="secondary" type="submit">
               {t("googleDrive.search", "Tìm")}
             </Button>
           </form>
 
           <Button
-            size="xs"
+            size="sm"
             variant="secondary"
             disabled={uploading || loading}
             onClick={() => fileInputRef.current?.click()}
@@ -389,7 +389,7 @@ export function GoogleDriveTabView({
           </Button>
 
           <Button
-            size="xs"
+            size="sm"
             variant="tertiary"
             disabled={loading}
             onClick={() => void loadFolder(currentFolder.id, activeSearch)}
@@ -398,7 +398,7 @@ export function GoogleDriveTabView({
           </Button>
 
           <Button
-            size="xs"
+            size="sm"
             variant="tertiary"
             disabled={loading || uploading}
             onClick={() => void handleDisconnect()}
@@ -426,7 +426,7 @@ export function GoogleDriveTabView({
         >
           <Text size="sm">{error}</Text>
           <Button
-            size="xs"
+            size="sm"
             variant="secondary"
             onClick={() => void loadFolder(currentFolder.id, activeSearch)}
           >
@@ -502,7 +502,7 @@ export function GoogleDriveTabView({
                     <Text size="sm" fw={isFolder ? 600 : 500} truncate>
                       {item.name}
                     </Text>
-                    <Text size="xs" c="dimmed" truncate>
+                    <Text size="sm" c="dimmed" truncate>
                       {[typeLabel, sizeLabel, dateLabel]
                         .filter(Boolean)
                         .join(" · ")}
@@ -513,7 +513,7 @@ export function GoogleDriveTabView({
                 <Group gap="xs" wrap="nowrap">
                   {isFolder ? (
                     <Button
-                      size="xs"
+                      size="sm"
                       variant="tertiary"
                       onClick={(e) => {
                         e.stopPropagation();
@@ -525,7 +525,7 @@ export function GoogleDriveTabView({
                   ) : (
                     <>
                       <Button
-                        size="xs"
+                        size="sm"
                         disabled={Boolean(busyItemId)}
                         onClick={(e) => {
                           e.stopPropagation();
@@ -537,7 +537,7 @@ export function GoogleDriveTabView({
                           : t("googleDrive.openFile", "Mở")}
                       </Button>
                       <Button
-                        size="xs"
+                        size="sm"
                         variant="secondary"
                         disabled={Boolean(busyItemId)}
                         onClick={(e) => {

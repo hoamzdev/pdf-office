@@ -12,7 +12,12 @@ import {
 import { Icon } from "@editor/ui/Icon";
 import { Button } from "@editor/ui/Button";
 import { ActionIcon } from "@editor/ui/ActionIcon";
-import { FolderId, FolderRecord, ROOT_FOLDER_ID } from "@editor/types/folder";
+import {
+  FolderId,
+  FolderRecord,
+  ROOT_FOLDER_ID,
+  folderKind,
+} from "@editor/types/folder";
 import { PrivateContent } from "@editor/components/shared/PrivateContent";
 
 interface MoveToFolderDialogProps {
@@ -61,6 +66,7 @@ export function MoveToFolderDialog({
   const { depthById, blocked, treeOrder } = useMemo(() => {
     const byParent = new Map<FolderId | null, FolderRecord[]>();
     for (const folder of folders) {
+      if (folderKind(folder) === "server") continue;
       const list = byParent.get(folder.parentFolderId) ?? [];
       list.push(folder);
       byParent.set(folder.parentFolderId, list);
@@ -126,7 +132,7 @@ export function MoveToFolderDialog({
           }}
         >
           <FolderPick
-            label={t("filesPage.allFiles", "HVH PDF library")}
+            label={t("filesPage.recentFiles", "Recents")}
             isActive={target === ROOT_FOLDER_ID}
             disabled={false}
             depth={0}

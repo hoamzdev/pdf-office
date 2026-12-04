@@ -1,7 +1,6 @@
 import { lazy, useMemo } from "react";
 import { Icon } from "@editor/ui/Icon";
 import { useTranslation } from "react-i18next";
-import { reorganizePagesOperationConfig } from "@editor/hooks/tools/reorganizePages/useReorganizePagesOperation";
 import {
   SubcategoryId,
   ToolCategoryId,
@@ -11,53 +10,10 @@ import {
   LinkToolRegistry,
 } from "@editor/data/toolsTaxonomy";
 import { isSuperToolId, isLinkToolId, type ToolId } from "@editor/types/toolId";
-import {
-  asRegistryConfig,
-  lazySettings,
-} from "@editor/hooks/tools/shared/toolOperationTypes";
 import { getSynonyms } from "@editor/utils/toolSynonyms";
 import { useProprietaryToolRegistry } from "@editor/data/useProprietaryToolRegistry";
-import { compressOperationConfig } from "@editor/hooks/tools/compress/useCompressOperation";
-import { splitOperationConfig } from "@editor/hooks/tools/split/useSplitOperation";
-import { addPasswordOperationConfig } from "@editor/hooks/tools/addPassword/useAddPasswordOperation";
-import { removePasswordOperationConfig } from "@editor/hooks/tools/removePassword/useRemovePasswordOperation";
-import { addWatermarkOperationConfig } from "@editor/hooks/tools/addWatermark/useAddWatermarkOperation";
-import { addAttachmentsOperationConfig } from "@editor/hooks/tools/addAttachments/useAddAttachmentsOperation";
-import { singleLargePageOperationConfig } from "@editor/hooks/tools/singleLargePage/useSingleLargePageOperation";
-import { convertOperationConfig } from "@editor/hooks/tools/convert/useConvertOperation";
-import { bookletImpositionOperationConfig } from "@editor/hooks/tools/bookletImposition/useBookletImpositionOperation";
-import { mergeOperationConfig } from "@editor/hooks/tools/merge/useMergeOperation";
-import { rotateOperationConfig } from "@editor/hooks/tools/rotate/useRotateOperation";
-import { autoRotateOperationConfig } from "@editor/hooks/tools/autoRotate/useAutoRotateOperation";
-import { signOperationConfig } from "@editor/hooks/tools/sign/useSignOperation";
-import { cropOperationConfig } from "@editor/hooks/tools/crop/useCropOperation";
-import { removeAnnotationsOperationConfig } from "@editor/hooks/tools/removeAnnotations/useRemoveAnnotationsOperation";
-import { removeImageOperationConfig } from "@editor/hooks/tools/removeImage/useRemoveImageOperation";
-import { pageLayoutOperationConfig } from "@editor/hooks/tools/pageLayout/usePageLayoutOperation";
-import { extractImagesOperationConfig } from "@editor/hooks/tools/extractImages/useExtractImagesOperation";
-import { removePagesOperationConfig } from "@editor/hooks/tools/removePages/useRemovePagesOperation";
-import { removeBlanksOperationConfig } from "@editor/hooks/tools/removeBlanks/useRemoveBlanksOperation";
-import { adjustPageScaleOperationConfig } from "@editor/hooks/tools/adjustPageScale/useAdjustPageScaleOperation";
-import { addPageNumbersOperationConfig } from "@editor/components/tools/addPageNumbers/useAddPageNumbersOperation";
-import { extractPagesOperationConfig } from "@editor/hooks/tools/extractPages/useExtractPagesOperation";
 import { ENDPOINTS as SPLIT_ENDPOINT_NAMES } from "@editor/constants/splitConstants";
 import { CONVERT_SUPPORTED_FORMATS } from "@editor/constants/convertSupportedFornats";
-
-const HIDDEN_UI_TOOL_IDS: ReadonlySet<ToolId> = new Set([
-  "redact",
-  "multiTool",
-  "certSign",
-  "changePermissions",
-  "formFill",
-]);
-
-const HIDDEN_UI_SUBCATEGORIES: ReadonlySet<SubcategoryId> = new Set([
-  SubcategoryId.VERIFICATION,
-  SubcategoryId.DOCUMENT_REVIEW,
-  SubcategoryId.AUTOMATION,
-  SubcategoryId.ADVANCED_FORMATTING,
-  SubcategoryId.DEVELOPER_TOOLS,
-]);
 
 export interface TranslatedToolCatalog {
   allTools: ToolRegistry;
@@ -91,25 +47,6 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         maxFiles: 1,
         endpoints: ["text-editor-pdf"],
         synonyms: getSynonyms(t, "pdfTextEditor"),
-        supportsAutomate: false,
-        automationSettings: null,
-      },
-      multiTool: {
-        icon: <Icon name="rows-3" size="1.5rem" />,
-        name: t("home.multiTool.title", "Multi-Tool"),
-        component: null,
-        workbench: "pageEditor",
-        description: t(
-          "home.multiTool.desc",
-          "Use multiple tools on a single PDF document",
-        ),
-        categoryId: ToolCategoryId.RECOMMENDED_TOOLS,
-        subcategoryId: SubcategoryId.GENERAL,
-        maxFiles: -1,
-        endpoints: ["multi-tool"],
-        synonyms: getSynonyms(t, "multiTool"),
-        supportsAutomate: false,
-        automationSettings: null,
       },
       merge: {
         icon: <Icon name="copy-plus" size="1.5rem" />,
@@ -123,29 +60,9 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         subcategoryId: SubcategoryId.GENERAL,
         maxFiles: -1,
         endpoints: ["merge-pdfs"],
-        operationConfig: asRegistryConfig(mergeOperationConfig),
-        automationSettings: lazySettings(
-          () => import("@editor/components/tools/merge/MergeSettings"),
-        ),
         synonyms: getSynonyms(t, "merge"),
       },
       // Signing
-      certSign: {
-        icon: <Icon name="award" size="1.5rem" />,
-        name: t("home.certSign.title", "Certificate Sign"),
-        component: null,
-        description: t(
-          "home.certSign.desc",
-          "Sign PDF documents using digital certificates",
-        ),
-        categoryId: ToolCategoryId.STANDARD_TOOLS,
-        subcategoryId: SubcategoryId.SIGNING,
-        synonyms: getSynonyms(t, "certSign"),
-        maxFiles: -1,
-        endpoints: ["cert-sign"],
-        automationSettings: null,
-        supportsAutomate: false,
-      },
       sign: {
         icon: <Icon name="signature" size="1.5rem" />,
         name: t("home.sign.title", "Sign"),
@@ -157,12 +74,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         categoryId: ToolCategoryId.STANDARD_TOOLS,
         subcategoryId: SubcategoryId.SIGNING,
         endpoints: ["sign"],
-        operationConfig: asRegistryConfig(signOperationConfig),
-        automationSettings: lazySettings(
-          () => import("@editor/components/tools/sign/SignSettings"),
-        ), // TODO:: not all settings shown, suggested next tools shown
         synonyms: getSynonyms(t, "sign"),
-        supportsAutomate: false, //TODO make support Sign
       },
       addText: {
         icon: <Icon name="type" size="1.5rem" />,
@@ -175,10 +87,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         categoryId: ToolCategoryId.STANDARD_TOOLS,
         subcategoryId: SubcategoryId.GENERAL,
         endpoints: ["sign"],
-        operationConfig: asRegistryConfig(signOperationConfig),
-        automationSettings: null,
         synonyms: getSynonyms(t, "addText"),
-        supportsAutomate: false,
       },
       addImage: {
         icon: <Icon name="image" size="1.5rem" />,
@@ -188,10 +97,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         categoryId: ToolCategoryId.STANDARD_TOOLS,
         subcategoryId: SubcategoryId.GENERAL,
         endpoints: ["add-image"],
-        operationConfig: asRegistryConfig(signOperationConfig),
-        automationSettings: null,
         synonyms: getSynonyms(t, "addImage"),
-        supportsAutomate: false,
       },
       annotate: {
         icon: <Icon name="pencil" size="1.5rem" />,
@@ -205,10 +111,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         subcategoryId: SubcategoryId.GENERAL,
         workbench: "viewer",
         endpoints: ["view-pdf"],
-        operationConfig: asRegistryConfig(signOperationConfig),
-        automationSettings: null,
         synonyms: getSynonyms(t, "annotate"),
-        supportsAutomate: false,
       },
 
       // Document Security
@@ -225,11 +128,6 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         subcategoryId: SubcategoryId.DOCUMENT_SECURITY,
         maxFiles: -1,
         endpoints: ["add-password"],
-        operationConfig: asRegistryConfig(addPasswordOperationConfig),
-        automationSettings: lazySettings(
-          () =>
-            import("@editor/components/tools/addPassword/AddPasswordSettings"),
-        ),
         synonyms: getSynonyms(t, "addPassword"),
       },
       watermark: {
@@ -244,61 +142,13 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         categoryId: ToolCategoryId.STANDARD_TOOLS,
         subcategoryId: SubcategoryId.DOCUMENT_SECURITY,
         endpoints: ["add-watermark"],
-        operationConfig: asRegistryConfig(addWatermarkOperationConfig),
-        automationSettings: lazySettings(
-          () =>
-            import("@editor/components/tools/addWatermark/AddWatermarkSingleStepSettings"),
-        ),
         synonyms: getSynonyms(t, "watermark"),
-      },
-      formFill: {
-        icon: <Icon name="form-input" size="1.5rem" />,
-        name: t("home.formFill.title", "Form Editor"),
-        component: null,
-        description: t(
-          "home.formFill.desc",
-          "Fill, create, edit, and delete PDF form fields with a visual editor",
-        ),
-        categoryId: ToolCategoryId.STANDARD_TOOLS,
-        subcategoryId: SubcategoryId.GENERAL,
-        workbench: "viewer" as const,
-        endpoints: ["form-fill"],
-        automationSettings: null,
-        supportsAutomate: false,
-        synonyms: [
-          "form",
-          "fill",
-          "fillable",
-          "input",
-          "field",
-          "acroform",
-          "edit",
-          "create",
-          "editor",
-          "modify",
-          "builder",
-        ],
-      },
-      changePermissions: {
-        icon: <Icon name="lock" size="1.5rem" />,
-        name: t("home.changePermissions.title", "Change Permissions"),
-        component: null,
-        description: t(
-          "home.changePermissions.desc",
-          "Change document restrictions and permissions",
-        ),
-        categoryId: ToolCategoryId.STANDARD_TOOLS,
-        subcategoryId: SubcategoryId.DOCUMENT_SECURITY,
-        maxFiles: -1,
-        endpoints: ["add-password"],
-        automationSettings: null,
-        synonyms: getSynonyms(t, "changePermissions"),
-        supportsAutomate: false,
       },
 
       // Document Review
 
       read: {
+        hiddenFromToolList: true,
         icon: <Icon name="file-text" size="1.5rem" />,
         name: t("home.read.title", "Read"),
         component: null,
@@ -311,24 +161,6 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         subcategoryId: SubcategoryId.DOCUMENT_REVIEW,
         endpoints: ["view-pdf"],
         synonyms: getSynonyms(t, "read"),
-        supportsAutomate: false,
-        automationSettings: null,
-      },
-      editTableOfContents: {
-        icon: <Icon name="table-of-contents" size="1.5rem" />,
-        name: t("home.editTableOfContents.title", "Edit Table of Contents"),
-        component: null,
-        description: t(
-          "home.editTableOfContents.desc",
-          "Add or edit bookmarks and table of contents in PDF documents",
-        ),
-        categoryId: ToolCategoryId.STANDARD_TOOLS,
-        subcategoryId: SubcategoryId.DOCUMENT_REVIEW,
-        maxFiles: 1,
-        endpoints: ["edit-table-of-contents"],
-        automationSettings: null,
-        supportsAutomate: false,
-        synonyms: getSynonyms(t, "editTableOfContents"),
       },
       // Page Formatting
 
@@ -344,10 +176,6 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         subcategoryId: SubcategoryId.PAGE_FORMATTING,
         maxFiles: -1,
         endpoints: ["crop"],
-        operationConfig: asRegistryConfig(cropOperationConfig),
-        automationSettings: lazySettings(
-          () => import("@editor/components/tools/crop/CropAutomationSettings"),
-        ),
       },
       rotate: {
         icon: <Icon name="rotate-cw" size="1.5rem" />,
@@ -358,11 +186,6 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         subcategoryId: SubcategoryId.PAGE_FORMATTING,
         maxFiles: -1,
         endpoints: ["rotate-pdf"],
-        operationConfig: asRegistryConfig(rotateOperationConfig),
-        automationSettings: lazySettings(
-          () =>
-            import("@editor/components/tools/rotate/RotateAutomationSettings"),
-        ),
         synonyms: getSynonyms(t, "rotate"),
       },
       autoRotate: {
@@ -377,11 +200,6 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         subcategoryId: SubcategoryId.PAGE_FORMATTING,
         maxFiles: -1,
         endpoints: ["auto-rotate-pdf"],
-        operationConfig: asRegistryConfig(autoRotateOperationConfig),
-        automationSettings: lazySettings(
-          () =>
-            import("@editor/components/tools/autoRotate/AutoRotateAutomationSettings"),
-        ),
         synonyms: getSynonyms(t, "autoRotate"),
       },
       split: {
@@ -392,11 +210,6 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         categoryId: ToolCategoryId.STANDARD_TOOLS,
         subcategoryId: SubcategoryId.PAGE_FORMATTING,
         endpoints: Array.from(new Set(Object.values(SPLIT_ENDPOINT_NAMES))),
-        operationConfig: asRegistryConfig(splitOperationConfig),
-        automationSettings: lazySettings(
-          () =>
-            import("@editor/components/tools/split/SplitAutomationSettings"),
-        ),
         synonyms: getSynonyms(t, "split"),
       },
       reorganizePages: {
@@ -410,12 +223,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         categoryId: ToolCategoryId.STANDARD_TOOLS,
         subcategoryId: SubcategoryId.PAGE_FORMATTING,
         endpoints: ["rearrange-pages"],
-        operationConfig: asRegistryConfig(reorganizePagesOperationConfig),
         synonyms: getSynonyms(t, "reorganizePages"),
-        automationSettings: lazySettings(
-          () =>
-            import("@editor/components/tools/reorganizePages/ReorganizePagesSettings"),
-        ),
       },
       scalePages: {
         icon: <Icon name="scan" size="1.5rem" />,
@@ -429,11 +237,6 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         subcategoryId: SubcategoryId.PAGE_FORMATTING,
         maxFiles: -1,
         endpoints: ["scale-pages"],
-        operationConfig: asRegistryConfig(adjustPageScaleOperationConfig),
-        automationSettings: lazySettings(
-          () =>
-            import("@editor/components/tools/adjustPageScale/AdjustPageScaleSettings"),
-        ),
         synonyms: getSynonyms(t, "scalePages"),
       },
       addPageNumbers: {
@@ -446,13 +249,8 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         ),
         categoryId: ToolCategoryId.STANDARD_TOOLS,
         subcategoryId: SubcategoryId.PAGE_FORMATTING,
-        automationSettings: lazySettings(
-          () =>
-            import("@editor/components/tools/addPageNumbers/AddPageNumbersAutomationSettings"),
-        ),
         maxFiles: -1,
         endpoints: ["add-page-numbers"],
-        operationConfig: asRegistryConfig(addPageNumbersOperationConfig),
         synonyms: getSynonyms(t, "addPageNumbers"),
       },
       pageLayout: {
@@ -467,22 +265,12 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         subcategoryId: SubcategoryId.PAGE_FORMATTING,
         maxFiles: -1,
         endpoints: ["multi-page-layout"],
-        operationConfig: asRegistryConfig(pageLayoutOperationConfig),
-        automationSettings: lazySettings(
-          () =>
-            import("@editor/components/tools/pageLayout/PageLayoutSettings"),
-        ),
         synonyms: getSynonyms(t, "pageLayout"),
       },
       bookletImposition: {
         icon: <Icon name="book-open" size="1.5rem" />,
         name: t("home.bookletImposition.title", "Booklet Imposition"),
         component: lazy(() => import("@editor/tools/BookletImposition")),
-        operationConfig: asRegistryConfig(bookletImpositionOperationConfig),
-        automationSettings: lazySettings(
-          () =>
-            import("@editor/components/tools/bookletImposition/BookletImpositionSettings"),
-        ),
         description: t(
           "home.bookletImposition.desc",
           "Create booklets with proper page ordering and multi-page layout for printing and binding",
@@ -495,7 +283,6 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         icon: <Icon name="single-page" size="1.5rem" />,
         name: t("home.pdfToSinglePage.title", "PDF to Single Large Page"),
         component: lazy(() => import("@editor/tools/SingleLargePage")),
-
         description: t(
           "home.pdfToSinglePage.desc",
           "Merges all PDF pages into one large single page",
@@ -504,9 +291,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         subcategoryId: SubcategoryId.PAGE_FORMATTING,
         maxFiles: -1,
         endpoints: ["pdf-to-single-page"],
-        operationConfig: asRegistryConfig(singleLargePageOperationConfig),
         synonyms: getSynonyms(t, "pdfToSinglePage"),
-        automationSettings: null,
       },
       addAttachments: {
         icon: <Icon name="paperclip" size="1.5rem" />,
@@ -526,11 +311,6 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
           "list-attachments",
           "extract-single-attachment",
         ],
-        operationConfig: asRegistryConfig(addAttachmentsOperationConfig),
-        automationSettings: lazySettings(
-          () =>
-            import("@editor/components/tools/addAttachments/AddAttachmentsSettings"),
-        ),
       },
 
       // Extraction
@@ -546,11 +326,6 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         categoryId: ToolCategoryId.STANDARD_TOOLS,
         subcategoryId: SubcategoryId.EXTRACTION,
         synonyms: getSynonyms(t, "extractPages"),
-        automationSettings: lazySettings(
-          () =>
-            import("@editor/components/tools/extractPages/ExtractPagesSettings"),
-        ),
-        operationConfig: asRegistryConfig(extractPagesOperationConfig),
         endpoints: ["rearrange-pages"],
       },
       extractImages: {
@@ -565,11 +340,6 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         subcategoryId: SubcategoryId.EXTRACTION,
         maxFiles: -1,
         endpoints: ["extract-images"],
-        operationConfig: asRegistryConfig(extractImagesOperationConfig),
-        automationSettings: lazySettings(
-          () =>
-            import("@editor/components/tools/extractImages/ExtractImagesSettings"),
-        ),
         synonyms: getSynonyms(t, "extractImages"),
       },
 
@@ -588,11 +358,6 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         maxFiles: 1,
         endpoints: ["remove-pages"],
         synonyms: getSynonyms(t, "removePages"),
-        operationConfig: asRegistryConfig(removePagesOperationConfig),
-        automationSettings: lazySettings(
-          () =>
-            import("@editor/components/tools/removePages/RemovePagesSettings"),
-        ),
       },
       removeBlanks: {
         icon: <Icon name="file-x" size="1.5rem" />,
@@ -607,11 +372,6 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         maxFiles: 1,
         endpoints: ["remove-blanks"],
         synonyms: getSynonyms(t, "removeBlanks"),
-        operationConfig: asRegistryConfig(removeBlanksOperationConfig),
-        automationSettings: lazySettings(
-          () =>
-            import("@editor/components/tools/removeBlanks/RemoveBlanksSettings"),
-        ),
       },
       removeAnnotations: {
         icon: <Icon name="annotation-off" size="1.5rem" />,
@@ -625,8 +385,6 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         subcategoryId: SubcategoryId.REMOVAL,
         maxFiles: -1,
         endpoints: ["remove-annotations"],
-        operationConfig: asRegistryConfig(removeAnnotationsOperationConfig),
-        automationSettings: null,
         synonyms: getSynonyms(t, "removeAnnotations"),
       },
       removeImage: {
@@ -641,9 +399,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         subcategoryId: SubcategoryId.REMOVAL,
         maxFiles: -1,
         endpoints: ["remove-image-pdf"],
-        operationConfig: asRegistryConfig(removeImageOperationConfig),
         synonyms: getSynonyms(t, "removeImage"),
-        automationSettings: null,
       },
       removePassword: {
         icon: <Icon name="lock-open-password" size="1.5rem" />,
@@ -657,49 +413,9 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         subcategoryId: SubcategoryId.REMOVAL,
         endpoints: ["remove-password"],
         maxFiles: -1,
-        operationConfig: asRegistryConfig(removePasswordOperationConfig),
-        automationSettings: lazySettings(
-          () =>
-            import("@editor/components/tools/removePassword/RemovePasswordSettings"),
-        ),
         synonyms: getSynonyms(t, "removePassword"),
       },
 
-      // Automation
-
-      automate: {
-        icon: <Icon name="automate" size="1.5rem" />,
-        name: t("home.automate.title", "Automate"),
-        component: null,
-        description: t(
-          "home.automate.desc",
-          "Build multi-step workflows by chaining together PDF actions. Ideal for recurring tasks.",
-        ),
-        categoryId: ToolCategoryId.ADVANCED_TOOLS,
-        subcategoryId: SubcategoryId.AUTOMATION,
-        maxFiles: -1,
-        supportedFormats: CONVERT_SUPPORTED_FORMATS,
-        endpoints: ["automate"],
-        synonyms: getSynonyms(t, "automate"),
-        automationSettings: null,
-        supportsAutomate: false,
-      },
-      repair: {
-        icon: <Icon name="wrench" size="1.5rem" />,
-        name: t("home.repair.title", "Repair"),
-        component: null,
-        description: t(
-          "home.repair.desc",
-          "Repair corrupted or damaged PDF files",
-        ),
-        categoryId: ToolCategoryId.ADVANCED_TOOLS,
-        subcategoryId: SubcategoryId.ADVANCED_FORMATTING,
-        maxFiles: -1,
-        endpoints: ["repair"],
-        synonyms: getSynonyms(t, "repair"),
-        automationSettings: null,
-        supportsAutomate: false,
-      },
       compress: {
         icon: <Icon name="shrink" size="1.5rem" />,
         name: t("home.compress.title", "Compress"),
@@ -712,10 +428,6 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         subcategoryId: SubcategoryId.GENERAL,
         maxFiles: -1,
         endpoints: ["compress-pdf"],
-        operationConfig: asRegistryConfig(compressOperationConfig),
-        automationSettings: lazySettings(
-          () => import("@editor/components/tools/compress/CompressSettings"),
-        ),
         synonyms: getSynonyms(t, "compress"),
       },
       convert: {
@@ -747,29 +459,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
           "cbz-to-pdf",
           "pdf-to-cbz",
         ],
-
-        operationConfig: asRegistryConfig(convertOperationConfig),
-        automationSettings: lazySettings(
-          () => import("@editor/components/tools/convert/ConvertSettings"),
-        ),
         synonyms: getSynonyms(t, "convert"),
-      },
-
-      redact: {
-        icon: <Icon name="redact" size="1.5rem" />,
-        name: t("home.redact.title", "Redact"),
-        component: null,
-        description: t(
-          "home.redact.desc",
-          "Permanently remove sensitive information from PDF documents",
-        ),
-        categoryId: ToolCategoryId.RECOMMENDED_TOOLS,
-        subcategoryId: SubcategoryId.GENERAL,
-        maxFiles: -1,
-        endpoints: ["auto-redact"],
-        automationSettings: null,
-        synonyms: getSynonyms(t, "redact"),
-        supportsAutomate: false,
       },
     };
 
@@ -777,16 +467,8 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
     const superTools = {} as SuperToolRegistry;
     const linkTools = {} as LinkToolRegistry;
 
-    Object.entries(allTools).forEach(([key, rawEntry]) => {
+    Object.entries(allTools).forEach(([key, entry]) => {
       const toolId = key as ToolId;
-      const shouldHide =
-        rawEntry.hiddenFromToolList ||
-        HIDDEN_UI_TOOL_IDS.has(toolId) ||
-        HIDDEN_UI_SUBCATEGORIES.has(rawEntry.subcategoryId);
-      const entry = shouldHide
-        ? { ...rawEntry, hiddenFromToolList: true }
-        : rawEntry;
-      allTools[toolId] = entry;
       if (isSuperToolId(toolId)) {
         superTools[toolId] = entry;
       } else if (isLinkToolId(toolId)) {

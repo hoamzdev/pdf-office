@@ -86,7 +86,7 @@ export function DeleteFolderDialog({
                 )
               : t(
                   "filesPage.deleteFolderKeepHint",
-                  "Files inside will be moved to HVH PDF library.",
+                  "Files inside will remain in Recents.",
                 )}
           </Text>
         )}

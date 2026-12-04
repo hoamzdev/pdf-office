@@ -11,7 +11,6 @@ export const URL_TO_TOOL_MAP: Record<string, ToolId> = {
   "/compress-pdf": "compress",
   "/rotate": "rotate",
   "/rotate-pdf": "rotate",
-  "/repair": "repair",
   "/crop": "crop",
 
   // Convert tool and all its variants
@@ -36,16 +35,12 @@ export const URL_TO_TOOL_MAP: Record<string, ToolId> = {
   // Security tools
   "/add-password": "addPassword",
   "/remove-password": "removePassword",
-  "/change-permissions": "changePermissions",
-  "/cert-sign": "certSign",
-  "/manage-signatures": "certSign",
 
   // Content manipulation
   "/watermark": "watermark",
   "/add-watermark": "watermark",
   "/add-image": "addImage",
   "/add-page-numbers": "addPageNumbers",
-  "/redact": "redact",
 
   // Page manipulation
   "/remove-pages": "removePages",
@@ -74,12 +69,9 @@ export const URL_TO_TOOL_MAP: Record<string, ToolId> = {
   "/add-attachments": "addAttachments",
 
   // Advanced tools
-  "/edit-table-of-contents": "editTableOfContents",
-  "/multi-tool": "multiTool",
 
   // Special/utility tools
   "/read": "read",
-  "/automate": "automate",
   "/sign": "sign",
   "/add-text": "addText",
   "/pdf-text-editor": "pdfTextEditor",
@@ -93,10 +85,8 @@ export const URL_TO_TOOL_MAP: Record<string, ToolId> = {
   "/pdf-to-presentation": "convert",
   "/pdf-to-text": "convert",
   "/pdf-to-html": "convert",
-  "/auto-redact": "redact",
   "/view-pdf": "read",
   "/remove-image-pdf": "removeImage",
-  "/pipeline": "automate",
   "/split-by-size-or-count": "split",
   "/split-pdf-by-sections": "split",
   "/split-pdf-by-chapters": "split",

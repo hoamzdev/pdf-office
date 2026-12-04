@@ -6,7 +6,7 @@ import { type ThemeMode } from "@editor/constants/theme";
 
 export type PdfRenderMode = "normal" | "dark" | "sepia";
 
-export type StartupView = "tools" | "read" | "automate";
+export type StartupView = "tools" | "read";
 
 export type ViewerZoomSetting =
   | "auto"

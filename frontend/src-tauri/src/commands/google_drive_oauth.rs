@@ -8,8 +8,7 @@ use tiny_http::{Header, Response, Server, StatusCode};
 use url::Url;
 
 const DRIVE_FILE_SCOPE: &str = "https://www.googleapis.com/auth/drive.file";
-const DRIVE_SCOPES: &str =
-    "https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/drive.file";
+const DRIVE_READ_SCOPE: &str = "https://www.googleapis.com/auth/drive.readonly";
 const CALLBACK_PATH: &str = "/google-drive/callback";
 
 #[derive(Serialize)]
@@ -48,13 +47,14 @@ fn authorization_url(
     verifier: &str,
     pick_files: bool,
     folders_only: bool,
+    write_access: bool,
 ) -> Url {
     let mut url =
         Url::parse("https://accounts.google.com/o/oauth2/v2/auth").expect("constant Google URL");
-    let scope = if pick_files {
+    let scope = if pick_files || write_access {
         DRIVE_FILE_SCOPE
     } else {
-        DRIVE_SCOPES
+        DRIVE_READ_SCOPE
     };
     {
         let mut query = url.query_pairs_mut();
@@ -63,6 +63,7 @@ fn authorization_url(
             ("redirect_uri", redirect),
             ("response_type", "code"),
             ("scope", scope),
+            ("include_granted_scopes", "false"),
             ("state", state),
             ("code_challenge", &code_challenge(verifier)),
             ("code_challenge_method", "S256"),
@@ -130,6 +131,7 @@ pub async fn authorize(
     client_secret: Option<String>,
     pick_files: bool,
     folders_only: bool,
+    write_access: bool,
     open_browser: impl FnOnce(&str) -> Result<(), String>,
 ) -> Result<GoogleDriveResult, String> {
     if client_id.trim().is_empty() || !client_id.ends_with(".apps.googleusercontent.com") {
@@ -152,6 +154,7 @@ pub async fn authorize(
         &verifier,
         pick_files,
         folders_only,
+        write_access,
     );
     open_browser(auth_url.as_str())?;
 
@@ -242,9 +245,14 @@ pub async fn authorize(
         .map_err(|_| "Kết quả đăng nhập Google không hợp lệ.")?;
     if token.access_token.is_empty()
         || token.scope.as_ref().is_some_and(|scope| {
-            !scope
-                .split_whitespace()
-                .any(|value| value == DRIVE_FILE_SCOPE)
+            !scope.split_whitespace().any(|value| {
+                value
+                    == if pick_files || write_access {
+                        DRIVE_FILE_SCOPE
+                    } else {
+                        DRIVE_READ_SCOPE
+                    }
+            })
         })
     {
         return Err("Bạn chưa cấp quyền Google Drive cho HVH PDF.".into());
@@ -333,6 +341,7 @@ mod tests {
             "verifier",
             true,
             true,
+            false,
         );
         let params: std::collections::HashMap<_, _> = url.query_pairs().collect();
         assert_eq!(params["trigger_onepick"], "true");
@@ -341,6 +350,26 @@ mod tests {
         assert_eq!(params["code_challenge_method"], "S256");
         assert_eq!(params["scope"], DRIVE_FILE_SCOPE);
         assert!(!params.contains_key("client_secret"));
+    }
+
+    #[test]
+    fn browse_and_upload_request_one_scope_each() {
+        for (write_access, scope) in [(false, DRIVE_READ_SCOPE), (true, DRIVE_FILE_SCOPE)] {
+            let url = authorization_url(
+                "client",
+                "http://127.0.0.1:1234/google-drive/callback",
+                "state",
+                "verifier",
+                false,
+                false,
+                write_access,
+            );
+            let params: std::collections::HashMap<_, _> = url.query_pairs().collect();
+            assert_eq!(params["scope"], scope);
+            assert_eq!(params["include_granted_scopes"], "false");
+            assert_eq!(params["access_type"], "offline");
+            assert!(!params.contains_key("trigger_onepick"));
+        }
     }
 
     #[test]
@@ -385,6 +414,7 @@ mod tests {
             "test.apps.googleusercontent.com".into(),
             Some("test-secret".into()),
             true,
+            false,
             false,
             |auth_url| {
                 let auth = Url::parse(auth_url).unwrap();

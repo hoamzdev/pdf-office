@@ -89,13 +89,10 @@ export function useToolSections(
           const subcategoryId = s as SubcategoryId;
           if (!quick[subcategoryId]) quick[subcategoryId] = [];
           // Only include ready tools (have a component or external link) in Quick Access
-          // Special case: read and multiTool are navigational tools that don't need components
+          // Special case: read are navigational tools that don't need components
           const readyTools = tools.filter(
             ({ tool, id }) =>
-              tool.component !== null ||
-              !!tool.link ||
-              id === "read" ||
-              id === "multiTool",
+              tool.component !== null || !!tool.link || id === "read",
           );
           quick[subcategoryId].push(...readyTools);
         });

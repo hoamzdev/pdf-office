@@ -4,10 +4,6 @@
     "description": "A free, private PDF editor you can run on any infrastructure."
   },
   "byTool": {
-    "certSign": {
-      "title": "Sign PDF with a Certificate - HVH PDF",
-      "description": "Sign PDF documents using digital certificates"
-    },
     "sign": {
       "title": "Sign PDF - HVH PDF",
       "description": "Adds signature to PDF by drawing, text or image"
@@ -39,10 +35,6 @@
     "removeImage": {
       "title": "Remove Images from PDF - HVH PDF",
       "description": "Remove all images from a PDF document"
-    },
-    "changePermissions": {
-      "title": "Change PDF Permissions - HVH PDF",
-      "description": "Change document restrictions and permissions"
     },
     "watermark": {
       "title": "Add Watermark to PDF - HVH PDF",
@@ -88,10 +80,6 @@
       "title": "Split Scanned Photos - HVH PDF",
       "description": "Detect and split scanned photos into separate pages"
     },
-    "editTableOfContents": {
-      "title": "Edit PDF Bookmarks - HVH PDF",
-      "description": "Add or edit bookmarks and table of contents in PDF documents"
-    },
     "autoRename": {
       "title": "Auto Rename PDF Files - HVH PDF",
       "description": "Automatically rename PDF files based on their content"
@@ -116,10 +104,6 @@
       "title": "Combine PDF into a Single Page - HVH PDF",
       "description": "Merges all PDF pages into one large single page"
     },
-    "repair": {
-      "title": "Repair PDF - HVH PDF",
-      "description": "Repair corrupted or damaged PDF files"
-    },
     "compare": {
       "title": "Compare PDF Files - HVH PDF",
       "description": "Compare two PDF documents and highlight differences"
@@ -127,10 +111,6 @@
     "addPageNumbers": {
       "title": "Add Page Numbers to PDF - HVH PDF",
       "description": "Add Page numbers throughout a document in a set location"
-    },
-    "redact": {
-      "title": "Redact PDF - HVH PDF",
-      "description": "Permanently remove sensitive information from PDF documents"
     },
     "flatten": {
       "title": "Flatten PDF - HVH PDF",
@@ -216,25 +196,13 @@
       "title": "Edit PDF Text - HVH PDF",
       "description": "Review and edit text and images in PDFs with grouped text editing and PDF regeneration"
     },
-    "formFill": {
-      "title": "Fill PDF Forms - HVH PDF",
-      "description": "Fill, create, edit, and delete PDF form fields with a visual editor"
-    },
     "autoFormDetection": {
       "title": "Auto Form Detection - HVH PDF",
       "description": "Automatically detect form fields with AI and make your PDF fillable."
     },
-    "multiTool": {
-      "title": "PDF Page Editor - HVH PDF",
-      "description": "Use multiple tools on a single PDF document"
-    },
     "read": {
       "title": "PDF Viewer - HVH PDF",
       "description": "View and annotate PDFs. Highlight text, draw, or insert comments for review and collaboration."
-    },
-    "automate": {
-      "title": "PDF Workflow Automation - HVH PDF",
-      "description": "Build multi-step workflows by chaining together PDF actions. Ideal for recurring tasks."
     },
     "devApi": {
       "title": "API - HVH PDF",
@@ -634,7 +602,6 @@
     }
   },
   "byPath": {
-    "/cert-sign": "certSign",
     "/sign": "sign",
     "/add-text": "addText",
     "/add-password": "addPassword",
@@ -643,7 +610,6 @@
     "/remove-blanks": "removeBlanks",
     "/remove-annotations": "removeAnnotations",
     "/remove-image": "removeImage",
-    "/change-permissions": "changePermissions",
     "/watermark": "watermark",
     "/sanitize": "sanitize",
     "/split": "split",
@@ -655,17 +621,14 @@
     "/auto-rotate": "autoRotate",
     "/annotate": "annotate",
     "/scanner-image-split": "scannerImageSplit",
-    "/edit-table-of-contents": "editTableOfContents",
     "/auto-rename": "autoRename",
     "/page-layout": "pageLayout",
     "/scale-pages": "scalePages",
     "/adjust-contrast": "adjustContrast",
     "/crop": "crop",
     "/pdf-to-single-page": "pdfToSinglePage",
-    "/repair": "repair",
     "/compare": "compare",
     "/add-page-numbers": "addPageNumbers",
-    "/redact": "redact",
     "/flatten": "flatten",
     "/remove-cert-sign": "removeCertSign",
     "/unlock-p-d-f-forms": "unlockPDFForms",
@@ -687,11 +650,8 @@
     "/show-j-s": "showJS",
     "/booklet-imposition": "bookletImposition",
     "/pdf-text-editor": "pdfTextEditor",
-    "/form-fill": "formFill",
     "/auto-form-detection": "autoFormDetection",
-    "/multi-tool": "multiTool",
     "/read": "read",
-    "/automate": "automate",
     "/dev-api": "devApi",
     "/dev-folder-scanning": "devFolderScanning",
     "/dev-sso-guide": "devSsoGuide",
@@ -716,7 +676,6 @@
     "/pdf-to-cbr": "/pdf-to-cbr",
     "/cbz-to-pdf": "/cbz-to-pdf",
     "/pdf-to-cbz": "/pdf-to-cbz",
-    "/manage-signatures": "certSign",
     "/remove-certificate-sign": "removeCertSign",
     "/unlock-pdf-forms": "unlockPDFForms",
     "/sanitize-pdf": "sanitize",
@@ -736,13 +695,11 @@
     "/pdf-to-presentation": "/pdf-to-presentation",
     "/pdf-to-text": "/pdf-to-text",
     "/pdf-to-html": "/pdf-to-html",
-    "/auto-redact": "redact",
     "/stamp": "addStamp",
     "/view-pdf": "read",
     "/get-info-on-pdf": "getPdfInfo",
     "/remove-image-pdf": "removeImage",
     "/replace-and-invert-color-pdf": "replaceColor",
-    "/pipeline": "automate",
     "/extract-image-scans": "scannerImageSplit",
     "/show-javascript": "showJS",
     "/split-by-size-or-count": "split",
@@ -822,7 +779,6 @@
     "/compress-pdf": "/compress",
     "/rotate-pdf": "/rotate",
     "/convert-pdf": "/convert",
-    "/manage-signatures": "/cert-sign",
     "/sanitize-pdf": "/sanitize",
     "/ocr-pdf": "/ocr",
     "/add-watermark": "/watermark",
@@ -832,13 +788,11 @@
     "/pdf-organizer": "/reorganize-pages",
     "/multi-page-layout": "/page-layout",
     "/extract-page": "/extract-pages",
-    "/auto-redact": "/redact",
     "/stamp": "/add-stamp",
     "/view-pdf": "/read",
     "/get-info-on-pdf": "/get-pdf-info",
     "/remove-image-pdf": "/remove-image",
     "/replace-and-invert-color-pdf": "/replace-color-pdf",
-    "/pipeline": "/automate",
     "/extract-image-scans": "/scanner-image-split",
     "/show-javascript": "/show-js",
     "/split-by-size-or-count": "/split",

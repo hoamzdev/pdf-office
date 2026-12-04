@@ -155,22 +155,6 @@
     "title": "Sign PDF",
     "description": "Adds signature to PDF by drawing, text or image"
   },
-  "/cert-sign": {
-    "title": "Sign PDF with a Certificate",
-    "description": "Sign PDF documents using digital certificates"
-  },
-  "/manage-signatures": {
-    "title": "Sign PDF with a Certificate",
-    "description": "Sign PDF documents using digital certificates"
-  },
-  "/redact": {
-    "title": "Redact PDF",
-    "description": "Permanently remove sensitive information from PDF documents"
-  },
-  "/auto-redact": {
-    "title": "Redact PDF",
-    "description": "Permanently remove sensitive information from PDF documents"
-  },
   "/crop": {
     "title": "Crop PDF",
     "description": "Crop a PDF to reduce its size (maintains text!)"
@@ -178,10 +162,6 @@
   "/flatten": {
     "title": "Flatten PDF",
     "description": "Remove all interactive elements and forms from a PDF"
-  },
-  "/repair": {
-    "title": "Repair PDF",
-    "description": "Repair corrupted or damaged PDF files"
   },
   "/compare": {
     "title": "Compare PDF Files",
@@ -202,10 +182,6 @@
   "/remove-password": {
     "title": "Remove PDF Password",
     "description": "Remove the opening password, permissions password, or both."
-  },
-  "/change-permissions": {
-    "title": "Change PDF Permissions",
-    "description": "Change document restrictions and permissions"
   },
   "/add-page-numbers": {
     "title": "Add Page Numbers to PDF",
@@ -327,21 +303,9 @@
     "title": "Overlay PDFs",
     "description": "A free, private PDF editor you can run on any infrastructure."
   },
-  "/edit-table-of-contents": {
-    "title": "Edit PDF Bookmarks",
-    "description": "Add or edit bookmarks and table of contents in PDF documents"
-  },
   "/pdf-text-editor": {
     "title": "Edit PDF Text",
     "description": "Review and edit text and images in PDFs with grouped text editing and PDF regeneration"
-  },
-  "/form-fill": {
-    "title": "Fill PDF Forms",
-    "description": "Fill, create, edit, and delete PDF form fields with a visual editor"
-  },
-  "/multi-tool": {
-    "title": "PDF Page Editor",
-    "description": "Use multiple tools on a single PDF document"
   },
   "/read": {
     "title": "PDF Viewer",
@@ -358,14 +322,6 @@
   "/annotations": {
     "title": "Annotate PDF",
     "description": "Highlight, draw, add notes, and shapes directly in the viewer"
-  },
-  "/automate": {
-    "title": "PDF Workflow Automation",
-    "description": "Build multi-step workflows by chaining together PDF actions. Ideal for recurring tasks."
-  },
-  "/pipeline": {
-    "title": "PDF Workflow Automation",
-    "description": "Build multi-step workflows by chaining together PDF actions. Ideal for recurring tasks."
   },
   "/scanner-image-split": {
     "title": "Split Scanned Photos",

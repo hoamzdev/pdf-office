@@ -19,7 +19,7 @@ export function getFileOrigin(file: HVHFileStub): FileOrigin {
   return "local";
 }
 
-/** Local files without a known folder are hidden from HVH PDF library but remain in Recents. */
+/** Local files without a known folder are hidden from the local folder view but remain in Recents. */
 export function isUnfiledLocalFile(
   file: HVHFileStub,
   foldersById: ReadonlyMap<FolderId, FolderRecord>,

@@ -73,6 +73,7 @@ export function useLibraryFiles({
     }
     const lc = search.toLowerCase();
     const matched = folderRecords.filter((f) => {
+      if (folderKind(f) === "server") return false;
       if (currentTab === "cloud" && folderKind(f) !== "server") return false;
       if (originFilter !== "all") {
         const folderOrigin = folderKind(f) === "server" ? "cloud" : "local";

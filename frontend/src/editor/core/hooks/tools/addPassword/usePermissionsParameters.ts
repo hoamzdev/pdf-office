@@ -4,7 +4,7 @@ import {
   BaseParametersHook,
 } from "@editor/hooks/tools/shared/useBaseParameters";
 
-export interface ChangePermissionsParameters extends BaseParameters {
+export interface PermissionsParameters extends BaseParameters {
   ownerPassword?: string;
   password?: string;
   preventAssembly: boolean;
@@ -17,7 +17,7 @@ export interface ChangePermissionsParameters extends BaseParameters {
   preventPrintingFaithful: boolean;
 }
 
-export const defaultParameters: ChangePermissionsParameters = {
+export const defaultParameters: PermissionsParameters = {
   preventAssembly: false,
   preventExtractContent: false,
   preventExtractForAccessibility: false,
@@ -28,24 +28,23 @@ export const defaultParameters: ChangePermissionsParameters = {
   preventPrintingFaithful: false,
 };
 
-export type ChangePermissionsParametersHook =
-  BaseParametersHook<ChangePermissionsParameters>;
+export type PermissionsParametersHook =
+  BaseParametersHook<PermissionsParameters>;
 
 /**
  * Whether these permissions are complete enough to run.
  * Every field is a boolean with a default, so today any combination is a valid request.
  */
-export function validateChangePermissionsParameters(
-  _params: ChangePermissionsParameters,
+export function validatePermissionsParameters(
+  _params: PermissionsParameters,
 ): boolean {
   return true;
 }
 
-export const useChangePermissionsParameters =
-  (): ChangePermissionsParametersHook => {
-    return useBaseParameters({
-      defaultParameters,
-      endpointName: "add-password", // Change Permissions is a fake endpoint for the Add Password tool
-      validateFn: validateChangePermissionsParameters,
-    });
-  };
+export const usePermissionsParameters = (): PermissionsParametersHook => {
+  return useBaseParameters({
+    defaultParameters,
+    endpointName: "add-password", // Change Permissions is a fake endpoint for the Add Password tool
+    validateFn: validatePermissionsParameters,
+  });
+};

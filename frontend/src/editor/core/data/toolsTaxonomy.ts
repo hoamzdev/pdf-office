@@ -1,11 +1,6 @@
 import { type TFunction } from "i18next";
 import { Icon } from "@editor/ui/Icon";
 import React from "react";
-import {
-  type ErasedToolParams,
-  type ToolAutomationSettingsProps,
-  ToolOperationConfig,
-} from "@editor/hooks/tools/shared/toolOperationTypes";
 import { BaseToolProps } from "@editor/types/tool";
 import { WorkbenchType } from "@editor/types/workbench";
 import {
@@ -52,15 +47,6 @@ export type ToolRegistryEntry = {
   kind?: ToolKind;
   // Workbench type for navigation
   workbench?: WorkbenchType;
-  // Operation configuration for automation. TParams is erased at the registry
-  // boundary; tools are authored type-safely via defineToolAutomation.
-  operationConfig?: ToolOperationConfig<ErasedToolParams>;
-  // Settings component for automation configuration.
-  automationSettings: React.ComponentType<
-    ToolAutomationSettingsProps<ErasedToolParams>
-  > | null;
-  // Whether this tool supports automation (defaults to true)
-  supportsAutomate?: boolean;
   // Keep out of the editor's tool list: a step only a pipeline runs, with no UI to open.
   hiddenFromToolList?: boolean;
   // Synonyms for search (optional)
@@ -216,18 +202,10 @@ export const isValidToolId = (
 
 /**
  * A "coming soon" placeholder: listed in the catalogue but not openable — no
- * UI component and no external link. "read" and "multiTool" are exempt as
+ * UI component and no external link. "read" is exempt as
  * workbench-only tools that render without a component.
  */
 export const isComingSoonTool = (
   toolId: string,
   tool: ToolRegistryEntry,
-): boolean =>
-  !tool.component && !tool.link && toolId !== "read" && toolId !== "multiTool";
-
-/**
- * Check if a tool supports automation (defaults to true)
- */
-export const getToolSupportsAutomate = (tool: ToolRegistryEntry): boolean => {
-  return tool.supportsAutomate !== false;
-};
+): boolean => !tool.component && !tool.link && toolId !== "read";

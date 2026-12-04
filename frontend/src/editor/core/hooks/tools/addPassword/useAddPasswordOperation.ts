@@ -14,7 +14,7 @@ import {
   AddPasswordFullParameters,
   defaultParameters,
 } from "@editor/hooks/tools/addPassword/useAddPasswordParameters";
-import { defaultParameters as permissionsDefaults } from "@editor/hooks/tools/changePermissions/useChangePermissionsParameters";
+import { defaultParameters as permissionsDefaults } from "@editor/hooks/tools/addPassword/usePermissionsParameters";
 
 const ENDPOINT = "/api/v1/security/add-password" satisfies ToolEndpoint;
 type AddPasswordApiParams = ToolApiParams[typeof ENDPOINT];

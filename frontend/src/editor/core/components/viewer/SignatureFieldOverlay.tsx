@@ -11,7 +11,6 @@
  * For widgets without an appearance stream (unsigned fields, or fields whose
  * PDF writer didn't embed one), we fall back to a translucent badge overlay.
  */
-import { useStaleBakedFieldNames } from "@editor/tools/formFill/FormFillContext";
 import { getDocumentBytes } from "@editor/services/documentBytesCache";
 import { documentHasFormFields } from "@editor/services/documentFormProbe";
 import { runPdfiumScan } from "@editor/services/pdfiumScanQueue";
@@ -123,7 +122,6 @@ function SignatureFieldOverlayInner({
   pageHeight,
 }: SignatureFieldOverlayProps) {
   const { t } = useTranslation();
-  const staleNames = useStaleBakedFieldNames();
   const [fields, setFields] = useState<ResolvedSignatureField[]>([]);
 
   useEffect(() => {
@@ -145,13 +143,8 @@ function SignatureFieldOverlayInner({
   }, [pdfSource]);
 
   const pageFields = useMemo(
-    // A staged move or delete leaves this bitmap stranded at the original rect, on top of the
-    // editor chrome, so it is dropped until the edit is applied and the appearance re-extracted.
-    () =>
-      fields.filter(
-        (f) => f.pageIndex === pageIndex && !staleNames.has(f.fieldName),
-      ),
-    [fields, pageIndex, staleNames],
+    () => fields.filter((f) => f.pageIndex === pageIndex),
+    [fields, pageIndex],
   );
 
   if (pageFields.length === 0) return null;

@@ -210,11 +210,8 @@ export const useToolOperation = <TParams>(
 
   const editsInBrowser = useCallback(
     (endpoint: string | undefined) =>
-      !endpoint &&
-      config.endpoint === undefined &&
-      !!config.customProcessor &&
-      config.operationType !== "automate",
-    [config.customProcessor, config.endpoint, config.operationType],
+      !endpoint && config.endpoint === undefined && !!config.customProcessor,
+    [config.customProcessor, config.endpoint],
   );
 
   const getCompatibleFiles = useCallback(
@@ -652,8 +649,8 @@ export const useToolOperation = <TParams>(
             // Output is a modified version of the input — link it to the input's version chain.
             // The input is removed from the workbench and replaced in-place by the output.
             const downloadLocalPath =
-              selectors.getHVHFileStub(validFiles[0].fileId)
-                ?.localFilePath ?? null;
+              selectors.getHVHFileStub(validFiles[0].fileId)?.localFilePath ??
+              null;
 
             const newToolOperation: ToolOperation = {
               toolId: config.operationType,
@@ -674,22 +671,21 @@ export const useToolOperation = <TParams>(
               );
             }
 
-            const { outputHVHFileStubs, outputHVHFiles } =
-              buildOutputPairs(
-                processedFiles,
-                thumbnails,
-                processedFileMetadataArray,
-                (file, thumbnail, metadata, index) =>
-                  createChildStub(
-                    successInputStubs[index] ||
-                      inputHVHFileStubs[index] ||
-                      inputHVHFileStubs[0],
-                    newToolOperation,
-                    file,
-                    metadata?.thumbnailUrl || thumbnail,
-                    metadata,
-                  ),
-              );
+            const { outputHVHFileStubs, outputHVHFiles } = buildOutputPairs(
+              processedFiles,
+              thumbnails,
+              processedFileMetadataArray,
+              (file, thumbnail, metadata, index) =>
+                createChildStub(
+                  successInputStubs[index] ||
+                    inputHVHFileStubs[index] ||
+                    inputHVHFileStubs[0],
+                  newToolOperation,
+                  file,
+                  metadata?.thumbnailUrl || thumbnail,
+                  metadata,
+                ),
+            );
 
             // Only consume inputs that successfully produced outputs
             const toConsumeInputIds = successSourceIds.filter((id) =>
@@ -716,9 +712,7 @@ export const useToolOperation = <TParams>(
 
             // Carry the desktop save path forward so the output can be saved back to the same file
             if (toConsumeInputIds.length === 1 && outputFileIds.length === 1) {
-              const inputStub = selectors.getHVHFileStub(
-                toConsumeInputIds[0],
-              );
+              const inputStub = selectors.getHVHFileStub(toConsumeInputIds[0]);
               if (inputStub?.localFilePath) {
                 fileActions.updateHVHFileStub(outputFileIds[0], {
                   localFilePath: inputStub.localFilePath,
@@ -755,19 +749,18 @@ export const useToolOperation = <TParams>(
             // Outputs are independent artifacts (format conversion, merge, split).
             // Create fresh root stubs with no parent chain, then swap out only the inputs
             // that successfully produced outputs — other workbench files are untouched.
-            const { outputHVHFileStubs, outputHVHFiles } =
-              buildOutputPairs(
-                processedFiles,
-                thumbnails,
-                processedFileMetadataArray,
-                (file, thumbnail, metadata) =>
-                  createNewHVHFileStub(
-                    file,
-                    undefined,
-                    metadata?.thumbnailUrl || thumbnail,
-                    metadata,
-                  ),
-              );
+            const { outputHVHFileStubs, outputHVHFiles } = buildOutputPairs(
+              processedFiles,
+              thumbnails,
+              processedFileMetadataArray,
+              (file, thumbnail, metadata) =>
+                createNewHVHFileStub(
+                  file,
+                  undefined,
+                  metadata?.thumbnailUrl || thumbnail,
+                  metadata,
+                ),
+            );
 
             const toConsumeInputIds = successSourceIds.filter((id) =>
               inputFileIds.includes(id),

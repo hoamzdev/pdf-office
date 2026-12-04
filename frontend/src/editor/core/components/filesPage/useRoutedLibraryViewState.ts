@@ -9,7 +9,6 @@ function tabFromSearch(search: string): FilesPageTab {
   switch (view) {
     case "all":
     case "recent":
-    case "cloud":
     case "shared":
     case "sharedByMe":
     case "googleDrive":

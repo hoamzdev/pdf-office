@@ -7,7 +7,6 @@ import {
   canPickDirectory,
   pickDirectory,
 } from "@editor/services/directoryPicker";
-import { useServerFolderBlock } from "@editor/hooks/useServerFolderBlock";
 import { folderKind } from "@editor/types/folder";
 
 /**
@@ -19,21 +18,17 @@ export function useNewFolderFlow() {
   const folders = useFolders();
   const { currentTab, openNewFolderDialog } = useFilesPage();
   const navigate = useNavigate();
-  const serverFolderBlock = useServerFolderBlock();
   const currentFolder = folders.currentFolderId
     ? folders.foldersById.get(folders.currentFolderId)
     : undefined;
-  const needsServer =
-    (currentFolder && folderKind(currentFolder) === "server") ||
-    (folders.currentFolderId === null && !canPickDirectory);
   const createFolderHereBlockedReason =
-    currentTab !== "all" && currentTab !== "cloud"
-      ? t(
-          "filesPage.newFolderTabUnavailable",
-          "Switch to HVH PDF library to create folders.",
-        )
-      : needsServer
-        ? serverFolderBlock
+    currentFolder && folderKind(currentFolder) === "server"
+      ? t("filesPage.localFoldersOnly", "Choose a local folder.")
+      : currentTab !== "all"
+        ? t(
+            "filesPage.newFolderTabUnavailable",
+            "Open a local folder to create subfolders.",
+          )
         : null;
 
   const addLocalFolder = useCallback(async () => {
@@ -65,7 +60,7 @@ export function useNewFolderFlow() {
       void addLocalFolder();
       return;
     }
-    openNewFolderDialog(null, "server");
+    openNewFolderDialog(null, "virtual");
   }, [
     addLocalFolder,
     createFolderHereBlockedReason,
@@ -77,6 +72,5 @@ export function useNewFolderFlow() {
     addLocalFolder,
     createFolderHere,
     createFolderHereBlockedReason,
-    serverFolderBlock,
   };
 }

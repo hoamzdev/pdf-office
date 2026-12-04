@@ -1,9 +1,9 @@
 import {
-  ChangePermissionsParameters,
-  ChangePermissionsParametersHook,
-  useChangePermissionsParameters,
-  validateChangePermissionsParameters,
-} from "@editor/hooks/tools/changePermissions/useChangePermissionsParameters";
+  PermissionsParameters,
+  PermissionsParametersHook,
+  usePermissionsParameters,
+  validatePermissionsParameters,
+} from "@editor/hooks/tools/addPassword/usePermissionsParameters";
 import { BaseParameters } from "@editor/types/parameters";
 import {
   useBaseParameters,
@@ -17,12 +17,12 @@ export interface AddPasswordParameters extends BaseParameters {
 }
 
 export interface AddPasswordFullParameters extends AddPasswordParameters {
-  permissions: ChangePermissionsParameters;
+  permissions: PermissionsParameters;
 }
 
 export interface AddPasswordParametersHook extends BaseParametersHook<AddPasswordParameters> {
   fullParameters: AddPasswordFullParameters;
-  permissions: ChangePermissionsParametersHook;
+  permissions: PermissionsParametersHook;
 }
 
 export const defaultParameters: AddPasswordParameters = {
@@ -42,7 +42,7 @@ export function validateAddPasswordParameters(
     ([key, value]) => key.startsWith("prevent") && value === true,
   );
   return (
-    validateChangePermissionsParameters(params.permissions) &&
+    validatePermissionsParameters(params.permissions) &&
     (params.password.length > 0 || params.ownerPassword.length > 0) &&
     (!restricted ||
       (params.ownerPassword.length > 0 &&
@@ -51,7 +51,7 @@ export function validateAddPasswordParameters(
 }
 
 export const useAddPasswordParameters = (): AddPasswordParametersHook => {
-  const permissions = useChangePermissionsParameters();
+  const permissions = usePermissionsParameters();
 
   const baseHook = useBaseParameters({
     defaultParameters,

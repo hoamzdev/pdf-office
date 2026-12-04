@@ -1,4 +1,3 @@
-import { useLocalProcessingOnly } from "@editor/hooks/useLocalProcessingOnly";
 import { Icon } from "@editor/ui/Icon";
 import React, {
   useCallback,
@@ -18,7 +17,6 @@ import { FolderMenu } from "@editor/components/filesPage/FolderMenu";
 import { NewFolderButton } from "@editor/components/filesPage/NewFolderButton";
 import { useFileLibraryWorkbenchBarButtons } from "@editor/components/filesPage/useFileLibraryWorkbenchBarButtons";
 
-import { useAuth } from "@editor/auth/UseSession";
 import { useSharingEnabled } from "@editor/hooks/useSharingEnabled";
 import { useFolders } from "@editor/contexts/FolderContext";
 import { useOpenFolder } from "@editor/components/filesPage/useOpenFolder";
@@ -59,7 +57,6 @@ import {
 import { useProcessingFolders } from "@editor/hooks/useProcessingFolders";
 import { FolderProcessingSetup } from "@editor/components/policies/FolderProcessingSetup";
 import { useServerProcessingBlock } from "@editor/hooks/useServerProcessingBlock";
-import { useConnectedServer } from "@editor/hooks/useConnectedServer";
 import { usePoliciesEnabled } from "@editor/components/policies/usePoliciesEnabled";
 import { FolderSweepWall } from "@editor/components/policies/SweepRunWall";
 import { RestoreOriginalsDialog } from "@editor/components/filesPage/RestoreOriginalsDialog";
@@ -123,21 +120,7 @@ export default function FileManagerView() {
   );
   const { addFiles } = useFileHandler();
   const isMobile = useIsMobile();
-  // Guests cannot use server storage; explain the disabled control before a request fails.
-  const { isAnonymous } = useAuth();
-  const signInRequiredReason = isAnonymous
-    ? t("filesPage.signInRequired", "Sign in to use cloud storage.")
-    : null;
-  const connectedServer = useConnectedServer();
-  const refreshDisabledReason =
-    signInRequiredReason ??
-    (connectedServer
-      ? null
-      : t(
-          "filesPage.refreshNeedsConnection",
-          "Sign in to refresh from the server.",
-        ));
-  const localProcessingOnly = useLocalProcessingOnly();
+  const refreshDisabledReason = null;
   const { actions: navActions } = useNavigationActions();
   const { requestNavigation } = useNavigationGuard();
   const { setActiveFileId } = useViewer();
@@ -977,7 +960,6 @@ export default function FileManagerView() {
   const {
     addLocalFolder,
     createFolderHereBlockedReason: newFolderDisabledReason,
-    serverFolderBlock: serverFolderDisabledReason,
   } = useNewFolderFlow();
 
   const { refreshing, refresh: handleRefresh } = useLibraryRefresh();
@@ -1000,7 +982,6 @@ export default function FileManagerView() {
         trigger="icon"
         label={t("filesPage.newFolder", "New folder")}
         disabledReason={newFolderDisabledReason}
-        serverDisabledReason={serverFolderDisabledReason}
         currentFolderId={folders.currentFolderId}
         canAddLocalFolder={canPickDirectory}
         onAddLocalFolder={() => void addLocalFolder()}
@@ -1010,7 +991,6 @@ export default function FileManagerView() {
     [
       t,
       newFolderDisabledReason,
-      serverFolderDisabledReason,
       folders.currentFolderId,
       addLocalFolder,
       openNewFolderDialog,
@@ -1133,7 +1113,6 @@ export default function FileManagerView() {
         <main className="files-page-main">
           <LibraryTabs
             currentTab={currentTab}
-            sharingEnabled={sharingEnabled}
             googleDriveEnabled={googleDriveSupported()}
             onChange={setCurrentTab}
             onOpenRoot={() => openFolder(ROOT_FOLDER_ID)}
@@ -1156,230 +1135,241 @@ export default function FileManagerView() {
           ) : (
             <>
               <div className="files-page-toolbar">
-            <FilesToolbarCount
-              totalCount={totalCount}
-              selectedCount={selectedFiles.length}
-            />
-            {bulkActionsMenu && (
-              <div className="files-page-selection-actions">
-                {bulkActionsMenu}
-              </div>
-            )}
-            {currentFolder && !mobileSelection && processingEnabled && (
-              <div className="files-page-folder-actions">
-                <FolderMenu
-                  folder={currentFolder}
-                  processing={currentProcessing}
-                  continuous={folderKind(currentFolder) === "virtual"}
-                  isMount={folderKind(currentFolder) === "local"}
-                  canUnmount={currentFolder.parentFolderId === null}
-                  editsDisabled={headerEditsDisabled}
-                  processingBlock={processingBlock}
-                  editsDisabledHint={t(
-                    "filesPage.offlineNoFolderEdits",
-                    "Offline - folder changes are disabled.",
+                <FilesToolbarCount
+                  totalCount={totalCount}
+                  selectedCount={selectedFiles.length}
+                />
+                {bulkActionsMenu && (
+                  <div className="files-page-selection-actions">
+                    {bulkActionsMenu}
+                  </div>
+                )}
+                {currentFolder && !mobileSelection && processingEnabled && (
+                  <div className="files-page-folder-actions">
+                    <FolderMenu
+                      folder={currentFolder}
+                      processing={currentProcessing}
+                      continuous={folderKind(currentFolder) === "virtual"}
+                      isMount={folderKind(currentFolder) === "local"}
+                      canUnmount={currentFolder.parentFolderId === null}
+                      editsDisabled={headerEditsDisabled}
+                      processingBlock={processingBlock}
+                      editsDisabledHint={t(
+                        "filesPage.offlineNoFolderEdits",
+                        "Offline - folder changes are disabled.",
+                      )}
+                      onStartProcessing={() =>
+                        setProcessingSetupFolder(currentFolder)
+                      }
+                      onRunProcessing={() =>
+                        runFolderAction(
+                          processingApi.sweep,
+                          "process folder now",
+                        )
+                      }
+                      onStopProcessing={() =>
+                        runFolderAction(
+                          processingApi.disable,
+                          "pause processing folder",
+                        )
+                      }
+                      onResumeProcessing={() =>
+                        runFolderAction(
+                          processingApi.enable,
+                          "resume processing",
+                        )
+                      }
+                      onRemoveProcessing={() =>
+                        runFolderAction(
+                          processingApi.remove,
+                          "remove processing folder",
+                        )
+                      }
+                      onEditProcessing={() =>
+                        setProcessingSetupFolder(currentFolder)
+                      }
+                      onRevertAll={
+                        folderKind(currentFolder) === "local"
+                          ? () => setRevertAllTarget(currentFolder)
+                          : undefined
+                      }
+                      onRename={() => openRenameFolderDialog(currentFolder)}
+                      onChangeAppearance={(appearance) => {
+                        setFolderAppearance(currentFolder.id, appearance).catch(
+                          (err) =>
+                            folders.setError(
+                              err instanceof Error
+                                ? t(
+                                    "filesPage.error.folderAppearanceFailedDetail",
+                                    {
+                                      message: err.message,
+                                      defaultValue: `Could not update folder appearance: ${err.message}`,
+                                    },
+                                  )
+                                : t(
+                                    "filesPage.error.folderAppearanceFailed",
+                                    "Could not update folder appearance.",
+                                  ),
+                            ),
+                        );
+                      }}
+                      onDelete={() => promptDeleteFolder(currentFolder)}
+                    />
+                  </div>
+                )}
+                <div className="files-page-toolbar-actions">
+                  {!mobileSelection && (
+                    <>
+                      <LibraryToolbar
+                        isMobile={isMobile}
+                        availableTypes={availableTypes}
+                        originFilter={originFilter}
+                        setOriginFilter={setOriginFilter}
+                        typeFilter={typeFilter}
+                        setTypeFilter={setTypeFilter}
+                        search={search}
+                        setSearch={setSearch}
+                        sortMode={sortMode}
+                        setSortMode={setSortMode}
+                        viewMode={viewMode}
+                        setViewMode={setViewMode}
+                      />
+                    </>
                   )}
-                  onStartProcessing={() =>
-                    setProcessingSetupFolder(currentFolder)
+                </div>
+              </div>
+
+              {processingView && (
+                <div className="files-page-above-table">
+                  <div className="files-page-state-filters">
+                    {(
+                      [
+                        "all",
+                        "done",
+                        "processing",
+                        "failed",
+                        "waiting",
+                      ] as const
+                    ).map((value) => (
+                      <button
+                        key={value}
+                        type="button"
+                        className={diskStateFilter === value ? "is-active" : ""}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setDiskStateFilter(value);
+                        }}
+                      >
+                        {t(`filesPage.diskState.${value}`, value)}
+                        {value !== "all" && stateCounts[value] > 0 && (
+                          <span className="files-page-state-count">
+                            {stateCounts[value]}
+                          </span>
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div
+                className="files-page-content"
+                onClick={handleContentBackgroundClick}
+              >
+                <FolderSweepWall policyId={processingRecordId} />
+                <FileGrid
+                  entries={entries}
+                  loading={loading || diskLoading}
+                  currentTab={currentTab}
+                  searchActive={search.trim().length > 0}
+                  serverReachable={folders.serverReachable}
+                  onActionError={folders.setError}
+                  selectedFileIds={selectedFileIds}
+                  activeWorkspaceFileIds={activeWorkspaceFileIdSet}
+                  viewMode={viewMode}
+                  sortMode={sortMode}
+                  onChangeSortMode={setSortMode}
+                  onSelectFile={handleSelectFile}
+                  onSetSelection={setSelectedFileIds}
+                  onOpenFolder={handleOpenFolder}
+                  onStartProcessing={
+                    processingEnabled ? setProcessingSetupFolder : undefined
                   }
-                  onRunProcessing={() =>
-                    runFolderAction(processingApi.sweep, "process folder now")
-                  }
-                  onStopProcessing={() =>
-                    runFolderAction(
-                      processingApi.disable,
-                      "pause processing folder",
-                    )
-                  }
-                  onResumeProcessing={() =>
-                    runFolderAction(processingApi.enable, "resume processing")
-                  }
-                  onRemoveProcessing={() =>
-                    runFolderAction(
-                      processingApi.remove,
-                      "remove processing folder",
-                    )
-                  }
-                  onEditProcessing={() =>
-                    setProcessingSetupFolder(currentFolder)
-                  }
-                  onRevertAll={
-                    folderKind(currentFolder) === "local"
-                      ? () => setRevertAllTarget(currentFolder)
-                      : undefined
-                  }
-                  onRename={() => openRenameFolderDialog(currentFolder)}
-                  onChangeAppearance={(appearance) => {
-                    setFolderAppearance(currentFolder.id, appearance).catch(
-                      (err) =>
-                        folders.setError(
-                          err instanceof Error
-                            ? t(
-                                "filesPage.error.folderAppearanceFailedDetail",
-                                {
-                                  message: err.message,
-                                  defaultValue: `Could not update folder appearance: ${err.message}`,
-                                },
-                              )
-                            : t(
-                                "filesPage.error.folderAppearanceFailed",
-                                "Could not update folder appearance.",
-                              ),
-                        ),
+                  onOpenDiskFile={(entry) => void openDiskFile(entry)}
+                  onRetryFile={retryDiskFile}
+                  onRevertFile={setRevertConfirmName}
+                  onRequestRevertAll={setRevertAllTarget}
+                  onOpenFile={handleOpenFile}
+                  onMoveFiles={moveFilesTo}
+                  onMoveFolder={moveFolderTo}
+                  onRenameFolder={openRenameFolderDialog}
+                  onDeleteFolder={promptDeleteFolder}
+                  onChangeFolderAppearance={(folderId, appearance) => {
+                    setFolderAppearance(folderId, appearance).catch((err) =>
+                      folders.setError(
+                        err instanceof Error
+                          ? t("filesPage.error.folderAppearanceFailedDetail", {
+                              message: err.message,
+                              defaultValue: `Could not update folder appearance: ${err.message}`,
+                            })
+                          : t(
+                              "filesPage.error.folderAppearanceFailed",
+                              "Could not update folder appearance.",
+                            ),
+                      ),
                     );
                   }}
-                  onDelete={() => promptDeleteFolder(currentFolder)}
+                  onRemoveFiles={handleRemoveFiles}
+                  onPromptMoveFiles={(ids) =>
+                    promptMoveFiles(
+                      ids.filter((id) => {
+                        const file = fileMap.get(id);
+                        return file && !isBrowserOnlyFile(file);
+                      }),
+                    )
+                  }
+                  onVersionHistory={(file) => setVersionHistoryFile(file)}
+                  onDownloadFile={handleDownloadFile}
+                  onRenameFile={setRenameTarget}
+                  onDuplicateFile={handleDuplicateFile}
+                  onEmptyUpload={isMobile ? openFilePicker : undefined}
+                  emptyNewFolderControl={
+                    isMobile ? (
+                      <NewFolderButton
+                        label={t("filesPage.newFolder", "New folder")}
+                        size="md"
+                        disabledReason={newFolderDisabledReason}
+                        currentFolderId={folders.currentFolderId}
+                        canAddLocalFolder={canPickDirectory}
+                        onAddLocalFolder={() => void addLocalFolder()}
+                        onOpenDialog={openNewFolderDialog}
+                      />
+                    ) : undefined
+                  }
                 />
+                {isDraggingExternal && (
+                  <div className="files-page-drop-overlay" aria-live="polite">
+                    <span className="files-page-drop-overlay-icon">
+                      <Icon name="file-up" />
+                    </span>
+                    <span>
+                      {t("filesPage.dropOverlay", "Drop files to upload")}
+                    </span>
+                    <span className="files-page-drop-overlay-sub">
+                      {(currentTab === "all" || currentTab === "cloud") &&
+                      currentFolderId !== null
+                        ? t(
+                            "filesPage.dropOverlaySubFolder",
+                            "They'll be added to this folder.",
+                          )
+                        : t(
+                            "filesPage.dropOverlaySub",
+                            "Files appear in Recents. Organize them into folders any time.",
+                          )}
+                    </span>
+                  </div>
+                )}
               </div>
-            )}
-            <div className="files-page-toolbar-actions">
-              {!mobileSelection && (
-                <>
-                  <LibraryToolbar
-                    isMobile={isMobile}
-                    availableTypes={availableTypes}
-                    originFilter={originFilter}
-                    setOriginFilter={setOriginFilter}
-                    typeFilter={typeFilter}
-                    setTypeFilter={setTypeFilter}
-                    search={search}
-                    setSearch={setSearch}
-                    sortMode={sortMode}
-                    setSortMode={setSortMode}
-                    viewMode={viewMode}
-                    setViewMode={setViewMode}
-                  />
-                </>
-              )}
-            </div>
-          </div>
-
-          {processingView && (
-            <div className="files-page-above-table">
-              <div className="files-page-state-filters">
-                {(
-                  ["all", "done", "processing", "failed", "waiting"] as const
-                ).map((value) => (
-                  <button
-                    key={value}
-                    type="button"
-                    className={diskStateFilter === value ? "is-active" : ""}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setDiskStateFilter(value);
-                    }}
-                  >
-                    {t(`filesPage.diskState.${value}`, value)}
-                    {value !== "all" && stateCounts[value] > 0 && (
-                      <span className="files-page-state-count">
-                        {stateCounts[value]}
-                      </span>
-                    )}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          <div
-            className="files-page-content"
-            onClick={handleContentBackgroundClick}
-          >
-            <FolderSweepWall policyId={processingRecordId} />
-            <FileGrid
-              entries={entries}
-              loading={loading || diskLoading}
-              currentTab={currentTab}
-              searchActive={search.trim().length > 0}
-              serverReachable={folders.serverReachable}
-              onActionError={folders.setError}
-              selectedFileIds={selectedFileIds}
-              activeWorkspaceFileIds={activeWorkspaceFileIdSet}
-              viewMode={viewMode}
-              sortMode={sortMode}
-              onChangeSortMode={setSortMode}
-              onSelectFile={handleSelectFile}
-              onSetSelection={setSelectedFileIds}
-              onOpenFolder={handleOpenFolder}
-              onStartProcessing={
-                processingEnabled ? setProcessingSetupFolder : undefined
-              }
-              onOpenDiskFile={(entry) => void openDiskFile(entry)}
-              onRetryFile={retryDiskFile}
-              onRevertFile={setRevertConfirmName}
-              onRequestRevertAll={setRevertAllTarget}
-              onOpenFile={handleOpenFile}
-              onMoveFiles={moveFilesTo}
-              onMoveFolder={moveFolderTo}
-              onRenameFolder={openRenameFolderDialog}
-              onDeleteFolder={promptDeleteFolder}
-              onChangeFolderAppearance={(folderId, appearance) => {
-                setFolderAppearance(folderId, appearance).catch((err) =>
-                  folders.setError(
-                    err instanceof Error
-                      ? t("filesPage.error.folderAppearanceFailedDetail", {
-                          message: err.message,
-                          defaultValue: `Could not update folder appearance: ${err.message}`,
-                        })
-                      : t(
-                          "filesPage.error.folderAppearanceFailed",
-                          "Could not update folder appearance.",
-                        ),
-                  ),
-                );
-              }}
-              onRemoveFiles={handleRemoveFiles}
-              onPromptMoveFiles={(ids) =>
-                promptMoveFiles(
-                  ids.filter((id) => {
-                    const file = fileMap.get(id);
-                    return file && !isBrowserOnlyFile(file);
-                  }),
-                )
-              }
-              onVersionHistory={(file) => setVersionHistoryFile(file)}
-              onDownloadFile={handleDownloadFile}
-              onRenameFile={setRenameTarget}
-              onDuplicateFile={handleDuplicateFile}
-              onEmptyUpload={isMobile ? openFilePicker : undefined}
-              emptyNewFolderControl={
-                isMobile ? (
-                  <NewFolderButton
-                    label={t("filesPage.newFolder", "New folder")}
-                    size="md"
-                    disabledReason={newFolderDisabledReason}
-                    serverDisabledReason={serverFolderDisabledReason}
-                    currentFolderId={folders.currentFolderId}
-                    canAddLocalFolder={canPickDirectory}
-                    onAddLocalFolder={() => void addLocalFolder()}
-                    onOpenDialog={openNewFolderDialog}
-                  />
-                ) : undefined
-              }
-            />
-            {isDraggingExternal && (
-              <div className="files-page-drop-overlay" aria-live="polite">
-                <span className="files-page-drop-overlay-icon">
-                  <Icon name="file-up" />
-                </span>
-                <span>
-                  {t("filesPage.dropOverlay", "Drop files to upload")}
-                </span>
-                <span className="files-page-drop-overlay-sub">
-                  {(currentTab === "all" || currentTab === "cloud") &&
-                  currentFolderId !== null
-                    ? t(
-                        "filesPage.dropOverlaySubFolder",
-                        "They'll be added to this folder.",
-                      )
-                    : t(
-                        "filesPage.dropOverlaySub",
-                        "Files appear in Recents. Organize them into folders any time.",
-                      )}
-                </span>
-              </div>
-            )}
-          </div>
             </>
           )}
         </main>
@@ -1474,11 +1464,12 @@ export default function FileManagerView() {
           }
         }}
 
-        onCreateFolder={
-          serverFolderDisabledReason === null
-            ? (name, parentFolderId) =>
-                folders.createFolder(name, parentFolderId)
-            : undefined
+        onCreateFolder={(name, parentFolderId) =>
+          folders.createFolder(
+            name,
+            parentFolderId,
+            parentFolderId === null ? "virtual" : undefined,
+          )
         }
       />
 

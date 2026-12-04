@@ -220,7 +220,9 @@ export function ToolWorkflowProvider({ children }: ToolWorkflowProviderProps) {
   const { config, configFromServer, loading: configLoading } = useAppConfig();
   const { user, isAnonymous, loading: authLoading } = useAuth();
   const mustSignIn =
-    !authLoading && !configLoading && isAuthGateActive(config, user, isAnonymous);
+    !authLoading &&
+    !configLoading &&
+    isAuthGateActive(config, user, isAnonymous);
 
   // Store reset functions for tools
   const [toolResetFunctions, setToolResetFunctions] = React.useState<
@@ -469,11 +471,6 @@ export function ToolWorkflowProvider({ children }: ToolWorkflowProviderProps) {
       hasAppliedStartupView.current = true;
       markReaderModeFromPreference();
       setReaderMode(true);
-    } else if (startupView === "automate") {
-      hasAppliedStartupView.current = true;
-      startupSelectedToolRef.current = "automate";
-      actions.setSelectedTool("automate");
-      setLeftPanelView("toolContent");
     }
     // 'tools' is the default — no action needed
     if (startupView === "tools") {
@@ -505,7 +502,8 @@ export function ToolWorkflowProvider({ children }: ToolWorkflowProviderProps) {
 
     if (isEditorHome(path)) {
       if (
-        (navigationState.selectedTool && navigationState.selectedTool !== "read") ||
+        (navigationState.selectedTool &&
+          navigationState.selectedTool !== "read") ||
         navigationState.workbench === "pageEditor" ||
         navigationState.workbench === "signing"
       ) {
@@ -559,7 +557,7 @@ export function ToolWorkflowProvider({ children }: ToolWorkflowProviderProps) {
       const isExplicitlyDisabled = availabilityInfo
         ? availabilityInfo.available === false
         : false;
-      if (toolId !== "read" && toolId !== "multiTool" && isExplicitlyDisabled) {
+      if (toolId !== "read" && isExplicitlyDisabled) {
         return;
       }
 
@@ -593,20 +591,6 @@ export function ToolWorkflowProvider({ children }: ToolWorkflowProviderProps) {
         actions.setSelectedTool("read");
         actions.setWorkbench(
           wasInCustomWorkbench ? getDefaultWorkbench() : "viewer",
-        );
-        setSearchQuery("");
-        return;
-      }
-
-      // Handle multiTool selection - enable page editor workbench
-      if (toolId === "multiTool") {
-        setReaderMode(false);
-        // The page editor is the tool, so the panel beside it stays on the picker:
-        // left on toolContent it would render this tool's header over no body.
-        setLeftPanelView("toolPicker");
-        actions.setSelectedTool("multiTool");
-        actions.setWorkbench(
-          wasInCustomWorkbench ? getDefaultWorkbench() : "pageEditor",
         );
         setSearchQuery("");
         return;

@@ -45,7 +45,8 @@ export function QuickNavRailHost() {
   const connectedServer = useConnectedServer();
   const { user, isAnonymous, loading: authLoading } = useAuth();
   const { config } = useAppConfig();
-  const mustSignIn = !authLoading && isAuthGateActive(config, user, isAnonymous);
+  const mustSignIn =
+    !authLoading && isAuthGateActive(config, user, isAnonymous);
 
   const appMounted = Boolean(host?.appMounted);
 
@@ -266,9 +267,7 @@ export function QuickNavRailHost() {
               navigate("/shared-sign");
             });
           }}
-          onSelect={(tool) =>
-            openTool(tool, tool === "certSign" ? "/cert-sign" : "/sign")
-          }
+          onSelect={(tool) => openTool(tool, "/sign")}
         >
           {button}
         </SignMenu>

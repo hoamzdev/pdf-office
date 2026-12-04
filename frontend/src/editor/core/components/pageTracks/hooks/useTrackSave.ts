@@ -6,11 +6,7 @@ import {
   createChildStub,
   generateProcessedFileMetadata,
 } from "@editor/contexts/file/fileActions";
-import {
-  createHVHFile,
-  HVHFile,
-  HVHFileStub,
-} from "@editor/types/fileContext";
+import { createHVHFile, HVHFile, HVHFileStub } from "@editor/types/fileContext";
 import { FileId } from "@editor/types/file";
 import {
   PolicyBlockedError,
@@ -27,7 +23,7 @@ import { SignedPdfEditsBlockedError } from "@editor/services/pdfSessionUnlock";
  * The page editor is a page-level rework of the open documents, which is what
  * the Multi-Tool super tool has always represented in a file's history.
  */
-const SAVE_TOOL_ID = "multiTool" as const;
+const SAVE_TOOL_ID = "reorganizePages" as const;
 
 export interface TrackSaveProgress {
   done: number;

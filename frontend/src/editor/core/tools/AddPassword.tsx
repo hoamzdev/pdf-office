@@ -6,14 +6,14 @@ import { useViewScopedFiles } from "@editor/hooks/tools/shared/useViewScopedFile
 import { createToolFlow } from "@editor/components/tools/shared/createToolFlow";
 
 import AddPasswordSettings from "@editor/components/tools/addPassword/AddPasswordSettings";
-import ChangePermissionsSettings from "@editor/components/tools/changePermissions/ChangePermissionsSettings";
+import PermissionsSettings from "@editor/components/tools/addPassword/PermissionsSettings";
 
 import {
   useAddPasswordParameters,
   validateAddPasswordParameters,
 } from "@editor/hooks/tools/addPassword/useAddPasswordParameters";
 import { useAddPasswordOperation } from "@editor/hooks/tools/addPassword/useAddPasswordOperation";
-import { usePermissionExtraction } from "@editor/hooks/tools/changePermissions/usePermissionExtraction";
+import { usePermissionExtraction } from "@editor/hooks/tools/addPassword/usePermissionExtraction";
 import { useAddPasswordTips } from "@editor/components/tooltips/useAddPasswordTips";
 import { useAddPasswordPermissionsTips } from "@editor/components/tooltips/useAddPasswordPermissionsTips";
 import { BaseToolProps, ToolComponent } from "@editor/types/tool";
@@ -143,7 +143,7 @@ const AddPassword = ({ onPreviewFile, onComplete, onError }: BaseToolProps) => {
           : () => setCollapsedPermissions(!collapsedPermissions),
         content: (
           <Stack gap="sm">
-            <ChangePermissionsSettings
+            <PermissionsSettings
               parameters={addPasswordParams.permissions.parameters}
               onParameterChange={addPasswordParams.permissions.updateParameter}
               disabled={endpointLoading || addPasswordOperation.isLoading}

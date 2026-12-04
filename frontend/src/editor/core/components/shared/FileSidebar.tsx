@@ -39,7 +39,6 @@ import {
   useFileSidebarGroups,
   type FileSidebarGroup,
 } from "@editor/components/shared/fileSidebarGrouping";
-import { getFileOrigin } from "@editor/components/filesPage/fileOrigin";
 import { VersionHistoryModal } from "@editor/components/filesPage/VersionHistoryModal";
 import { DeleteFilesDialog } from "@editor/components/filesPage/DeleteFilesDialog";
 import { ClearRecentsDialog } from "@editor/components/shared/ClearRecentsDialog";
@@ -65,7 +64,6 @@ import { useFilesPage } from "@editor/contexts/FilesPageContext";
 import type { FolderId, FolderRecord } from "@editor/types/folder";
 import { useToolEligibleFileIds } from "@editor/contexts/ToolFileEligibilityContext";
 import { useWorkbenchFileDrop } from "@editor/components/layout/useWorkbenchFileDrop";
-import { useDamagedFileRepair } from "@editor/contexts/DamagedFileRepairContext";
 import "@editor/components/shared/FileSidebar.css";
 
 // Shared with the processor sidebar via tokens, so the two cannot drift.
@@ -509,7 +507,6 @@ const FileSidebar = forwardRef<HTMLDivElement, FileSidebarProps>(
 
     const { state } = useFileState();
     const { actions: fileActions } = useFileActions();
-    const damagedRepair = useDamagedFileRepair();
     const { actions: navActions } = useNavigationActions();
     const { workbench: currentWorkbench } = useNavigationState();
     const policyFileBadges = usePolicyFileBadges();
@@ -520,8 +517,7 @@ const FileSidebar = forwardRef<HTMLDivElement, FileSidebarProps>(
     const { addFiles } = useFileHandler();
     const indexedDB = useIndexedDB();
 
-    const { displayName, profilePictureUrl, isAnonymous } =
-      useAccountIdentity();
+    const { displayName, profilePictureUrl } = useAccountIdentity();
 
     const [allFileStubs, setAllFileStubs] = useState<HVHFileStub[]>([]);
     // Keep unreadable records so a reload can retry their bytes.
@@ -665,7 +661,6 @@ const FileSidebar = forwardRef<HTMLDivElement, FileSidebarProps>(
       },
       [deleteTarget, fileActions, refreshStubs],
     );
-
 
     const handleVersionHistory = useCallback(
       (fileId: FileId) => {
@@ -1057,7 +1052,6 @@ const FileSidebar = forwardRef<HTMLDivElement, FileSidebarProps>(
         (workbenchFileId
           ? state.files.byId[workbenchFileId]?.thumbnailUrl
           : undefined) || stub.thumbnailUrl;
-      const fileOrigin = getFileOrigin(stub);
       const dataUnavailable =
         stub.dataUnavailable === true || lostFileIds.has(stub.id);
       // Damage is detected while hydrating, so only workbench files carry it.
@@ -1091,7 +1085,6 @@ const FileSidebar = forwardRef<HTMLDivElement, FileSidebarProps>(
           onEyeClick={handleEyeClick}
           dataUnavailable={dataUnavailable}
           isDamaged={isDamaged}
-          onRepair={damagedRepair?.repair}
           policies={policyFileBadges.get(stub.id) ?? NO_POLICIES}
           onDelete={handleSidebarDelete}
           onDownload={handleDownload}

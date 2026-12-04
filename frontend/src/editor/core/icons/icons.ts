@@ -351,7 +351,6 @@ import ZoomOut from "lucide-static/icons/zoom-out.svg?react";
 
 import AnnotationOff from "@editor/icons/svg/hvh/annotation-off.svg?react";
 import Api from "@editor/icons/svg/hvh/api.svg?react";
-import Automate from "@editor/icons/svg/hvh/automate.svg?react";
 import Cpu from "@editor/icons/svg/hvh/cpu.svg?react";
 import Editor from "@editor/icons/svg/hvh/editor.svg?react";
 import FileConvert from "@editor/icons/svg/hvh/file-convert.svg?react";
@@ -373,7 +372,6 @@ import OverlayPages from "@editor/icons/svg/hvh/overlay-pages.svg?react";
 import Password from "@editor/icons/svg/hvh/password.svg?react";
 import Polyline from "@editor/icons/svg/hvh/polyline.svg?react";
 import QrCode from "@editor/icons/svg/hvh/qr-code.svg?react";
-import Redact from "@editor/icons/svg/hvh/redact.svg?react";
 import RadioChecked from "@editor/icons/svg/hvh/radio-checked.svg?react";
 import RemoveSelection from "@editor/icons/svg/hvh/remove-selection.svg?react";
 import ReplaceText from "@editor/icons/svg/hvh/replace-text.svg?react";
@@ -784,7 +782,6 @@ export const ICONS = {
   "zoom-out": { Component: ZoomOut, kind: "lucide" },
   "annotation-off": { Component: AnnotationOff, kind: "hvh" },
   api: { Component: Api, kind: "hvh" },
-  automate: { Component: Automate, kind: "hvh" },
   cpu: { Component: Cpu, kind: "hvh" },
   editor: { Component: Editor, kind: "hvh" },
   "file-convert": { Component: FileConvert, kind: "hvh" },
@@ -806,7 +803,6 @@ export const ICONS = {
   password: { Component: Password, kind: "hvh" },
   polyline: { Component: Polyline, kind: "hvh" },
   "qr-code": { Component: QrCode, kind: "hvh" },
-  redact: { Component: Redact, kind: "hvh" },
   "radio-checked": { Component: RadioChecked, kind: "hvh" },
   "remove-selection": { Component: RemoveSelection, kind: "hvh" },
   "replace-text": { Component: ReplaceText, kind: "hvh" },

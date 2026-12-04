@@ -68,10 +68,6 @@ import {
 } from "@embedpdf/models";
 import type { PdfAnnotationObject, Rect } from "@embedpdf/models";
 import { registerAnnotationTools } from "@editor/components/viewer/annotationTools";
-import {
-  RedactionPluginPackage,
-  RedactionLayer,
-} from "@embedpdf/plugin-redaction/react";
 import { CustomSearchLayer } from "@editor/components/viewer/CustomSearchLayer";
 import { useActiveUrlSource } from "@editor/components/viewer/useActiveUrlSource";
 import { ZoomAPIBridge } from "@editor/components/viewer/ZoomAPIBridge";
@@ -106,13 +102,11 @@ import { isPdfFile } from "@editor/utils/fileUtils";
 import { useTranslation } from "react-i18next";
 import { LinkLayer } from "@editor/components/viewer/LinkLayer";
 import { TextSelectionHandler } from "@editor/components/viewer/TextSelectionHandler";
-import { RedactionSelectionMenu } from "@editor/components/viewer/RedactionSelectionMenu";
 import { AnnotationSelectionMenu } from "@editor/components/viewer/AnnotationSelectionMenu";
 import { AnnotationMenuEvents } from "@editor/components/viewer/AnnotationMenuEvents";
 import { DocumentSwapBridge } from "@editor/components/viewer/DocumentSwapBridge";
 import { PdfPasswordBridge } from "@editor/components/viewer/PdfPasswordBridge";
 import { isHVHFile } from "@editor/types/fileContext";
-import type { FileId } from "@editor/types/file";
 import {
   pdfAllows,
   canPrintPdf,
@@ -130,11 +124,6 @@ import {
 } from "@editor/components/viewer/DocumentRestoreBridge";
 import { AnnotationDeletedMenu } from "@editor/components/viewer/AnnotationDeletedMenu";
 import { TextSelectionMenu } from "@editor/components/viewer/TextSelectionMenu";
-import {
-  RedactionPendingTracker,
-  RedactionPendingTrackerAPI,
-} from "@editor/components/viewer/RedactionPendingTracker";
-import { RedactionAPIBridge } from "@editor/components/viewer/RedactionAPIBridge";
 import { DocumentPermissionsAPIBridge } from "@editor/components/viewer/DocumentPermissionsAPIBridge";
 import { DocumentReadyWrapper } from "@editor/components/viewer/DocumentReadyWrapper";
 import { InitialDocumentLoadBridge } from "@editor/components/viewer/InitialDocumentLoadBridge";
@@ -142,9 +131,6 @@ import ToolLoadingFallback from "@editor/components/tools/ToolLoadingFallback";
 import { useFontFallbackConfig } from "@editor/hooks/useFontFallbackConfig";
 import { pdfiumWasmUrl } from "@editor/services/wasmPrecompiler";
 import { FormFieldOverlay } from "@editor/tools/formFill/FormFieldOverlay";
-import { FormCreationInteractionLock } from "@editor/tools/formFill/FormCreationInteractionLock";
-import { FormFieldCreationOverlay } from "@editor/tools/formFill/FormFieldCreationOverlay";
-import { FormFieldEditOverlay } from "@editor/tools/formFill/FormFieldEditOverlay";
 import { ButtonAppearanceOverlay } from "@editor/tools/formFill/ButtonAppearanceOverlay";
 import SignatureFieldOverlay from "@editor/components/viewer/SignatureFieldOverlay";
 import { useViewer } from "@editor/contexts/ViewerContext";
@@ -154,17 +140,12 @@ interface LocalEmbedPDFProps {
   url?: string | null;
   fileName?: string;
   enableAnnotations?: boolean;
-  enableRedaction?: boolean;
   enableFormFill?: boolean;
-  /** Structural create/modify overlays only mount while the Form tool owns the viewer. */
-  formEditingActive?: boolean;
-  isManualRedactionMode?: boolean;
   showBakedAnnotations?: boolean;
   onSignatureAdded?: (annotation: PdfAnnotationObject) => void;
   signatureApiRef?: React.RefObject<SignatureAPI | null>;
   annotationApiRef?: React.RefObject<AnnotationAPI | null>;
   historyApiRef?: React.RefObject<HistoryAPI | null>;
-  redactionTrackerRef?: React.RefObject<RedactionPendingTrackerAPI>;
   /** File identity passed through to FormFieldOverlay for stale-field guards */
   fileId?: string | null;
   /** When true, blocks the general ink/pen annotation tool (sign tool context). */
@@ -202,8 +183,6 @@ interface LocalEmbedPDFProps {
   onDocumentLoadFailed?: (fileKey: string, error: unknown) => void;
   onPasswordRequired?: () => void;
   /** Offered on the error screen when PDFium cannot parse the open file. */
-  onRepair?: (fileId: FileId) => void;
-  repairingFileId?: FileId | null;
   /** True while a view restore is in flight; gates the per-page layout hook. */
   restorePending?: boolean;
   restoreRequest?: DocumentRestoreRequest | null;
@@ -426,11 +405,9 @@ interface PageLayerOptions {
   fileId?: string | null;
   pdfRenderMode: PdfRenderMode;
   enableFormFill: boolean;
-  formEditingActive: boolean;
   enableAnnotations: boolean;
   annotationsReadOnly: boolean;
   canCopy: boolean;
-  enableRedaction: boolean;
   showBakedAnnotations: boolean;
   onAnnotationMenuAnchor: (anchor: AnnotationMenuAnchor | null) => void;
   /** Null while the signature preview overlay is not mounted. */
@@ -501,45 +478,12 @@ interface FormFieldLayersProps extends PageGeometry {
   fileId?: string | null;
 }
 
-function FormFieldEditingOverlays({
-  active,
-  documentId,
-  pageIndex,
-  width,
-  height,
-  fileId,
-}: FormFieldLayersProps & { active: boolean }) {
-  if (!active) return null;
-  return (
-    <>
-      {/* Create-mode: drag to place new fields */}
-      <FormFieldCreationOverlay
-        documentId={documentId}
-        pageIndex={pageIndex}
-        pageWidth={width}
-        pageHeight={height}
-        fileId={fileId}
-      />
-      {/* Modify-mode: select / move / resize existing fields */}
-      <FormFieldEditOverlay
-        documentId={documentId}
-        pageIndex={pageIndex}
-        pageWidth={width}
-        pageHeight={height}
-        fileId={fileId}
-      />
-    </>
-  );
-}
-
 function FormFillLayers({
   enabled,
-  editing,
   file,
   ...page
 }: FormFieldLayersProps & {
   enabled: boolean;
-  editing: boolean;
   file?: File | Blob;
 }) {
   if (!enabled) return null;
@@ -562,14 +506,12 @@ function FormFillLayers({
         pageHeight={page.height}
         fileId={page.fileId}
       />
-      <FormFieldEditingOverlays active={editing} {...page} />
     </>
   );
 }
 
 interface AnnotationEditingLayersProps extends PageLayerProps {
   enableAnnotations: boolean;
-  enableRedaction: boolean;
   showBakedAnnotations: boolean;
   onAnnotationMenuAnchor: (anchor: AnnotationMenuAnchor | null) => void;
 }
@@ -578,14 +520,13 @@ function AnnotationEditingLayers({
   documentId,
   pageIndex,
   enableAnnotations,
-  enableRedaction,
   showBakedAnnotations,
   onAnnotationMenuAnchor,
 }: AnnotationEditingLayersProps) {
-  if (!enableAnnotations && !enableRedaction) return null;
+  if (!enableAnnotations) return null;
   return (
     <>
-      {/* AnnotationLayer for annotation editing and annotation-based redactions */}
+      {/* AnnotationLayer for annotation editing */}
       <AnnotationLayer
         documentId={documentId}
         pageIndex={pageIndex}
@@ -606,13 +547,6 @@ function AnnotationEditingLayers({
             : undefined
         }
       />
-      {enableRedaction && (
-        <RedactionLayer
-          documentId={documentId}
-          pageIndex={pageIndex}
-          selectionMenu={(props) => <RedactionSelectionMenu {...props} />}
-        />
-      )}
     </>
   );
 }
@@ -626,11 +560,9 @@ function PageLayers({
   fileId,
   pdfRenderMode,
   enableFormFill,
-  formEditingActive,
   enableAnnotations,
   annotationsReadOnly,
   canCopy,
-  enableRedaction,
   showBakedAnnotations,
   onAnnotationMenuAnchor,
   signatureOverlay,
@@ -653,7 +585,6 @@ function PageLayers({
       />
       <FormFillLayers
         enabled={enableFormFill}
-        editing={formEditingActive}
         file={file}
         documentId={documentId}
         pageIndex={pageIndex}
@@ -675,7 +606,6 @@ function PageLayers({
         documentId={documentId}
         pageIndex={pageIndex}
         enableAnnotations={enableAnnotations}
-        enableRedaction={enableRedaction}
         showBakedAnnotations={showBakedAnnotations}
         onAnnotationMenuAnchor={onAnnotationMenuAnchor}
       />
@@ -806,14 +736,9 @@ function fileNameFromUrl(url: string): string {
 
 type EditingBridgesProps = Pick<
   LocalEmbedPDFProps,
-  | "historyApiRef"
-  | "signatureApiRef"
-  | "annotationApiRef"
-  | "redactionTrackerRef"
+  "historyApiRef" | "signatureApiRef" | "annotationApiRef"
 > & {
   enableAnnotations: boolean;
-  enableRedaction: boolean;
-  isManualRedactionMode: boolean;
   isSignMode: boolean;
   getAnnotationAnchor: (annotationId: string) => AnnotationMenuAnchor | null;
   onAnnotationDeleted: (anchor: AnnotationMenuAnchor) => void;
@@ -821,23 +746,19 @@ type EditingBridgesProps = Pick<
   onDismissDeletedAnnotationMenu: () => void;
 };
 
-/** Bridges that exist only while annotations or redaction can edit the document. */
+/** Bridges that exist only while annotations can edit the document. */
 function EditingBridges({
   enableAnnotations,
-  enableRedaction,
-  isManualRedactionMode,
   isSignMode,
   historyApiRef,
   signatureApiRef,
   annotationApiRef,
-  redactionTrackerRef,
   getAnnotationAnchor,
   onAnnotationDeleted,
   deletedAnnotationMenu,
   onDismissDeletedAnnotationMenu,
 }: EditingBridgesProps) {
-  const redactionActive = enableRedaction || isManualRedactionMode;
-  if (!enableAnnotations && !redactionActive) return null;
+  if (!enableAnnotations) return null;
   return (
     <>
       <HistoryAPIBridge ref={historyApiRef} />
@@ -849,12 +770,7 @@ function EditingBridges({
         anchor={deletedAnnotationMenu}
         onDismiss={onDismissDeletedAnnotationMenu}
       />
-      {/* Always render RedactionAPIBridge when in manual redaction mode so buttons can switch from annotation mode */}
-      {redactionActive && <RedactionAPIBridge />}
-      {/* Always render SignatureAPIBridge so annotation tools (draw) can be activated even when starting in redaction mode */}
       <SignatureAPIBridge ref={signatureApiRef} isSignMode={isSignMode} />
-      {/* Pending redactions must remain available to Save & Leave in other editing tools. */}
-      <RedactionPendingTracker ref={redactionTrackerRef} />
       {enableAnnotations && <AnnotationAPIBridge ref={annotationApiRef} />}
     </>
   );
@@ -865,16 +781,12 @@ export function LocalEmbedPDF({
   url,
   fileName,
   enableAnnotations = false,
-  enableRedaction = false,
   enableFormFill = false,
-  formEditingActive = false,
-  isManualRedactionMode = false,
   showBakedAnnotations = true,
   onSignatureAdded,
   signatureApiRef,
   annotationApiRef,
   historyApiRef,
-  redactionTrackerRef,
   fileId,
   isSignMode = false,
   pdfRenderMode = "normal",
@@ -893,8 +805,6 @@ export function LocalEmbedPDF({
   onDocumentReady,
   onDocumentLoadFailed,
   onPasswordRequired,
-  onRepair,
-  repairingFileId,
   restorePending = false,
   restoreRequest = null,
   onRestoreEvent,
@@ -1340,13 +1250,6 @@ export function LocalEmbedPDF({
         selectAfterCreate: true,
       }),
 
-      // Register redaction plugin (depends on InteractionManager, Selection, History)
-      // Always register for redaction functionality
-      createPluginRegistration(RedactionPluginPackage, {
-        useAnnotationMode: true,
-        drawBlackBoxes: false,
-      }),
-
       createPluginRegistration(PanPluginPackage, VIEWER_PAN_CONFIG),
 
       // Register zoom plugin with configuration
@@ -1589,11 +1492,9 @@ export function LocalEmbedPDF({
     fileId,
     pdfRenderMode,
     enableFormFill,
-    formEditingActive,
     enableAnnotations: true,
     annotationsReadOnly,
     canCopy: pdfAllows(pdfAccess, PdfPermissionFlag.CopyContents),
-    enableRedaction,
     showBakedAnnotations,
     onAnnotationMenuAnchor: handleAnnotationMenuAnchor,
     readOnlySignaturePreviews,
@@ -1655,7 +1556,6 @@ export function LocalEmbedPDF({
           <SelectionAPIBridge
             canCopy={pdfAllows(pdfAccess, PdfPermissionFlag.CopyContents)}
           />
-          <FormCreationInteractionLock />
           <PanAPIBridge />
           <SpreadAPIBridge />
           <SearchAPIBridge />
@@ -1663,15 +1563,10 @@ export function LocalEmbedPDF({
           <RotateAPIBridge />
           <EditingBridges
             enableAnnotations={enableAnnotations}
-            enableRedaction={enableRedaction}
-            isManualRedactionMode={
-              isManualRedactionMode && !annotationsReadOnly
-            }
             isSignMode={isSignMode}
             historyApiRef={historyApiRef}
             signatureApiRef={signatureApiRef}
             annotationApiRef={annotationApiRef}
-            redactionTrackerRef={redactionTrackerRef}
             getAnnotationAnchor={getAnnotationAnchor}
             onAnnotationDeleted={handleAnnotationDeleted}
             deletedAnnotationMenu={deletedAnnotationMenu}
@@ -1711,14 +1606,6 @@ export function LocalEmbedPDF({
             permissions={pdfAccess?.permissions ?? 0}
           />
           <DocumentReadyWrapper
-            onRepair={
-              onRepair && file && isHVHFile(file)
-                ? () => onRepair(file.fileId)
-                : undefined
-            }
-            repairing={
-              !!file && isHVHFile(file) && repairingFileId === file.fileId
-            }
             fallback={
               <Center style={{ height: "100%", width: "100%" }}>
                 <ToolLoadingFallback />

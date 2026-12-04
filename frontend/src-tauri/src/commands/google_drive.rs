@@ -12,6 +12,7 @@ pub async fn google_drive_authorize(
     client_secret: Option<String>,
     pick_files: bool,
     folders_only: bool,
+    write_access: Option<bool>,
 ) -> Result<GoogleDriveResult, String> {
     if super::connection::get_connection_config(app_handle, state)
         .await?
@@ -24,10 +25,10 @@ pub async fn google_drive_authorize(
         client_secret,
         pick_files,
         folders_only,
+        write_access.unwrap_or(false),
         |url| {
-            tauri_plugin_opener::open_url(url, None::<&str>).map_err(|_| {
-                "Không mở được trình duyệt. Hãy kiểm tra trình duyệt mặc định.".into()
-            })
+            tauri_plugin_opener::open_url(url, None::<&str>)
+                .map_err(|_| "Không mở được trình duyệt. Hãy kiểm tra trình duyệt mặc định.".into())
         },
     )
     .await;

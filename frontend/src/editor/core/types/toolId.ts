@@ -7,7 +7,6 @@ import {
 export type ToolKind = "regular" | "super" | "link";
 
 export const CORE_REGULAR_TOOL_IDS = [
-  "certSign",
   "sign",
   "addText",
   "addPassword",
@@ -16,7 +15,6 @@ export const CORE_REGULAR_TOOL_IDS = [
   "removeBlanks",
   "removeAnnotations",
   "removeImage",
-  "changePermissions",
   "watermark",
   "split",
   "merge",
@@ -25,14 +23,11 @@ export const CORE_REGULAR_TOOL_IDS = [
   "rotate",
   "autoRotate",
   "annotate",
-  "editTableOfContents",
   "pageLayout",
   "scalePages",
   "crop",
   "pdfToSinglePage",
-  "repair",
   "addPageNumbers",
-  "redact",
   "compress",
   "extractPages",
   "reorganizePages",
@@ -40,10 +35,9 @@ export const CORE_REGULAR_TOOL_IDS = [
   "addAttachments",
   "bookletImposition",
   "pdfTextEditor",
-  "formFill",
 ] as const;
 
-export const CORE_SUPER_TOOL_IDS = ["multiTool", "read", "automate"] as const;
+export const CORE_SUPER_TOOL_IDS = ["read"] as const;
 
 export const CORE_LINK_TOOL_IDS = [] as const;
 

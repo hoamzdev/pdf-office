@@ -14,7 +14,6 @@ export function useLibraryUpload() {
   const { addFiles } = useFileHandler();
   const {
     currentTab,
-    moveFilesTo,
     refresh,
     bumpDiskRevision,
     setCurrentTab,
@@ -45,21 +44,12 @@ export function useLibraryUpload() {
         bumpDiskRevision();
         return;
       }
-      // Keep folder membership if the server upload fails, so the local copy stays reachable.
       const added = await addFiles(files, {
         selectFiles: false,
         skipWorkspaceDispatch: true,
         ...(target ? { folderId: target } : {}),
       });
       const fileIds = added.map((f) => f.fileId);
-      if (
-        target !== null &&
-        fileIds.length > 0 &&
-        targetFolder &&
-        folderKind(targetFolder) === "server"
-      ) {
-        await moveFilesTo(fileIds, target);
-      }
       await refresh();
       if (target === null && fileIds.length > 0) {
         setCurrentTab("recent");
@@ -72,7 +62,6 @@ export function useLibraryUpload() {
       currentFolderId,
       currentTab,
       folders,
-      moveFilesTo,
       refresh,
       bumpDiskRevision,
       setCurrentTab,

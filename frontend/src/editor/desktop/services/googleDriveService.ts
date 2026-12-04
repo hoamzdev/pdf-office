@@ -25,47 +25,61 @@ interface StoredDriveSession {
   refreshToken?: string;
 }
 
-const SESSION_STORAGE_KEY = "hvh.googleDriveSession";
+const SESSION_STORAGE_KEY = "hvh.googleDriveSessions.v2";
+type AccessMode = "read" | "file";
 
-let session: StoredDriveSession | undefined;
+const sessions: Partial<Record<AccessMode, StoredDriveSession>> = {};
 let sessionLoaded = false;
 
 export const googleDriveNeedsBrowserPreparation = false;
 
-function readSession(): StoredDriveSession | undefined {
+function readSession(
+  mode: AccessMode = "read",
+): StoredDriveSession | undefined {
   if (!sessionLoaded) {
     sessionLoaded = true;
     try {
+      // Old sessions requested both scopes. Require a fresh, single-scope grant.
+      localStorage.removeItem("hvh.googleDriveSession");
       const raw = localStorage.getItem(SESSION_STORAGE_KEY);
       if (raw) {
-        const parsed = JSON.parse(raw) as Partial<StoredDriveSession>;
-        if (
-          typeof parsed.accessToken === "string" &&
-          typeof parsed.expiresAt === "number"
-        ) {
-          session = {
-            accessToken: parsed.accessToken,
-            expiresAt: parsed.expiresAt,
-            refreshToken:
-              typeof parsed.refreshToken === "string"
-                ? parsed.refreshToken
-                : undefined,
-          };
+        const stored = JSON.parse(raw) as Partial<
+          Record<AccessMode, Partial<StoredDriveSession>>
+        >;
+        for (const accessMode of ["read", "file"] as const) {
+          const parsed = stored?.[accessMode];
+          if (
+            parsed &&
+            typeof parsed.accessToken === "string" &&
+            typeof parsed.expiresAt === "number"
+          ) {
+            sessions[accessMode] = {
+              accessToken: parsed.accessToken,
+              expiresAt: parsed.expiresAt,
+              refreshToken:
+                typeof parsed.refreshToken === "string"
+                  ? parsed.refreshToken
+                  : undefined,
+            };
+          }
         }
       }
     } catch {
       // Storage unavailable; stay in memory.
     }
   }
-  return session;
+  return sessions[mode];
 }
 
-function writeSession(next: StoredDriveSession | undefined): void {
-  session = next;
+function writeSession(
+  next: StoredDriveSession | undefined,
+  mode: AccessMode = "read",
+): void {
+  sessions[mode] = next;
   sessionLoaded = true;
   try {
-    if (next) {
-      localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(next));
+    if (sessions.read || sessions.file) {
+      localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(sessions));
     } else {
       localStorage.removeItem(SESSION_STORAGE_KEY);
     }
@@ -102,6 +116,7 @@ export async function prepareGoogleDrive(): Promise<void> {
 async function authenticate(
   pickFiles: boolean,
   foldersOnly = false,
+  writeAccess = false,
 ): Promise<NativeDriveResult> {
   await prepareGoogleDrive();
   const result = await invoke<NativeDriveResult>("google_drive_authorize", {
@@ -110,17 +125,25 @@ async function authenticate(
       import.meta.env.VITE_GOOGLE_DRIVE_DESKTOP_CLIENT_SECRET?.trim(),
     pickFiles,
     foldersOnly,
+    writeAccess,
   });
-  const previousRefresh = readSession()?.refreshToken;
-  writeSession({
-    accessToken: result.accessToken,
-    expiresAt: Date.now() + (result.expiresIn - 60) * 1000,
-    refreshToken: result.refreshToken || previousRefresh,
-  });
+  const mode: AccessMode = pickFiles || writeAccess ? "file" : "read";
+  readSession(mode);
+  writeSession(
+    {
+      accessToken: result.accessToken,
+      expiresAt: Date.now() + (result.expiresIn - 60) * 1000,
+      refreshToken: result.refreshToken,
+    },
+    mode,
+  );
   return result;
 }
 
-async function refreshSession(refreshToken: string): Promise<string> {
+async function refreshSession(
+  refreshToken: string,
+  mode: AccessMode,
+): Promise<string> {
   await prepareGoogleDrive();
   const result = await invoke<NativeDriveResult>("google_drive_refresh", {
     clientId: import.meta.env.VITE_GOOGLE_DRIVE_DESKTOP_CLIENT_ID.trim(),
@@ -128,25 +151,32 @@ async function refreshSession(refreshToken: string): Promise<string> {
       import.meta.env.VITE_GOOGLE_DRIVE_DESKTOP_CLIENT_SECRET?.trim(),
     refreshToken,
   });
-  writeSession({
-    accessToken: result.accessToken,
-    expiresAt: Date.now() + (result.expiresIn - 60) * 1000,
-    refreshToken: result.refreshToken || refreshToken,
-  });
+  writeSession(
+    {
+      accessToken: result.accessToken,
+      expiresAt: Date.now() + (result.expiresIn - 60) * 1000,
+      refreshToken: result.refreshToken || refreshToken,
+    },
+    mode,
+  );
   return result.accessToken;
 }
 
-export async function authorizeGoogleDrive(): Promise<string> {
-  const current = readSession();
+async function authorizeSession(mode: AccessMode): Promise<string> {
+  const current = readSession(mode);
   if (current && current.expiresAt > Date.now()) return current.accessToken;
   if (current?.refreshToken) {
     try {
-      return await refreshSession(current.refreshToken);
+      return await refreshSession(current.refreshToken, mode);
     } catch {
-      writeSession(undefined);
+      writeSession(undefined, mode);
     }
   }
-  return (await authenticate(false)).accessToken;
+  return (await authenticate(false, false, mode === "file")).accessToken;
+}
+
+export async function authorizeGoogleDrive(): Promise<string> {
+  return authorizeSession("read");
 }
 
 /** Legacy system-browser picker (only used if a caller explicitly requests native picker). */
@@ -165,36 +195,53 @@ export async function selectGoogleDriveFiles(foldersOnly = false): Promise<{
 }
 
 export async function disconnectGoogleDrive(): Promise<void> {
-  const previous = readSession();
+  const previous = [readSession(), readSession("file")];
   writeSession(undefined);
-  if (!previous) return;
-  const tokenToRevoke = previous.refreshToken || previous.accessToken;
-  const response = await googleDriveFetch(
-    "https://oauth2.googleapis.com/revoke",
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({ token: tokenToRevoke }).toString(),
-    },
+  writeSession(undefined, "file");
+  const tokens = new Set(
+    previous.flatMap((session) =>
+      session ? [session.refreshToken || session.accessToken] : [],
+    ),
   );
-  if (!response.ok && response.status !== 400)
+  const results = await Promise.allSettled(
+    Array.from(tokens, (token) =>
+      googleDriveFetch("https://oauth2.googleapis.com/revoke", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ token }).toString(),
+      }),
+    ),
+  );
+  if (
+    results.some(
+      (result) =>
+        result.status === "rejected" ||
+        (!result.value.ok && result.value.status !== 400),
+    )
+  )
     throw new Error("Không thu hồi được quyền Google Drive. Hãy thử lại.");
 }
 
-async function withSession<T>(action: () => Promise<T>): Promise<T> {
+async function withSession<T>(
+  action: () => Promise<T>,
+  mode: AccessMode = "read",
+): Promise<T> {
   try {
     return await action();
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     if (message.includes("hết hạn") || message.includes("401")) {
-      const current = readSession();
+      const current = readSession(mode);
       if (current?.refreshToken) {
-        writeSession({
-          ...current,
-          expiresAt: 0,
-        });
+        writeSession(
+          {
+            ...current,
+            expiresAt: 0,
+          },
+          mode,
+        );
       } else {
-        writeSession(undefined);
+        writeSession(undefined, mode);
       }
     }
     throw error;
@@ -217,13 +264,16 @@ export function downloadGoogleDriveFile(
   doc: google.picker.DocumentObject,
   accessToken: string,
 ): Promise<File> {
-  return withSession(() => downloadFile(doc, accessToken));
+  const mode =
+    readSession("file")?.accessToken === accessToken ? "file" : "read";
+  return withSession(() => downloadFile(doc, accessToken), mode);
 }
 
-export function uploadGoogleDriveFile(
+export async function uploadGoogleDriveFile(
   file: File,
-  accessToken: string,
+  _accessToken: string,
   folderId?: string,
 ): Promise<void> {
-  return withSession(() => uploadFile(file, accessToken, folderId));
+  const accessToken = await authorizeSession("file");
+  return withSession(() => uploadFile(file, accessToken, folderId), "file");
 }

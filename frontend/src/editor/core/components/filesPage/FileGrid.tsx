@@ -139,8 +139,6 @@ interface FileGridProps {
   ) => void;
   onRemoveFiles?: (fileIds: FileId[]) => void;
   onPromptMoveFiles?: (fileIds: FileId[]) => void;
-  /** Per-file library upload; hidden when file already has remoteStorageId. */
-  onSaveToServer?: (file: HVHFileStub) => void;
   /** Open the version-history modal for a file (only when it has >1 version). */
   onVersionHistory?: (file: HVHFileStub) => void;
 
@@ -149,13 +147,17 @@ interface FileGridProps {
   onRenameFile?: (file: HVHFileStub) => void;
 
   onDuplicateFile?: (file: HVHFileStub) => void;
-  /** When set, the library upload item renders disabled with this tooltip. */
-  saveToServerDisabledReason?: string | null;
   /** When supplied the list-view column headers become sortable. */
   sortMode?: FilesPageSortMode;
   onChangeSortMode?: (mode: FilesPageSortMode) => void;
 
-  currentTab?: "all" | "cloud" | "recent" | "shared" | "sharedByMe";
+  currentTab?:
+    | "all"
+    | "cloud"
+    | "recent"
+    | "shared"
+    | "sharedByMe"
+    | "googleDrive";
   /** A filter is applied; an empty result then means "no matches", not "no files". */
   searchActive?: boolean;
   /** Cloud reachability; switches the cloud empty-state copy. */
@@ -204,7 +206,6 @@ interface FileGridActions {
   requestMoveFile: (id: FileId) => void;
   /** Drag payload for this file — or the whole selection when selected. */
   fileDragPayload: (id: FileId) => string;
-  saveToServer: (file: HVHFileStub) => void;
   versionHistory: (file: HVHFileStub) => void;
   downloadFile: (file: HVHFileStub) => void;
   renameFile: (file: HVHFileStub) => void;
@@ -306,7 +307,6 @@ export function FileGrid(props: FileGridProps & { loading?: boolean }) {
           fileIds: selected.has(id) ? Array.from(selected) : [id],
         });
       },
-      saveToServer: (file) => latest.current.onSaveToServer?.(file),
       versionHistory: (file) => latest.current.onVersionHistory?.(file),
       downloadFile: (file) => latest.current.onDownloadFile?.(file),
       renameFile: (file) => latest.current.onRenameFile?.(file),
@@ -420,7 +420,7 @@ function SkeletonGrid({
 }
 
 interface EmptyStateProps {
-  tab?: "all" | "cloud" | "recent" | "shared" | "sharedByMe";
+  tab?: "all" | "cloud" | "recent" | "shared" | "sharedByMe" | "googleDrive";
   /** When true the empty list is the result of a filter, not a bare folder. */
   searchActive?: boolean;
   /** Switches the cloud empty-state copy. */
@@ -553,12 +553,10 @@ function GridView({
   entries,
   selectedFileIds,
   activeWorkspaceFileIds,
-  onSaveToServer,
   onVersionHistory,
   onDownloadFile,
   onRenameFile,
   onDuplicateFile,
-  saveToServerDisabledReason,
   serverReachable,
   touchSelection,
   actions,
@@ -635,9 +633,7 @@ function GridView({
               downloadAvailable={Boolean(onDownloadFile)}
               renameAvailable={Boolean(onRenameFile)}
               duplicateAvailable={Boolean(onDuplicateFile)}
-              saveToServerAvailable={Boolean(onSaveToServer)}
               versionHistoryAvailable={Boolean(onVersionHistory)}
-              saveToServerDisabledReason={saveToServerDisabledReason}
               badges={policyBadges.get(entry.file.id) ?? NO_BADGES}
               actions={actions}
             />
@@ -977,11 +973,8 @@ interface FileActionsMenuProps {
   renameAvailable: boolean;
   duplicateAvailable: boolean;
 
-  saveToServerAvailable: boolean;
-
   versionHistoryAvailable: boolean;
 
-  saveToServerDisabledReason?: string | null;
   actions: FileGridActions;
 }
 
@@ -993,16 +986,12 @@ function FileActionsMenu({
   downloadAvailable,
   renameAvailable,
   duplicateAvailable,
-  saveToServerAvailable,
   versionHistoryAvailable,
-  saveToServerDisabledReason,
   actions,
 }: FileActionsMenuProps) {
   const { t } = useTranslation();
   const terminology = useFileActionTerminology();
   const downloadIcon = useFileActionIcons().download;
-  const showSaveToServer =
-    saveToServerAvailable && file.remoteStorageId == null;
   const showVersionHistory =
     versionHistoryAvailable && (file.versionNumber ?? 1) > 1;
   if (selectionOnly) {
@@ -1102,34 +1091,8 @@ function FileActionsMenu({
           </Menu.Item>
         )}
 
-        {(showSaveToServer || showVersionHistory) && <Menu.Divider />}
+        {showVersionHistory && <Menu.Divider />}
 
-        {showSaveToServer && (
-          <Tooltip
-            label={saveToServerDisabledReason}
-            disabled={!saveToServerDisabledReason}
-            withinPortal
-            position="left"
-            multiline
-            w={240}
-          >
-            <Menu.Item
-              leftSection={<Icon name="cloud-upload" size={20} />}
-              disabled={Boolean(saveToServerDisabledReason)}
-              onClick={(e) => {
-                e.stopPropagation();
-                actions.saveToServer(file);
-              }}
-              style={
-                saveToServerDisabledReason
-                  ? { pointerEvents: "auto" }
-                  : undefined
-              }
-            >
-              {t("filesPage.addToLibrary", "Add to HVH PDF library…")}
-            </Menu.Item>
-          </Tooltip>
-        )}
         {showVersionHistory && (
           <Menu.Item
             leftSection={<Icon name="rotate-ccw-clock" size={20} />}
@@ -1176,11 +1139,8 @@ interface FileCardProps {
   renameAvailable: boolean;
   duplicateAvailable: boolean;
 
-  saveToServerAvailable: boolean;
-
   versionHistoryAvailable: boolean;
 
-  saveToServerDisabledReason?: string | null;
   badges: FileItemPolicyRef[];
   processingState?: DiskFileState;
   /** The folder still owes this file a run; see FilesPageEntry.processingLocked. */
@@ -1202,9 +1162,7 @@ const FileCard = React.memo(function FileCard({
   downloadAvailable,
   renameAvailable,
   duplicateAvailable,
-  saveToServerAvailable,
   versionHistoryAvailable,
-  saveToServerDisabledReason,
   badges,
   processingState,
   locked = false,
@@ -1375,9 +1333,7 @@ const FileCard = React.memo(function FileCard({
             downloadAvailable={downloadAvailable}
             renameAvailable={renameAvailable}
             duplicateAvailable={duplicateAvailable}
-            saveToServerAvailable={saveToServerAvailable}
             versionHistoryAvailable={versionHistoryAvailable}
-            saveToServerDisabledReason={saveToServerDisabledReason}
             actions={actions}
           />
         )}
@@ -1394,12 +1350,10 @@ function ListView({
   selectedFileIds,
   activeWorkspaceFileIds,
   onSetSelection,
-  onSaveToServer,
   onVersionHistory,
   onDownloadFile,
   onRenameFile,
   onDuplicateFile,
-  saveToServerDisabledReason,
   sortMode,
   onChangeSortMode,
   serverReachable,
@@ -1602,9 +1556,7 @@ function ListView({
               downloadAvailable={Boolean(onDownloadFile)}
               renameAvailable={Boolean(onRenameFile)}
               duplicateAvailable={Boolean(onDuplicateFile)}
-              saveToServerAvailable={Boolean(onSaveToServer)}
               versionHistoryAvailable={Boolean(onVersionHistory)}
-              saveToServerDisabledReason={saveToServerDisabledReason}
               badges={policyBadges.get(entry.file.id) ?? NO_BADGES}
               actions={actions}
             />
@@ -1859,11 +1811,8 @@ interface FileRowProps {
   renameAvailable: boolean;
   duplicateAvailable: boolean;
 
-  saveToServerAvailable: boolean;
-
   versionHistoryAvailable: boolean;
 
-  saveToServerDisabledReason?: string | null;
   badges: FileItemPolicyRef[];
   processingState?: DiskFileState;
   /** The folder still owes this file a run; see FilesPageEntry.processingLocked. */
@@ -1885,9 +1834,7 @@ const FileRow = React.memo(function FileRow({
   downloadAvailable,
   renameAvailable,
   duplicateAvailable,
-  saveToServerAvailable,
   versionHistoryAvailable,
-  saveToServerDisabledReason,
   badges,
   processingState,
   locked = false,
@@ -2065,9 +2012,7 @@ const FileRow = React.memo(function FileRow({
             downloadAvailable={downloadAvailable}
             renameAvailable={renameAvailable}
             duplicateAvailable={duplicateAvailable}
-            saveToServerAvailable={saveToServerAvailable}
             versionHistoryAvailable={versionHistoryAvailable}
-            saveToServerDisabledReason={saveToServerDisabledReason}
             actions={actions}
           />
         )}

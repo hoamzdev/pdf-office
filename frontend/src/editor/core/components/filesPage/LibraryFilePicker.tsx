@@ -12,7 +12,6 @@ import { useFilesPage } from "@editor/contexts/FilesPageContext";
 import { useFolders } from "@editor/contexts/FolderContext";
 import { useAllFiles } from "@editor/contexts/FileContext";
 import { useAppConfig } from "@editor/contexts/AppConfigContext";
-import { useSharingEnabled } from "@editor/hooks/useSharingEnabled";
 import { useProcessingFolders } from "@editor/hooks/useProcessingFolders";
 import { useFolderFileStates } from "@editor/components/filesPage/useFolderFileStates";
 import { pendingFilePathMappings } from "@editor/services/pendingFilePathMappings";
@@ -24,7 +23,6 @@ import {
 } from "@editor/components/filesPage/FileGrid";
 import { LibraryToolbar } from "@editor/components/filesPage/LibraryToolbar";
 import { LibraryTabs } from "@editor/components/filesPage/LibraryTabs";
-import { FolderNameDialog } from "@editor/components/filesPage/FolderNameDialog";
 import { useLibraryViewState } from "@editor/components/filesPage/useLibraryViewState";
 import { useLibraryScrollPosition } from "@editor/components/filesPage/useLibraryScrollPosition";
 import { FileDetailsPanel } from "@editor/components/filesPage/FileDetailsPanel";
@@ -56,31 +54,17 @@ import {
 import "@editor/components/filesPage/FilesPage.css";
 import "@editor/components/filesPage/LibraryFilePicker.css";
 import { PrivateContent } from "@editor/components/shared/PrivateContent";
-
 interface Props {
   supportedFormats?: string[];
   onBusyChange: (busy: boolean) => void;
-  onExternalPickerChange: (open: boolean) => void;
-  /** Destination mode shows server storage; files provide context and cannot be selected. */
-  destination?: {
-    fileCount: number;
-    onClose: () => void;
-    onConfirm: (folderId: FolderId | null) => void;
-  };
 }
-
 /** Shares the library's data and browser; navigation and uncommitted selections belong to this modal. */
-export function LibraryFilePicker({
-  supportedFormats,
-  onBusyChange,
-  onExternalPickerChange,
-  destination,
-}: Props) {
+export function LibraryFilePicker({ supportedFormats, onBusyChange }: Props) {
   const { t } = useTranslation();
   const { closeFilesModal, onRecentFileSelect, maxSelectable, loadFiles } =
     useFilesModalContext();
   const library = useFilesPage();
-  const close = destination?.onClose ?? closeFilesModal;
+  const close = closeFilesModal;
   const folders = useFolders();
   const { fileIds: activeFileIds } = useAllFiles();
   const activeWorkspaceFileIds = useMemo(
@@ -88,7 +72,6 @@ export function LibraryFilePicker({
     [activeFileIds],
   );
   const { config } = useAppConfig();
-  const { sharingEnabled } = useSharingEnabled();
   const isPhone = useIsMobile();
   const compact = useMediaQuery("(max-width: 1000px)") ?? false;
   const {
@@ -104,13 +87,21 @@ export function LibraryFilePicker({
     setOriginFilter,
     typeFilter,
     setTypeFilter,
-  } = useLibraryViewState(destination ? "all" : "recent");
+  } = useLibraryViewState("recent");
   const browserRef = useRef<HTMLDivElement>(null);
   const [selection, setSelection] = useState<Map<string, PickerItem>>(
     () => new Map(),
   );
   const [uploads, setUploads] = useState<
-    Map<FileId, Extract<PickerItem, { kind: "upload" }>>
+    Map<
+      FileId,
+      Extract<
+        PickerItem,
+        {
+          kind: "upload";
+        }
+      >
+    >
   >(() => new Map());
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -119,7 +110,6 @@ export function LibraryFilePicker({
   const [showSelected, setShowSelected] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [dragging, setDragging] = useState(false);
-  const [creatingFolder, setCreatingFolder] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const lastSelected = useRef<string | null>(null);
   const currentFolder = currentFolderId
@@ -161,7 +151,7 @@ export function LibraryFilePicker({
     currentTab,
     search,
     sortMode,
-    originFilter: destination ? "cloud" : originFilter,
+    originFilter,
     typeFilter,
     diskEntries: directory ? diskEntries : undefined,
   });
@@ -194,7 +184,6 @@ export function LibraryFilePicker({
       ),
     [selection],
   );
-
   const browserEntries = useMemo<FilesPageEntry[]>(
     () => [
       ...visibleFiles
@@ -241,7 +230,6 @@ export function LibraryFilePicker({
       processingLockedFor,
     ],
   );
-
   const entries = showSelected
     ? Array.from(selection.values()).map<FilesPageEntry>((item) =>
         item.kind === "disk"
@@ -249,7 +237,6 @@ export function LibraryFilePicker({
           : { kind: "file", file: item.stub },
       )
     : browserEntries;
-
   const itemForEntry = useCallback(
     (entry: FilesPageEntry): PickerItem | null => {
       if (entry.disk) return { kind: "disk", entry: entry.disk };
@@ -261,9 +248,8 @@ export function LibraryFilePicker({
     },
     [uploads],
   );
-
   const selectItem = (item: PickerItem, shift = false) => {
-    if (busyRef.current || destination) return;
+    if (busyRef.current) return;
     const key = pickerKey(item);
     const visible = entries.find((entry) => {
       const candidate = itemForEntry(entry);
@@ -302,10 +288,7 @@ export function LibraryFilePicker({
     });
     lastSelected.current = key;
   };
-
   const eligibilityReason = (entry: FilesPageEntry) => {
-    if (destination && entry.kind !== "folder")
-      return t("filePicker.chooseDestination", "Choose a folder, or add here.");
     const item = itemForEntry(entry);
     if (!item) return undefined;
     if (entry.processingLocked)
@@ -326,7 +309,6 @@ export function LibraryFilePicker({
       );
     return undefined;
   };
-
   const disabledReason = (entry: FilesPageEntry) => {
     const reason = eligibilityReason(entry);
     if (reason) return reason;
@@ -344,7 +326,6 @@ export function LibraryFilePicker({
       });
     return undefined;
   };
-
   const errorMessage = (cause: unknown) =>
     cause instanceof Error
       ? cause.message
@@ -370,9 +351,8 @@ export function LibraryFilePicker({
       onBusyChange(false);
     }
   };
-
   const stageFiles = (files: File[]) => {
-    if (busyRef.current || destination) return;
+    if (busyRef.current) return;
     const uploadsByKey = new Map(
       Array.from(uploads.values(), (item) => [createQuickKey(item.file), item]),
     );
@@ -409,7 +389,6 @@ export function LibraryFilePicker({
         ),
       );
   };
-
   const pickFromComputer = async () => {
     try {
       stageFiles(
@@ -422,9 +401,8 @@ export function LibraryFilePicker({
       reportError(cause);
     }
   };
-
   const confirm = async (items = Array.from(selection.values())) => {
-    if (busyRef.current || destination) return;
+    if (busyRef.current) return;
     const eligible = Array.from(
       addPickerItems(
         new Map(),
@@ -483,7 +461,6 @@ export function LibraryFilePicker({
       });
     }
   };
-
   const unzip = (stub: HVHFileStub) =>
     run(async () => {
       const upload = uploads.get(stub.id);
@@ -522,7 +499,6 @@ export function LibraryFilePicker({
       });
       if (result.errors.length) setError(result.errors.join("\n"));
     });
-
   const openFolder = (id: FolderId | null) => {
     setShowSelected(false);
     setCurrentTab("all");
@@ -545,7 +521,6 @@ export function LibraryFilePicker({
       onPickVersion={(stub) => selectItem({ kind: "stored", stub })}
     />
   );
-
   return (
     <div
       ref={browserRef}
@@ -555,21 +530,12 @@ export function LibraryFilePicker({
     >
       <header className="library-picker-header">
         <div>
-          <h2>
-            {destination
-              ? t("filesPage.addToLibrary", "Add to HVH PDF library…")
-              : t("filePicker.title", "Add files")}
-          </h2>
+          <h2>{t("filePicker.title", "Add files")}</h2>
           <Text size="sm" c="dimmed">
-            {destination
-              ? t(
-                  "filePicker.chooseDestination",
-                  "Choose a folder, or add here.",
-                )
-              : t(
-                  "filePicker.subtitle",
-                  "Choose from your library or add something new.",
-                )}
+            {t(
+              "filePicker.subtitle",
+              "Choose recent files or add something new.",
+            )}
           </Text>
         </div>
         <ActionIcon
@@ -581,7 +547,7 @@ export function LibraryFilePicker({
           <Icon name="x" />
         </ActionIcon>
       </header>
-      {!destination && (
+      {
         <div className="library-picker-imports" data-tour="file-sources">
           <Button
             variant="tertiary"
@@ -615,7 +581,7 @@ export function LibraryFilePicker({
             }}
           />
         </div>
-      )}
+      }
       {error && (
         <Alert
           title={t("filePicker.errorTitle", "Couldn't add files")}
@@ -627,9 +593,7 @@ export function LibraryFilePicker({
         </Alert>
       )}
       <LibraryTabs
-        libraryOnly={Boolean(destination)}
         currentTab={currentTab}
-        sharingEnabled={sharingEnabled}
         onOpenRoot={() => openFolder(null)}
         onChange={(tab) => {
           setShowSelected(false);
@@ -659,18 +623,8 @@ export function LibraryFilePicker({
         }
       />
       <div className="library-picker-controls">
-        {destination && (
-          <Button
-            variant="tertiary"
-            leftSection={<Icon name="folder-plus" />}
-            onClick={() => setCreatingFolder(true)}
-          >
-            {t("filesPage.newFolder", "New folder")}
-          </Button>
-        )}
         <div className="files-page-toolbar-actions">
           <LibraryToolbar
-            hideFilters={Boolean(destination)}
             dropdownZIndex={Z_INDEX_OVER_FILE_MANAGER_MODAL}
             isMobile={compact}
             availableTypes={availableTypes}
@@ -691,7 +645,7 @@ export function LibraryFilePicker({
         <Dropzone
           className="library-picker-dropzone"
           disabled={busy}
-          activateOnDrag={!destination}
+          activateOnDrag={true}
           activateOnClick={false}
           useFsAccessApi={false}
           getFilesFromEvent={getDropzoneFiles}
@@ -713,8 +667,7 @@ export function LibraryFilePicker({
           styles={{ inner: { pointerEvents: "all", height: "100%" } }}
         >
           <div className="files-page-content" data-tour="recent-files">
-            {!destination &&
-            !entries.length &&
+            {!entries.length &&
             !library.loading &&
             !diskLoading &&
             !search &&
@@ -794,7 +747,7 @@ export function LibraryFilePicker({
                   })
                 }
                 picker={{
-                  foldersOnly: Boolean(destination),
+                  foldersOnly: false,
                   isEligible: (entry) => !eligibilityReason(entry),
                   selectionDisabled: busy,
                   disabledReason,
@@ -836,13 +789,7 @@ export function LibraryFilePicker({
         {detailsOpen && selectedFileIds.size > 0 && !compact && details}
       </div>
       <footer className="library-picker-footer">
-        {destination ? (
-          <Text size="sm" c="dimmed">
-            {t("filesPage.selectedCount", "{{count}} selected", {
-              count: destination.fileCount,
-            })}
-          </Text>
-        ) : (
+        {
           <div className="library-picker-selection">
             <Button
               size="sm"
@@ -881,22 +828,12 @@ export function LibraryFilePicker({
               </ActionIcon>
             )}
           </div>
-        )}
+        }
         <div className="library-picker-footer-actions">
           <Button fat variant="tertiary" disabled={busy} onClick={close}>
             {t("cancel", "Cancel")}
           </Button>
-          {destination ? (
-            <Button
-              onClick={() => {
-                if (busyRef.current) return;
-                busyRef.current = true;
-                destination.onConfirm(currentFolderId);
-              }}
-            >
-              {t("filePicker.addHere", "Add here")}
-            </Button>
-          ) : (
+          {
             <Button
               fat
               disabled={!selection.size}
@@ -907,26 +844,10 @@ export function LibraryFilePicker({
                 count: selection.size,
               })}
             </Button>
-          )}
+          }
         </div>
       </footer>
-      {destination && (
-        <FolderNameDialog
-          opened={creatingFolder}
-          title={t("filesPage.newFolder", "New folder")}
-          submitLabel={t("filesPage.create", "Create")}
-          zIndex={Z_INDEX_OVER_FILE_MANAGER_MODAL}
-          onClose={() => setCreatingFolder(false)}
-          onSubmit={async (name) => {
-            const created = await folders.createFolder(
-              name,
-              currentFolderId,
-              "server",
-            );
-            openFolder(created.id);
-          }}
-        />
-      )}
+
       <Drawer
         opened={compact && detailsOpen && selectedFileIds.size > 0}
         onClose={() => setDetailsOpen(false)}

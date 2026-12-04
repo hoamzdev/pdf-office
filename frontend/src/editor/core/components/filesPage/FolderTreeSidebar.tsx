@@ -100,25 +100,27 @@ export function FolderTreeSidebar({
           onMoveFilesIntoFolder(ROOT_FOLDER_ID, fileIds)
         }
       />
-      {tree.map((node) => (
-        <TreeNodeRow
-          key={node.folder.id}
-          node={node}
-          fileCounts={fileCounts}
-          currentFolderId={currentFolderId}
-          onSelect={(id) => {
-            openFolder(id);
-            setOriginFilter("all");
-          }}
-          onMoveFolder={async (folderId, newParentId) => {
-            await moveFolderTo(folderId, newParentId);
-          }}
-          onMoveFiles={onMoveFilesIntoFolder}
-          onRequestNewFolder={onRequestNewFolder}
-          onRenameFolder={onRenameFolder}
-          onDeleteFolder={onDeleteFolder}
-        />
-      ))}
+      {tree
+        .filter((node) => folderKind(node.folder) !== "server")
+        .map((node) => (
+          <TreeNodeRow
+            key={node.folder.id}
+            node={node}
+            fileCounts={fileCounts}
+            currentFolderId={currentFolderId}
+            onSelect={(id) => {
+              openFolder(id);
+              setOriginFilter("all");
+            }}
+            onMoveFolder={async (folderId, newParentId) => {
+              await moveFolderTo(folderId, newParentId);
+            }}
+            onMoveFiles={onMoveFilesIntoFolder}
+            onRequestNewFolder={onRequestNewFolder}
+            onRenameFolder={onRenameFolder}
+            onDeleteFolder={onDeleteFolder}
+          />
+        ))}
     </div>
   );
 }
@@ -178,7 +180,7 @@ function RootRow({ fileCount, isActive, onSelect, onDropFiles }: RootRowProps) {
       <span className="files-page-tree-name">
         {localOnly
           ? t("desktopPrivacy.localFiles", "Local files")
-          : t("filesPage.allFiles", "HVH PDF library")}
+          : t("desktopPrivacy.localFiles", "Local files")}
       </span>
       <span className="files-page-tree-count">{fileCount}</span>
     </div>

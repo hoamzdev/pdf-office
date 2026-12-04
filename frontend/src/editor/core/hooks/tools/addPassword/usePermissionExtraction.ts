@@ -7,8 +7,8 @@ import { PdfPermissionFlag } from "@embedpdf/models";
 
 import {
   defaultParameters,
-  type ChangePermissionsParametersHook,
-} from "@editor/hooks/tools/changePermissions/useChangePermissionsParameters";
+  type PermissionsParametersHook,
+} from "@editor/hooks/tools/addPassword/usePermissionsParameters";
 
 type ExtractionStatus = "idle" | "loading" | "loaded" | "error";
 
@@ -21,7 +21,7 @@ type ExtractionStatus = "idle" | "loading" | "loaded" | "error";
  */
 export function usePermissionExtraction(
   file: File | undefined,
-  setParameters: ChangePermissionsParametersHook["setParameters"],
+  setParameters: PermissionsParametersHook["setParameters"],
   enabled: boolean,
 ) {
   const initializedFile = useRef<File | undefined>(undefined);

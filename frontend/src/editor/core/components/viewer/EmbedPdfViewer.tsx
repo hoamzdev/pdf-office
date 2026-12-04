@@ -40,8 +40,6 @@ import {
   useNavigationState,
 } from "@editor/contexts/NavigationContext";
 import { useSignature } from "@editor/contexts/SignatureContext";
-import { useRedaction } from "@editor/contexts/RedactionContext";
-import type { RedactionPendingTrackerAPI } from "@editor/components/viewer/RedactionPendingTracker";
 import type {
   SignaturePreview,
   SignatureOverlayAPI,
@@ -76,7 +74,6 @@ import { useMeasurementManager } from "@editor/hooks/useMeasurementManager";
 import { ScaleCalibrationDialog } from "@editor/components/viewer/ScaleCalibrationDialog";
 import { usePolicyFileBadges } from "@editor/hooks/usePolicyFileBadges";
 import { alert } from "@editor/components/toast";
-import { useDamagedFileRepair } from "@editor/contexts/DamagedFileRepairContext";
 import { useAppConfig } from "@editor/contexts/AppConfigContext";
 import { useAuth } from "@editor/auth/UseSession";
 import {
@@ -148,7 +145,6 @@ const EmbedPdfViewerContent = ({
   const { config: appConfig } = useAppConfig();
   const { user, isAnonymous } = useAuth();
   const mustSignIn = isAuthGateActive(appConfig, user, isAnonymous);
-  const damagedRepair = useDamagedFileRepair();
   const viewerRef = React.useRef<HTMLDivElement>(null);
   const pdfContainerRef = useRef<HTMLDivElement>(null);
   const [isViewerHovered, setIsViewerHovered] = React.useState(false);
@@ -515,23 +511,6 @@ const EmbedPdfViewerContent = ({
     useDocumentLoadWaiter();
   const applyChangesInFlightRef = useRef<Promise<void> | null>(null);
 
-  // Get redaction context
-  const {
-    redactionsApplied,
-    setRedactionsApplied,
-    deactivateRedact,
-    setRedactionMode,
-  } = useRedaction();
-
-  // Resubscribing to history emits its current state as though an edit occurred.
-  const redactionsAppliedRef = useRef(redactionsApplied);
-  useLayoutEffect(() => {
-    redactionsAppliedRef.current = redactionsApplied;
-  }, [redactionsApplied]);
-
-  // Ref for redaction pending tracker API
-  const redactionTrackerRef = useRef<RedactionPendingTrackerAPI>(null);
-
   // Get current file from FileContext
   const selectors = useFileSelectors();
   const { actions } = useFileActions();
@@ -551,46 +530,20 @@ const EmbedPdfViewerContent = ({
 
   const { selectedTool } = useNavigationState();
 
-  useEffect(() => {
-    if (selectedTool !== "redact") {
-      setRedactionMode(false);
-      deactivateRedact();
-    }
-  }, [selectedTool, setRedactionMode, deactivateRedact]);
-
   // Form fill context
-  const { fetchFields: fetchFormFields, setProviderMode } = useFormFill();
+  const { fetchFields: fetchFormFields } = useFormFill();
 
   const isInAnnotationTool =
     selectedTool === "sign" ||
     selectedTool === "addText" ||
     selectedTool === "addImage" ||
     selectedTool === "annotate";
-  const isManualRedactMode = selectedTool === "redact";
 
   // Live layer visibility is controlled via showBakedAnnotations CSS; unmounting
   // AnnotationPlugin on visibility toggle destroys in-memory annotations.
   const shouldEnableAnnotations = true;
 
-  // Enable redaction only when redaction tool is selected
-  const shouldEnableRedaction = selectedTool === "redact";
-
-  // FormFill tool mode — uses PDFBox backend for full-fidelity form handling
-  const isFormFillToolActive = (selectedTool as string) === "formFill";
-
-  // Form overlays are shown in BOTH modes:
-  // - Normal viewer: form overlays visible (PDFium WASM, frontend-only)
-  // - formFill tool: form overlays visible (PDFBox, backend)
   const shouldEnableFormFill = true;
-
-  // Switch the provider when the tool mode changes
-  useEffect(() => {
-    setProviderMode(isFormFillToolActive ? "pdfbox" : "pdflib");
-  }, [isFormFillToolActive, setProviderMode]);
-
-  // Track previous annotation/redaction state to detect tool switches
-  const prevEnableAnnotationsRef = useRef(shouldEnableAnnotations);
-  const prevEnableRedactionRef = useRef(shouldEnableRedaction);
 
   // Track scroll position whenever scrollState changes from the context
   // This ensures we always have the most up-to-date position
@@ -599,35 +552,6 @@ const EmbedPdfViewerContent = ({
       lastKnownScrollPageRef.current = scrollState.currentPage;
     }
   }, [scrollState.currentPage]);
-
-  // Preserve scroll position when switching between annotation and redaction tools
-  // Using useLayoutEffect to capture synchronously before DOM updates
-  useLayoutEffect(() => {
-    const annotationsChanged =
-      prevEnableAnnotationsRef.current !== shouldEnableAnnotations;
-    const redactionChanged =
-      prevEnableRedactionRef.current !== shouldEnableRedaction;
-
-    if (annotationsChanged || redactionChanged) {
-      // Read scroll state directly AND use the tracked value - take whichever is valid
-      const currentScrollState = getScrollState();
-      const pageFromState = currentScrollState.currentPage;
-      const pageFromRef = lastKnownScrollPageRef.current;
-
-      // Use the current state if valid, otherwise fall back to tracked ref
-      const pageToRestore = pageFromState > 0 ? pageFromState : pageFromRef;
-
-      // An in-flight swap restore already carries the page; replacing it drops
-      // the swap gate and the carried zoom settles against the outgoing document.
-      const swapInFlight = pendingScrollPositionRef.current?.expectSwap;
-      if (pageToRestore > 0 && !swapInFlight) {
-        queueScrollRestore(pageToRestore);
-      }
-
-      prevEnableAnnotationsRef.current = shouldEnableAnnotations;
-      prevEnableRedactionRef.current = shouldEnableRedaction;
-    }
-  }, [shouldEnableAnnotations, shouldEnableRedaction, getScrollState]);
 
   // Keep annotation mode enabled when entering placement tools without overriding manual toggles
   useEffect(() => {
@@ -660,9 +584,7 @@ const EmbedPdfViewerContent = ({
       return previewFile;
     } else if (activeFiles.length > 0) {
       const byId = activeFileId
-        ? activeFiles.find(
-            (f) => isHVHFile(f) && f.fileId === activeFileId,
-          )
+        ? activeFiles.find((f) => isHVHFile(f) && f.fileId === activeFileId)
         : null;
       return byId || activeFiles[0];
     }
@@ -770,9 +692,7 @@ const EmbedPdfViewerContent = ({
     }
 
     return activeFiles
-      .map((file) =>
-        isHVHFile(file) ? documentCacheKey(file) : undefined,
-      )
+      .map((file) => (isHVHFile(file) ? documentCacheKey(file) : undefined))
       .filter(Boolean) as string[];
   }, [activeFiles, previewFile, bookmarkCacheKey]);
 
@@ -977,13 +897,7 @@ const EmbedPdfViewerContent = ({
     historyRevisionRef.current = 0;
     savedHistoryRevisionRef.current = 0;
     setHasUnsavedChanges(false);
-    setRedactionsApplied(false);
-  }, [
-    currentFileStableId,
-    currentFileId,
-    setHasUnsavedChanges,
-    setRedactionsApplied,
-  ]);
+  }, [currentFileStableId, currentFileId, setHasUnsavedChanges]);
 
   const previousSignaturesAppliedRef = useRef(signaturesApplied);
   useEffect(() => {
@@ -1010,11 +924,7 @@ const EmbedPdfViewerContent = ({
       if (!canUndo && savedHistoryRevisionRef.current === 0) {
         historyRevisionRef.current = 0;
         hasAnnotationChangesRef.current = false;
-        const hasPendingRedactions =
-          (redactionTrackerRef.current?.getPendingCount() ?? 0) > 0;
-        if (!hasPendingRedactions && !redactionsAppliedRef.current) {
-          setHasUnsavedChanges(false);
-        }
+        setHasUnsavedChanges(false);
         return;
       }
       if (!historyChanged) return;
@@ -1029,13 +939,7 @@ const EmbedPdfViewerContent = ({
         setHasUnsavedChanges(true);
         return;
       }
-      // Undo back to the saved state disarms the warning, but redactions keep
-      // their own claim on the flag.
-      const hasPendingRedactions =
-        (redactionTrackerRef.current?.getPendingCount() ?? 0) > 0;
-      if (!hasPendingRedactions && !redactionsAppliedRef.current) {
-        setHasUnsavedChanges(false);
-      }
+      setHasUnsavedChanges(false);
     };
 
     // Reconnecting after a permissions check emits the existing history, not a new edit.
@@ -1049,11 +953,11 @@ const EmbedPdfViewerContent = ({
         unsubscribe();
       }
     };
-  }, [historyApiRef.current, setHasUnsavedChanges, redactionTrackerRef]);
+  }, [historyApiRef.current, setHasUnsavedChanges]);
 
   // Register checker for unsaved changes (annotations only for now)
   useEffect(() => {
-    if (previewFile || isFormFillToolActive) {
+    if (previewFile) {
       return;
     }
 
@@ -1061,16 +965,7 @@ const EmbedPdfViewerContent = ({
       // Check for annotation history changes (using ref that's updated by useEffect)
       const hasAnnotationChanges = hasAnnotationChangesRef.current;
 
-      // Check for pending redactions
-      const hasPendingRedactions =
-        (redactionTrackerRef.current?.getPendingCount() ?? 0) > 0;
-
-      // Always consider applied redactions as unsaved until export
-      const hasAppliedRedactions = redactionsApplied;
-
-      return (
-        hasAnnotationChanges || hasPendingRedactions || hasAppliedRedactions
-      );
+      return hasAnnotationChanges;
     };
 
     registerUnsavedChangesChecker(checkForChanges);
@@ -1081,14 +976,11 @@ const EmbedPdfViewerContent = ({
   }, [
     historyApiRef,
     previewFile,
-    isFormFillToolActive,
     registerUnsavedChangesChecker,
     unregisterUnsavedChangesChecker,
-    isManualRedactMode,
-    redactionsApplied,
   ]);
 
-  // Save changes - save annotations and redactions to file (overwrites active file)
+  // Save changes - save annotations to file (overwrites active file)
   const applyChanges = useCallback(async () => {
     if (mustSignIn) {
       const msg = t("auth.signInToSave", "Please sign in to save changes.");
@@ -1103,31 +995,14 @@ const EmbedPdfViewerContent = ({
     const applySignatures = applySignaturesRef.current;
 
     const saveChanges = async () => {
-      console.log(
-        "[Viewer] Applying changes - exporting PDF with annotations/redactions",
-      );
-
-      // Step 0: Commit any pending redactions before export
-      const hadPendingRedactions =
-        (redactionTrackerRef.current?.getPendingCount() ?? 0) > 0;
-
-      // Mark redactions as applied BEFORE committing, so the button stays enabled during the save process
-      // This ensures the button doesn't become disabled when pendingCount becomes 0
-      if (hadPendingRedactions || redactionsApplied) {
-        setRedactionsApplied(true);
-      }
-
-      if (hadPendingRedactions) {
-        console.log("[Viewer] Committing pending redactions before export");
-        await redactionTrackerRef.current?.commitAllPending();
-      }
+      console.log("[Viewer] Applying changes - exporting PDF with annotations");
 
       if (applySignatures) {
         await applySignatures();
         savedHistoryRevisionRef.current = historyRevisionRef.current;
         hasAnnotationChangesRef.current = false;
         setHasUnsavedChanges(false);
-        setRedactionsApplied(false);
+
         return;
       }
 
@@ -1156,7 +1031,7 @@ const EmbedPdfViewerContent = ({
       const { hvhFiles, stubs } = await createHVHFilesAndStubs(
         [file],
         parentStub,
-        selectedTool ?? "multiTool",
+        selectedTool ?? "annotate",
       );
 
       // The live document already renders what was exported, and a reopen would
@@ -1180,7 +1055,6 @@ const EmbedPdfViewerContent = ({
         historyRevisionRef.current !== exportRevision;
       suppressHistoryDirtyRef.current = false;
       setHasUnsavedChanges(hasAnnotationChangesRef.current);
-      setRedactionsApplied(false);
     };
 
     const savePromise = saveChanges()
@@ -1215,7 +1089,6 @@ const EmbedPdfViewerContent = ({
     selectors,
     historyApiRef,
     setHasUnsavedChanges,
-    setRedactionsApplied,
     rotationState.rotation,
     mustSignIn,
     t,
@@ -1259,7 +1132,7 @@ const EmbedPdfViewerContent = ({
         const { hvhFiles, stubs } = await createHVHFilesAndStubs(
           [file],
           parentStub,
-          selectedTool ?? "multiTool",
+          selectedTool ?? "annotate",
         );
 
         const newFileId = stubs[0]?.id;
@@ -1270,16 +1143,14 @@ const EmbedPdfViewerContent = ({
 
         // Replace the current file in context
         await Promise.all([
-          actions
-            .consumeFiles([currentFileId], hvhFiles, stubs)
-            .then(() => {
-              // Selecting an unpersisted ID falls back to another open PDF and remounts the viewer.
-              setActiveFileId(newFileId);
-              return fetchFormFields(
-                hvhFiles[0],
-                getFormFillFileId(hvhFiles[0]) ?? undefined,
-              );
-            }),
+          actions.consumeFiles([currentFileId], hvhFiles, stubs).then(() => {
+            // Selecting an unpersisted ID falls back to another open PDF and remounts the viewer.
+            setActiveFileId(newFileId);
+            return fetchFormFields(
+              hvhFiles[0],
+              getFormFillFileId(hvhFiles[0]) ?? undefined,
+            );
+          }),
           loaded,
         ]);
 
@@ -1345,7 +1216,7 @@ const EmbedPdfViewerContent = ({
         const { hvhFiles, stubs } = await createHVHFilesAndStubs(
           [file],
           parentStub,
-          selectedTool ?? "multiTool",
+          selectedTool ?? "annotate",
         );
 
         const newFileId = stubs[0]?.id;
@@ -1370,80 +1241,15 @@ const EmbedPdfViewerContent = ({
     ],
   );
 
-  // Discard pending redactions but save already-applied ones
-  // This is called when user clicks "Discard & Leave" - we want to:
-  // 1. NOT commit pending redaction marks (they get discarded)
-  // 2. Save the PDF with already-applied redactions (if any)
-  const discardAndSaveApplied = useCallback(async () => {
-    // Only save if there are applied redactions to preserve
-    if (!redactionsApplied || !currentFile || activeFileIds.length === 0) {
-      return;
-    }
-
-    try {
-      console.log(
-        "[Viewer] Discarding pending marks but saving applied redactions",
-      );
-
-      // Export PDF WITHOUT committing pending marks - this saves only applied redactions
-      const arrayBuffer = await exportActions.saveAsCopy();
-      if (!arrayBuffer) {
-        throw new Error("Failed to export PDF");
-      }
-
-      // Convert ArrayBuffer to File
-      const blob = new Blob([arrayBuffer], { type: "application/pdf" });
-      const filename = currentFile.name || "document.pdf";
-      const file = new File([blob], filename, { type: "application/pdf" });
-      rememberPlainPdfExport(currentFile, file);
-
-      // Create HVHFiles and stubs for version history
-      const currentFileId = currentFileStableId;
-      if (!currentFileId) throw new Error("Current file ID not found");
-
-      const parentStub = selectors.getHVHFileStub(currentFileId);
-      if (!parentStub) throw new Error("Parent stub not found");
-
-      const { hvhFiles, stubs } = await createHVHFilesAndStubs(
-        [file],
-        parentStub,
-        selectedTool ?? "multiTool",
-      );
-
-      const newFileId = stubs[0]?.id;
-      if (newFileId) setActiveFileId(newFileId);
-
-      // Consume only the current file (replace in context)
-      await actions.consumeFiles([currentFileId], hvhFiles, stubs);
-
-      // Clear flags
-      hasAnnotationChangesRef.current = false;
-      setRedactionsApplied(false);
-    } catch (error) {
-      console.error("Failed to save applied redactions:", error);
-    }
-  }, [
-    redactionsApplied,
-    currentFile,
-    activeFiles,
-    activeFileIds.length,
-    exportActions,
-    actions,
-    selectors,
-    setRedactionsApplied,
-    rotationState.rotation,
-  ]);
-
   // Register navigation warning handlers so the global modal can call our save/discard logic
   useEffect(() => {
-    if (previewFile || isFormFillToolActive) return;
+    if (previewFile) return;
 
     registerNavigationWarningHandlers({
       onApplyAndContinue: async () => {
         await applyChanges();
       },
       onDiscardAndContinue: async () => {
-        await discardAndSaveApplied();
         const historyApi = historyApiRef.current;
         if (historyApi?.canUndo) {
           while (historyApi.canUndo()) {
@@ -1458,9 +1264,7 @@ const EmbedPdfViewerContent = ({
     return () => unregisterNavigationWarningHandlers();
   }, [
     previewFile,
-    isFormFillToolActive,
     applyChanges,
-    discardAndSaveApplied,
     registerNavigationWarningHandlers,
     unregisterNavigationWarningHandlers,
   ]);
@@ -1830,16 +1634,11 @@ const EmbedPdfViewerContent = ({
 
   // Auto-fetch form fields when a PDF is loaded in the viewer.
   // In normal viewer mode, this uses PDFium WASM (frontend-only).
-  // In formFill tool mode, this uses PDFBox (backend).
   const formFillFileIdRef = useRef<string | null>(null);
-  const formFillProviderRef = useRef(isFormFillToolActive);
 
   // Generate a unique identifier for the current file to detect file changes
   useEffect(() => {
     const fileChanged = currentFileId !== formFillFileIdRef.current;
-    const providerChanged =
-      formFillProviderRef.current !== isFormFillToolActive;
-    formFillProviderRef.current = isFormFillToolActive;
 
     if (fileChanged) {
       console.log(
@@ -1859,18 +1658,12 @@ const EmbedPdfViewerContent = ({
       currentFile &&
       !isCurrentFileEncrypted &&
       !formApplyInProgressRef.current &&
-      (fileChanged || providerChanged)
+      fileChanged
     ) {
       console.log("[FormFill] Fetching form fields for:", currentFileId);
       fetchFormFields(currentFile, currentFileId ?? undefined);
     }
-  }, [
-    isFormFillToolActive,
-    currentFile,
-    currentFileId,
-    fetchFormFields,
-    isCurrentFileEncrypted,
-  ]);
+  }, [currentFile, currentFileId, fetchFormFields, isCurrentFileEncrypted]);
 
   const sidebarWidthRem = 15;
   const totalRightMargin =
@@ -1969,8 +1762,6 @@ const EmbedPdfViewerContent = ({
               onDocumentReady={documentReady}
               onDocumentLoadFailed={documentFailed}
               onPasswordRequired={onPasswordRequired}
-              onRepair={previewFile ? undefined : damagedRepair?.repair}
-              repairingFileId={damagedRepair?.repairingFileId}
               restorePending={restorePending}
               restoreRequest={restoreRequest}
               onRestoreEvent={handleRestoreEvent}
@@ -1991,20 +1782,12 @@ const EmbedPdfViewerContent = ({
               }
               isSignMode={selectedTool === "sign"}
               showBakedAnnotations={isAnnotationsVisible}
-              enableRedaction={
-                shouldEnableRedaction && !pdfEditingLocked(pdfAccess)
-              }
               enableFormFill={
                 shouldEnableFormFill && !pdfEditingLocked(pdfAccess)
               }
-              formEditingActive={isFormFillToolActive}
-              isManualRedactionMode={isManualRedactMode}
               signatureApiRef={signatureApiRef}
               annotationApiRef={annotationApiRef}
               historyApiRef={historyApiRef}
-              redactionTrackerRef={
-                redactionTrackerRef as React.RefObject<RedactionPendingTrackerAPI>
-              }
               fileId={currentFileId}
               onSignatureAdded={() => {
                 // Handle signature added - for debugging, enable console logs as needed
@@ -2022,7 +1805,6 @@ const EmbedPdfViewerContent = ({
             {/* Floating save bar for form-filled PDFs (like Chrome/Firefox PDF viewers) */}
             <FormSaveBar
               file={currentFile ?? null}
-              isFormFillToolActive={isFormFillToolActive}
               onApply={handleFormApply}
               policyEnforcing={policyEnforcing}
             />

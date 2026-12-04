@@ -539,12 +539,7 @@ export default function HomePage() {
   // workbench slide. The text editor is included because it manages its own
   // state instead of going through the startup-navigation heuristic.
   useEffect(() => {
-    if (
-      isMobile &&
-      (readerMode ||
-        selectedToolKey === "multiTool" ||
-        selectedToolKey === "pdfTextEditor")
-    ) {
+    if (isMobile && (readerMode || selectedToolKey === "pdfTextEditor")) {
       setActiveMobileView("workbench");
     }
   }, [isMobile, readerMode, selectedToolKey]);
@@ -923,10 +918,8 @@ const MyFilesSidebarOverrides = forwardRef<HTMLDivElement, FileSidebarProps>(
       addLocalFolder,
       createFolderHere,
       createFolderHereBlockedReason: newFolderDisabledReason,
-      serverFolderBlock,
     } = useNewFolderFlow();
     const { refreshing, refresh: refreshLibrary } = useLibraryRefresh();
-    const { isAnonymous } = useAuth();
     const { config: appConfig } = useAppConfig();
     const [mobileUploadOpen, setMobileUploadOpen] = useState(false);
     const isMobileViewport = useIsMobile();
@@ -934,9 +927,6 @@ const MyFilesSidebarOverrides = forwardRef<HTMLDivElement, FileSidebarProps>(
     // affordance: on a phone you are already where the files are.
     const mobileUploadAvailable =
       Boolean(appConfig?.enableMobileScanner) && !isMobileViewport;
-    const signInRequired = isAnonymous
-      ? t("filesPage.signInRequired", "Sign in to use cloud storage.")
-      : null;
 
     return (
       <>
@@ -959,7 +949,6 @@ const MyFilesSidebarOverrides = forwardRef<HTMLDivElement, FileSidebarProps>(
                   testId="files-rail-new-folder"
                   label={t("filesPage.newFolder", "New folder")}
                   disabledReason={newFolderDisabledReason}
-                  serverDisabledReason={serverFolderBlock ?? undefined}
                   currentFolderId={folders.currentFolderId}
                   canAddLocalFolder={canPickDirectory}
                   onAddLocalFolder={() => void addLocalFolder()}
@@ -976,8 +965,7 @@ const MyFilesSidebarOverrides = forwardRef<HTMLDivElement, FileSidebarProps>(
               ),
               label: t("filesPage.refresh", "Refresh"),
               onClick: () => void refreshLibrary(),
-              disabled: refreshing || signInRequired !== null,
-              disabledTooltip: signInRequired ?? undefined,
+              disabled: refreshing,
               testId: "files-rail-refresh",
             },
             ...(mobileUploadAvailable

@@ -7,9 +7,6 @@ interface FilesToolbarBulkMenuProps {
   selectedCount: number;
   onAddToWorkspace: () => void;
   /** Omit when the selection has no files to upload. */
-  onSaveToServer?: () => void;
-  /** Keeps Add to library visible but disabled. */
-  saveToServerDisabledReason?: string;
   onShowDetails?: () => void;
   onMove?: () => void;
   onRemove: () => void;
@@ -19,8 +16,6 @@ interface FilesToolbarBulkMenuProps {
 export function FilesToolbarBulkMenu({
   selectedCount,
   onAddToWorkspace,
-  onSaveToServer,
-  saveToServerDisabledReason,
   onShowDetails,
   onMove,
   onRemove,
@@ -56,15 +51,6 @@ export function FilesToolbarBulkMenu({
         >
           {addLabel}
         </Menu.Item>
-        {onSaveToServer && (
-          <Menu.Item
-            leftSection={<Icon name="cloud-upload" size={"1.1rem"} />}
-            disabled={Boolean(saveToServerDisabledReason)}
-            onClick={onSaveToServer}
-          >
-            {t("filesPage.addToLibrary", "Add to HVH PDF library…")}
-          </Menu.Item>
-        )}
         {onShowDetails && (
           <Menu.Item
             leftSection={<Icon name="info" size={"1.1rem"} />}

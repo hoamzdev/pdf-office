@@ -44,7 +44,7 @@ export const getToolDisabledReason = (
   toolAvailability?: ToolAvailabilityMap,
   _premiumEnabled?: boolean,
 ): ToolDisabledReason => {
-  if (!tool.component && !tool.link && id !== "read" && id !== "multiTool") {
+  if (!tool.component && !tool.link && id !== "read") {
     return "comingSoon";
   }
 

@@ -11,10 +11,8 @@ export function LibraryTabs({
   onChange,
   onOpenRoot,
   rootDropHandlers,
-  sharingEnabled,
   googleDriveEnabled = false,
   breadcrumbs,
-  libraryOnly = false,
   actions,
 }: {
   currentTab: FilesPageTab;
@@ -22,44 +20,24 @@ export function LibraryTabs({
   /** The active library tab returns to root; switching tabs restores the remembered folder. */
   onOpenRoot: () => void;
   rootDropHandlers?: Pick<ButtonProps, "onDragOver" | "onDrop">;
-  sharingEnabled: boolean;
   googleDriveEnabled?: boolean;
   breadcrumbs?: ReactNode;
-  libraryOnly?: boolean;
   actions?: ReactNode;
 }) {
   const { t } = useTranslation();
   const localOnly = useLocalProcessingOnly();
-  const tabs: { id: FilesPageTab; label: string; icon?: "googledrive" }[] =
-    libraryOnly
+  const tabs: { id: FilesPageTab; label: string; icon?: "googledrive" }[] = [
+    { id: "recent", label: t("filesPage.recentFiles", "Recents") },
+    ...(googleDriveEnabled && !localOnly
       ? [
           {
-            id: "all",
-            label: localOnly
-              ? t("desktopPrivacy.localFiles", "Local files")
-              : t("filesPage.allFiles", "HVH PDF library"),
+            id: "googleDrive" as const,
+            label: t("filesPage.googleDrive", "Google Drive"),
+            icon: "googledrive" as const,
           },
         ]
-      : [
-          { id: "recent", label: t("filesPage.recentFiles", "Recents") },
-          ...(googleDriveEnabled && !localOnly
-            ? [
-                {
-                  id: "googleDrive" as const,
-                  label: t("filesPage.googleDrive", "Google Drive"),
-                  icon: "googledrive" as const,
-                },
-              ]
-            : []),
-          ...(sharingEnabled && !localOnly
-            ? [
-                {
-                  id: "shared" as const,
-                  label: t("fileManager.sharedWithYou", "Shared with you"),
-                },
-              ]
-            : []),
-        ];
+      : []),
+  ];
   return (
     <div className="files-page-navigation">
       <nav

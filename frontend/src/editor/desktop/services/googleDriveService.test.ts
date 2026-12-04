@@ -64,6 +64,7 @@ describe("desktop Google Drive", () => {
       clientSecret: "desktop-secret",
       pickFiles: false,
       foldersOnly: false,
+      writeAccess: false,
     });
   });
 
@@ -77,7 +78,11 @@ describe("desktop Google Drive", () => {
     expect(result.accessToken).toBe("native-token");
     expect(result.docs.map((doc) => doc.id)).toEqual(["one", "two"]);
     expect(await drive.authorizeGoogleDrive()).toBe("native-token");
-    expect(mocks.invoke).toHaveBeenCalledTimes(1);
+    expect(mocks.invoke).toHaveBeenCalledTimes(2);
+    expect(mocks.invoke.mock.calls[1][1]).toMatchObject({
+      pickFiles: false,
+      writeAccess: false,
+    });
   });
 
   it("uses the token returned by the folder selection", async () => {
@@ -93,7 +98,18 @@ describe("desktop Google Drive", () => {
       id: "folder",
       mimeType: "application/vnd.google-apps.folder",
     });
-    expect(await drive.authorizeGoogleDrive()).toBe("folder-token");
+    expect(await drive.authorizeGoogleDrive()).toBe("native-token");
+    await drive.uploadGoogleDriveFile(
+      new File(["pdf"], "a.pdf"),
+      selection.accessToken,
+      "folder",
+    );
+    expect(mocks.upload).toHaveBeenCalledWith(
+      expect.any(File),
+      "folder-token",
+      "folder",
+    );
+    expect(mocks.invoke).toHaveBeenCalledTimes(2);
     expect(mocks.invoke.mock.calls[1][1]).toMatchObject({
       pickFiles: true,
       foldersOnly: true,
@@ -108,6 +124,119 @@ describe("desktop Google Drive", () => {
     ).rejects.toThrow("hết hạn");
     await drive.authorizeGoogleDrive();
     expect(mocks.invoke).toHaveBeenCalledTimes(2);
+    await drive.uploadGoogleDriveFile(
+      new File(["pdf"], "a.pdf"),
+      "native-token",
+    );
+    expect(mocks.invoke).toHaveBeenCalledTimes(3);
+  });
+
+  it("requests write access only on upload and keeps the read session", async () => {
+    await drive.authorizeGoogleDrive();
+    mocks.invoke.mockResolvedValueOnce({
+      accessToken: "write-token",
+      expiresIn: 3600,
+      pickedFileIds: [],
+    });
+    const file = new File(["pdf"], "a.pdf");
+    await drive.uploadGoogleDriveFile(file, "native-token");
+    await drive.uploadGoogleDriveFile(file, "native-token");
+    expect(mocks.invoke).toHaveBeenCalledTimes(2);
+    expect(mocks.invoke.mock.calls[1][1]).toMatchObject({
+      pickFiles: false,
+      writeAccess: true,
+    });
+    expect(mocks.upload).toHaveBeenLastCalledWith(
+      file,
+      "write-token",
+      undefined,
+    );
+    expect(await drive.authorizeGoogleDrive()).toBe("native-token");
+  });
+
+  it("does not reuse the old combined-scope session", async () => {
+    localStorage.setItem(
+      "hvh.googleDriveSession",
+      JSON.stringify({
+        accessToken: "old-token",
+        expiresAt: Date.now() + 3600000,
+        refreshToken: "old-refresh",
+      }),
+    );
+    expect(drive.isGoogleDriveConnected()).toBe(false);
+    expect(await drive.authorizeGoogleDrive()).toBe("native-token");
+    expect(localStorage.getItem("hvh.googleDriveSession")).toBeNull();
+    expect(mocks.invoke.mock.calls[0][0]).toBe("google_drive_authorize");
+  });
+
+  it("refreshes the write session without replacing the read token", async () => {
+    await drive.authorizeGoogleDrive();
+    mocks.invoke.mockResolvedValueOnce({
+      accessToken: "write-token",
+      refreshToken: "write-refresh",
+      expiresIn: 3600,
+      pickedFileIds: [],
+    });
+    const file = new File(["pdf"], "a.pdf");
+    await drive.uploadGoogleDriveFile(file, "native-token");
+    mocks.upload.mockRejectedValueOnce(new Error("401"));
+    await expect(
+      drive.uploadGoogleDriveFile(file, "native-token"),
+    ).rejects.toThrow("401");
+    mocks.invoke.mockResolvedValueOnce({
+      accessToken: "refreshed-write",
+      expiresIn: 3600,
+      pickedFileIds: [],
+    });
+    await drive.uploadGoogleDriveFile(file, "native-token");
+    expect(mocks.invoke).toHaveBeenLastCalledWith(
+      "google_drive_refresh",
+      expect.objectContaining({ refreshToken: "write-refresh" }),
+    );
+    expect(mocks.upload).toHaveBeenLastCalledWith(
+      file,
+      "refreshed-write",
+      undefined,
+    );
+    expect(await drive.authorizeGoogleDrive()).toBe("native-token");
+  });
+
+  it("keeps browsing connected when a picker token expires", async () => {
+    await drive.authorizeGoogleDrive();
+    mocks.invoke.mockResolvedValueOnce({
+      accessToken: "picker-token",
+      expiresIn: 3600,
+      pickedFileIds: ["one"],
+    });
+    const selection = await drive.selectGoogleDriveFiles();
+    mocks.download.mockRejectedValueOnce(new Error("401"));
+    await expect(
+      drive.downloadGoogleDriveFile(selection.docs[0], selection.accessToken),
+    ).rejects.toThrow("401");
+    expect(drive.isGoogleDriveConnected()).toBe(true);
+    expect(await drive.authorizeGoogleDrive()).toBe("native-token");
+    expect(mocks.invoke).toHaveBeenCalledTimes(2);
+  });
+
+  it("revokes both sessions and clears them on disconnect", async () => {
+    await drive.authorizeGoogleDrive();
+    mocks.invoke.mockResolvedValueOnce({
+      accessToken: "write-token",
+      expiresIn: 3600,
+      pickedFileIds: [],
+    });
+    await drive.uploadGoogleDriveFile(
+      new File(["pdf"], "a.pdf"),
+      "native-token",
+    );
+    mocks.fetch.mockResolvedValue({ ok: true });
+    await drive.disconnectGoogleDrive();
+    expect(mocks.fetch.mock.calls.map((call) => call[1].body)).toEqual([
+      "token=native-token",
+      "token=write-token",
+    ]);
+    expect(drive.isGoogleDriveConnected()).toBe(false);
+    expect(localStorage.getItem("hvh.googleDriveSessions.v2")).toBeNull();
   });
 
   it("revokes the Google session independently of HVH login", async () => {

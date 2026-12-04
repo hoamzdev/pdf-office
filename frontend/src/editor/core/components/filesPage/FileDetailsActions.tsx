@@ -13,7 +13,6 @@ export interface FileDetailsActionsProps {
   /** The only selected file, or null for a multi-selection. */
   single: HVHFileStub | null;
   fileCount: number;
-  /** Selected files with no server copy yet; empty hides Add to library. */
   localOnlyFiles: HVHFileStub[];
   sharingEnabled: boolean;
   downloading: boolean;
@@ -21,9 +20,6 @@ export interface FileDetailsActionsProps {
   onAddToWorkspace: (fileIds: FileId[]) => void;
   onMove: (fileIds: FileId[]) => void;
   onRemove: (fileIds: FileId[]) => void;
-  onSaveToServer?: (files: HVHFileStub[]) => void;
-  /** Keeps Add to library visible but disabled, with this explanation as a tooltip. */
-  saveToServerDisabledReason?: string | null;
   onShare: () => void;
 }
 
@@ -41,8 +37,6 @@ export function FileDetailsActions({
   onAddToWorkspace,
   onMove,
   onRemove,
-  onSaveToServer,
-  saveToServerDisabledReason,
   onShare,
 }: FileDetailsActionsProps) {
   const { t } = useTranslation();
@@ -64,12 +58,10 @@ export function FileDetailsActions({
   const downloadLabel = single
     ? t("filesPage.download", "Download")
     : t("filesPage.downloadAll", "Download all");
-  const showSaveToServer = Boolean(onSaveToServer) && localOnlyFiles.length > 0;
   const browserOnlyIds = new Set(
     localOnlyFiles.filter(isBrowserOnlyFile).map((file) => file.id),
   );
   const movableIds = selectedFileIds.filter((id) => !browserOnlyIds.has(id));
-  const saveToServerDisabled = Boolean(saveToServerDisabledReason);
 
   return (
     <div className="files-page-details-actions">
@@ -126,25 +118,6 @@ export function FileDetailsActions({
               >
                 {t("filesPage.moveTo", "Move to…")}
               </Menu.Item>
-            )}
-            {showSaveToServer && (
-              <Tooltip
-                label={saveToServerDisabledReason}
-                disabled={!saveToServerDisabled}
-                withinPortal
-                multiline
-                w={260}
-              >
-                <Menu.Item
-                  leftSection={
-                    <Icon name="cloud-upload" size={MENU_ICON_SIZE} />
-                  }
-                  disabled={saveToServerDisabled}
-                  onClick={() => onSaveToServer?.(localOnlyFiles)}
-                >
-                  {t("filesPage.addToLibrary", "Add to HVH PDF library…")}
-                </Menu.Item>
-              </Tooltip>
             )}
             <Menu.Divider />
             <Menu.Item

@@ -62,7 +62,7 @@ export interface AppConfig {
   /** Server tool-panel default; a stored user preference takes precedence. */
   defaultToolPanelMode?: "sidebar" | "fullscreen";
   /** Server startup-view default; a stored user preference takes precedence. */
-  defaultStartupView?: "tools" | "read" | "automate";
+  defaultStartupView?: "tools" | "read";
   defaultHideUnavailableTools?: boolean;
   defaultHideUnavailableConversions?: boolean;
   storageEnabled?: boolean;

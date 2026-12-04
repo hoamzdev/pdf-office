@@ -1,12 +1,12 @@
 import { Stack, Checkbox, Text } from "@mantine/core";
 import { useTranslation } from "react-i18next";
-import { ChangePermissionsParameters } from "@editor/hooks/tools/changePermissions/useChangePermissionsParameters";
+import { PermissionsParameters } from "@editor/hooks/tools/addPassword/usePermissionsParameters";
 
-interface ChangePermissionsSettingsProps {
-  parameters: ChangePermissionsParameters;
-  onParameterChange: <K extends keyof ChangePermissionsParameters>(
+interface PermissionsSettingsProps {
+  parameters: PermissionsParameters;
+  onParameterChange: <K extends keyof PermissionsParameters>(
     key: K,
-    value: ChangePermissionsParameters[K],
+    value: PermissionsParameters[K],
   ) => void;
   disabled?: boolean;
   /** A single PDF is being inspected; block edits until its settings are available. */
@@ -15,13 +15,13 @@ interface ChangePermissionsSettingsProps {
   hasReadError?: boolean;
 }
 
-const ChangePermissionsSettings = ({
+const PermissionsSettings = ({
   parameters,
   onParameterChange,
   disabled = false,
   isLoading = false,
   hasReadError = false,
-}: ChangePermissionsSettingsProps) => {
+}: PermissionsSettingsProps) => {
   const { t } = useTranslation();
 
   return (
@@ -44,10 +44,7 @@ const ChangePermissionsSettings = ({
           Object.keys(parameters).filter((key) =>
             key.startsWith("prevent"),
           ) as Array<
-            Exclude<
-              keyof ChangePermissionsParameters,
-              "ownerPassword" | "password"
-            >
+            Exclude<keyof PermissionsParameters, "ownerPassword" | "password">
           >
         ).map((key) => (
           <Checkbox
@@ -63,4 +60,4 @@ const ChangePermissionsSettings = ({
   );
 };
 
-export default ChangePermissionsSettings;
+export default PermissionsSettings;
