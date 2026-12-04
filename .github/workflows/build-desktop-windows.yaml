@@ -6,14 +6,14 @@ on:
       backend_url:
         description: "Backend URL baked into the desktop app (hidden from users)"
         required: true
-        default: "http://localhost:8080"
+        default: "http://localhost:8081"
   push:
     branches:
       - master
       - "dev/**"
     paths:
       - "frontend/**"
-      - ".github/workflows/build-desktop-windows.yml"
+      - ".github/workflows/build-desktop-windows.yaml"
     tags:
       - "desktop-v*"
 
@@ -24,7 +24,7 @@ jobs:
       run:
         working-directory: frontend
     env:
-      BACKEND_URL_INPUT: ${{ inputs.backend_url || 'http://localhost:8080' }}
+      BACKEND_URL_INPUT: ${{ inputs.backend_url || 'http://localhost:8081' }}
       GOOGLE_DRIVE_DESKTOP_CLIENT_ID: ${{ secrets.VITE_GOOGLE_DRIVE_DESKTOP_CLIENT_ID || vars.VITE_GOOGLE_DRIVE_DESKTOP_CLIENT_ID || '' }}
 
     steps:

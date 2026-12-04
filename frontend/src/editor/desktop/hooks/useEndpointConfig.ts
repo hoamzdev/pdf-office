@@ -52,8 +52,10 @@ function useBackendReadiness(localOnly: boolean) {
     getBackendOnline,
   );
   const offline = useSyncExternalStore(subscribeReadiness, getOffline);
+  // Desktop connects to the external pdf_tools server (no bundled local backend),
+  // and endpoint availability resolves against the static pdf_tools catalog.
   return {
-    ready: backendOnline || (!localOnly && offline),
+    ready: !localOnly || backendOnline || offline,
     backendOnline,
     offline,
   };

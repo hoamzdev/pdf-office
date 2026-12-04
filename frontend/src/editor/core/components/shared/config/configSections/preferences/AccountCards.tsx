@@ -1,11 +1,11 @@
 import React, { useCallback, useMemo, useState } from "react";
 import { Icon } from "@editor/ui/Icon";
+import { Avatar } from "@editor/ui/Avatar";
 import { SettingsCard } from "@editor/components/shared/config/SettingsCard";
 import {
   Alert,
   Group,
   Modal,
-  Paper,
   PasswordInput,
   Stack,
   Text,
@@ -15,11 +15,13 @@ import { Button } from "@editor/ui/Button";
 import { useTranslation } from "react-i18next";
 import { alert as showToast } from "@editor/components/toast";
 import { useAuth } from "@editor/auth/UseSession";
+import { useAccountIdentity } from "@editor/hooks/useAccountIdentity";
 import { accountService } from "@editor/services/accountService";
+import { redirectToLogin as openLoginPrompt } from "@editor/services/authPrompt";
 import { Z_INDEX_OVER_CONFIG_MODAL } from "@editor/styles/zIndex";
 import { useAccountLogout } from "@editor/extensions/accountLogout";
-import { withBasePath } from "@editor/constants/app";
 import { privateContentClassName } from "@editor/components/shared/privateContentClassName";
+import "@editor/components/shared/config/configSections/preferences/AccountCards.css";
 
 /** The signed-in user's shape is layer-specific, so read fields defensively. */
 function userField(source: unknown, key: string): string | undefined {
@@ -29,13 +31,15 @@ function userField(source: unknown, key: string): string | undefined {
 }
 
 /**
- * The Account card of the Preferences page (password change, username change, logout).
+ * The Account card of the Preferences page (profile summary, credentials, session).
  * MFA is omitted because the local pdf_tools backend does not implement MFA.
  */
 export function AccountCards() {
   const { t } = useTranslation();
   const { user, signOut } = useAuth();
+  const { displayName: identityName, profilePictureUrl } = useAccountIdentity();
   const accountLogout = useAccountLogout();
+
   const [passwordModalOpen, setPasswordModalOpen] = useState(false);
   const [usernameModalOpen, setUsernameModalOpen] = useState(false);
 
@@ -61,30 +65,47 @@ export function AccountCards() {
     const raw = userField(user, "authenticationType") ?? authTypeFromMetadata;
     return (raw ?? "").toLowerCase();
   }, [authTypeFromMetadata, user]);
+
   const isSsoUser = useMemo(
     () => ["sso", "oauth2", "saml2"].includes(normalizedAuthType),
     [normalizedAuthType],
   );
 
-  const userIdentifier = useMemo(() => {
-    const displayName = userField(user, "displayName");
-    const email = userField(user, "email");
-    const username = userField(user, "username");
-    const safeUsername =
-      username && !/^google_[0-9a-f]{32}$/i.test(username) ? username : undefined;
-    if (displayName && email && displayName !== email) {
-      return `${displayName} (${email})`;
-    }
-    return displayName || email || safeUsername || username || "";
-  }, [user]);
+  const email = userField(user, "email");
+  const rawUsername = userField(user, "username");
+  const safeUsername =
+    rawUsername && !/^google_[0-9a-f]{32}$/i.test(rawUsername)
+      ? rawUsername
+      : undefined;
+
+  const primaryName = useMemo(() => {
+    const explicit = userField(user, "displayName");
+    return explicit || safeUsername || email || identityName;
+  }, [email, identityName, safeUsername, user]);
+
+  const secondaryLine = useMemo(() => {
+    if (email && email !== primaryName) return email;
+    if (safeUsername && safeUsername !== primaryName) return `@${safeUsername}`;
+    return undefined;
+  }, [email, primaryName, safeUsername]);
 
   const redirectToLogin = useCallback(() => {
-    window.location.assign(withBasePath("/login"));
+    openLoginPrompt();
   }, []);
 
   const handleLogout = useCallback(async () => {
     await accountLogout({ signOut, redirectToLogin });
   }, [accountLogout, redirectToLogin, signOut]);
+
+  const closePasswordModal = () => {
+    setPasswordModalOpen(false);
+    setPasswordError("");
+  };
+
+  const closeUsernameModal = () => {
+    setUsernameModalOpen(false);
+    setUsernameError("");
+  };
 
   if (!user) {
     return (
@@ -93,22 +114,32 @@ export function AccountCards() {
         title={t("account.accountSettings", "Account")}
         description={t("account.notSignedIn", "Not signed in")}
       >
-        <Paper withBorder p="md" radius="md">
-          <Group justify="space-between" align="center" wrap="wrap" gap="sm">
-            <Text size="sm" c="dimmed">
-              {t(
-                "account.guestDescription",
-                "You are using the app without an account.",
-              )}
-            </Text>
+        <div className="account-card">
+          <div className="account-card__guest">
+            <div className="account-card__identity">
+              <span className="account-card__guest-icon" aria-hidden="true">
+                <Icon name="user" size={20} />
+              </span>
+              <div className="account-card__meta">
+                <p className="account-card__name">
+                  {t("account.notSignedIn", "Not signed in")}
+                </p>
+                <p className="account-card__sub">
+                  {t(
+                    "account.guestDescription",
+                    "Sign in to unlock PDF editing and conversion tools.",
+                  )}
+                </p>
+              </div>
+            </div>
             <Button
-              leftSection={<Icon name="log-in" />}
+              leftSection={<Icon name="log-in" size={16} />}
               onClick={redirectToLogin}
             >
               {t("login.title", "Sign in")}
             </Button>
-          </Group>
-        </Paper>
+          </div>
+        </div>
       </SettingsCard>
     );
   }
@@ -236,70 +267,160 @@ export function AccountCards() {
         title={t("account.accountSettings", "Account")}
         description={t("changeCreds.header", "Update Your Account Details")}
       >
-        <Paper withBorder p="md" radius="md">
-          <Stack gap="sm">
-            <Text
-              size="sm"
-              c="dimmed"
-              className={userIdentifier ? privateContentClassName : undefined}
-            >
-              {userIdentifier
-                ? t("settings.general.user", "User") + ": " + userIdentifier
-                : t("account.accountSettings", "Account Settings")}
-            </Text>
+        <div className="account-card">
+          {/* Profile Hero */}
+          <div className="account-card__hero">
+            <div className="account-card__identity">
+              <span className="account-card__avatar-ring">
+                <Avatar
+                  src={profilePictureUrl ?? undefined}
+                  name={primaryName}
+                  size="lg"
+                  tone="blue"
+                />
+              </span>
+              <div className="account-card__meta">
+                <div className="account-card__name-row">
+                  <p
+                    className={`account-card__name ${privateContentClassName}`}
+                  >
+                    {primaryName}
+                  </p>
+                  <span
+                    className={`account-card__badge ${
+                      isSsoUser
+                        ? "account-card__badge--sso"
+                        : "account-card__badge--password"
+                    }`}
+                  >
+                    <Icon name="shield-check" size={12} />
+                    {isSsoUser
+                      ? t("account.authMethod.sso", "Google / SSO")
+                      : t("account.authMethod.password", "Password")}
+                  </span>
+                </div>
+                {secondaryLine && (
+                  <p
+                    className={`account-card__sub ${privateContentClassName}`}
+                  >
+                    {secondaryLine}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
 
-            <Stack gap="xs">
-              {isSsoUser && (
+          {/* Action Rows */}
+          <div className="account-card__rows">
+            {isSsoUser ? (
+              <div className="account-card__sso-notice">
                 <Alert
                   icon={<Icon name="info" size="1rem" />}
                   color="blue"
                   variant="light"
+                  radius="md"
                 >
                   {t(
                     "changeCreds.ssoManaged",
                     "Your account is managed by your identity provider.",
                   )}
                 </Alert>
-              )}
-
-              <Group gap="sm" wrap="wrap">
-                {!isSsoUser && (
+              </div>
+            ) : (
+              <>
+                <div className="account-card__row">
+                  <div className="account-card__row-left">
+                    <span className="account-card__row-icon" aria-hidden="true">
+                      <Icon name="pencil" size={16} />
+                    </span>
+                    <div className="account-card__row-text">
+                      <p className="account-card__row-title">
+                        {t("account.changeUsername", "Change username")}
+                      </p>
+                      <p
+                        className={`account-card__row-desc ${privateContentClassName}`}
+                      >
+                        {safeUsername || primaryName}
+                      </p>
+                    </div>
+                  </div>
                   <Button
-                    leftSection={<Icon name="key" />}
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => setUsernameModalOpen(true)}
+                  >
+                    {t("common.edit", "Edit")}
+                  </Button>
+                </div>
+
+                <div className="account-card__row">
+                  <div className="account-card__row-left">
+                    <span className="account-card__row-icon" aria-hidden="true">
+                      <Icon name="key" size={16} />
+                    </span>
+                    <div className="account-card__row-text">
+                      <p className="account-card__row-title">
+                        {t("settings.security.title", "Change password")}
+                      </p>
+                      <p className="account-card__row-desc">
+                        {t(
+                          "settings.security.password.subtitle",
+                          "Update your password to keep your account secure.",
+                        )}
+                      </p>
+                    </div>
+                  </div>
+                  <Button
+                    variant="secondary"
+                    size="sm"
                     onClick={() => setPasswordModalOpen(true)}
                   >
                     {t("settings.security.password.update", "Update password")}
                   </Button>
-                )}
+                </div>
+              </>
+            )}
 
-                {!isSsoUser && (
-                  <Button
-                    variant="secondary"
-                    leftSection={<Icon name="pencil" />}
-                    onClick={() => setUsernameModalOpen(true)}
-                  >
-                    {t("account.changeUsername", "Change username")}
-                  </Button>
-                )}
-
-                <Button
-                  variant="secondary"
-                  accent="danger"
-                  leftSection={<Icon name="log-out" />}
-                  onClick={handleLogout}
+            <div className="account-card__row">
+              <div className="account-card__row-left">
+                <span
+                  className="account-card__row-icon account-card__row-icon--danger"
+                  aria-hidden="true"
                 >
-                  {t("settings.general.logout", "Log out")}
-                </Button>
-              </Group>
-            </Stack>
-          </Stack>
-        </Paper>
+                  <Icon name="log-out" size={16} />
+                </span>
+                <div className="account-card__row-text">
+                  <p className="account-card__row-title">
+                    {t("settings.general.logout", "Log out")}
+                  </p>
+                  <p className="account-card__row-desc">
+                    {t(
+                      "account.logoutDescription",
+                      "End your current session on this device.",
+                    )}
+                  </p>
+                </div>
+              </div>
+              <Button
+                variant="secondary"
+                accent="danger"
+                size="sm"
+                leftSection={<Icon name="log-out" size={15} />}
+                onClick={handleLogout}
+              >
+                {t("settings.general.logout", "Log out")}
+              </Button>
+            </div>
+          </div>
+        </div>
       </SettingsCard>
 
       <Modal
         opened={passwordModalOpen}
-        onClose={() => setPasswordModalOpen(false)}
+        onClose={closePasswordModal}
         title={t("settings.security.title", "Change password")}
+        centered
+        radius="lg"
         withinPortal
         zIndex={Z_INDEX_OVER_CONFIG_MODAL}
       >
@@ -317,6 +438,7 @@ export function AccountCards() {
                 icon={<Icon name="circle-alert" size="1rem" />}
                 color="red"
                 variant="light"
+                radius="md"
               >
                 {passwordError}
               </Alert>
@@ -332,6 +454,7 @@ export function AccountCards() {
                 "settings.security.password.currentPlaceholder",
                 "Enter your current password",
               )}
+              autoComplete="current-password"
               value={currentPassword}
               onChange={(event) =>
                 setCurrentPassword(event.currentTarget.value)
@@ -346,6 +469,7 @@ export function AccountCards() {
                 "settings.security.password.newPlaceholder",
                 "Enter a new password",
               )}
+              autoComplete="new-password"
               value={newPassword}
               onChange={(event) => setNewPassword(event.currentTarget.value)}
               required
@@ -361,6 +485,7 @@ export function AccountCards() {
                 "settings.security.password.confirmPlaceholder",
                 "Re-enter your new password",
               )}
+              autoComplete="new-password"
               value={confirmPassword}
               onChange={(event) =>
                 setConfirmPassword(event.currentTarget.value)
@@ -368,17 +493,14 @@ export function AccountCards() {
               required
             />
 
-            <Group justify="flex-end" gap="sm">
-              <Button
-                variant="secondary"
-                onClick={() => setPasswordModalOpen(false)}
-              >
+            <Group justify="flex-end" gap="sm" mt="xs">
+              <Button variant="secondary" onClick={closePasswordModal}>
                 {t("common.cancel", "Cancel")}
               </Button>
               <Button
                 type="submit"
                 loading={passwordSubmitting}
-                leftSection={<Icon name="save" />}
+                leftSection={<Icon name="save" size={16} />}
               >
                 {t("settings.security.password.update", "Update password")}
               </Button>
@@ -389,8 +511,10 @@ export function AccountCards() {
 
       <Modal
         opened={usernameModalOpen}
-        onClose={() => setUsernameModalOpen(false)}
+        onClose={closeUsernameModal}
         title={t("account.changeUsername", "Change username")}
+        centered
+        radius="lg"
         withinPortal
         zIndex={Z_INDEX_OVER_CONFIG_MODAL}
       >
@@ -408,6 +532,7 @@ export function AccountCards() {
                 icon={<Icon name="circle-alert" size="1rem" />}
                 color="red"
                 variant="light"
+                radius="md"
               >
                 {usernameError}
               </Alert>
@@ -417,6 +542,7 @@ export function AccountCards() {
               className={privateContentClassName}
               label={t("changeCreds.newUsername", "New Username")}
               placeholder={t("changeCreds.newUsername", "New Username")}
+              autoComplete="username"
               value={newUsername}
               onChange={(event: React.ChangeEvent<HTMLInputElement>) =>
                 setNewUsername(event.currentTarget.value)
@@ -428,6 +554,7 @@ export function AccountCards() {
               className={privateContentClassName}
               label={t("changeCreds.oldPassword", "Current Password")}
               placeholder={t("changeCreds.oldPassword", "Current Password")}
+              autoComplete="current-password"
               value={currentPasswordForUsername}
               onChange={(event: React.ChangeEvent<HTMLInputElement>) =>
                 setCurrentPasswordForUsername(event.currentTarget.value)
@@ -435,17 +562,14 @@ export function AccountCards() {
               required
             />
 
-            <Group justify="flex-end" gap="sm">
-              <Button
-                variant="secondary"
-                onClick={() => setUsernameModalOpen(false)}
-              >
+            <Group justify="flex-end" gap="sm" mt="xs">
+              <Button variant="secondary" onClick={closeUsernameModal}>
                 {t("common.cancel", "Cancel")}
               </Button>
               <Button
                 type="submit"
                 loading={usernameSubmitting}
-                leftSection={<Icon name="save" />}
+                leftSection={<Icon name="save" size={16} />}
               >
                 {t("common.save", "Save")}
               </Button>

@@ -30,7 +30,9 @@ export function useBackendHealth() {
   const [localUrl, setLocalUrl] = useState<string | null>(() =>
     tauriBackendService.getBackendUrl(),
   );
-  const [connectionMode, setConnectionMode] = useState<string | null>(null);
+  const [connectionMode, setConnectionMode] = useState<string | null>(() =>
+    connectionModeService.getCachedMode(),
+  );
 
   useEffect(() => {
     void connectionModeService.getCurrentMode().then(setConnectionMode);
