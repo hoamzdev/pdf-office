@@ -265,28 +265,11 @@ async function driveRequest(
       ),
     );
   }
-  let detail = "";
-  try {
-    const body = (await response.json()) as {
-      error?: {
-        message?: string;
-        errors?: Array<{ reason?: string; message?: string }>;
-      };
-    };
-    const reason = body.error?.errors?.[0]?.reason;
-    const message = body.error?.message || body.error?.errors?.[0]?.message;
-    if (reason && message) detail = ` [${reason}: ${message}]`;
-    else if (message) detail = ` [${message}]`;
-    else if (reason) detail = ` [${reason}]`;
-  } catch {
-    // Non-JSON error response; fall back to status code only.
-  }
   throw new Error(
-    `${i18next.t(
+    i18next.t(
       "googleDrive.requestFailed",
-      "Google Drive không thể hoàn tất yêu cầu ({{status}}). Kiểm tra quyền truy cập và thử lại.",
-      { status: response.status },
-    )}${detail}`,
+      "Có lỗi xảy ra. Vui lòng thử lại.",
+    ),
   );
 }
 

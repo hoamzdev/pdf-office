@@ -69,8 +69,9 @@ public class EmailOtpService {
 
         JavaMailSender sender = mailSenderProvider.getIfAvailable();
         if (sender == null || mailHost.isEmpty()) {
+            log.error("SMTP is not configured (MAIL_HOST / MAIL_USERNAME / MAIL_PASSWORD missing)");
             throw new AuthException(HttpStatus.SERVICE_UNAVAILABLE, "mail_not_configured",
-                    "Server chưa cấu hình SMTP gửi email (MAIL_HOST / MAIL_USERNAME / MAIL_PASSWORD).");
+                    "Có lỗi xảy ra. Vui lòng thử lại sau.");
         }
 
         String code = String.format("%06d", random.nextInt(1_000_000));
@@ -142,7 +143,7 @@ public class EmailOtpService {
         } catch (Exception ex) {
             log.error("Failed to send OTP email to {}", toEmail, ex);
             throw new AuthException(HttpStatus.BAD_GATEWAY, "mail_send_failed",
-                    "Không gửi được email OTP. Kiểm tra lại cấu hình SMTP trên server.");
+                    "Có lỗi xảy ra. Vui lòng thử lại sau.");
         }
     }
 

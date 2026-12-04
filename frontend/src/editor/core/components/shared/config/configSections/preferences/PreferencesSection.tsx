@@ -1,10 +1,8 @@
 import { type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { SettingsCard } from "@editor/components/shared/config/SettingsCard";
-import { useAppConfig } from "@editor/contexts/AppConfigContext";
 import { AdminSetupBanner } from "@editor/components/shared/config/configSections/preferences/AdminSetupBanner";
 import { AppearanceCard } from "@editor/components/shared/config/configSections/preferences/AppearanceCard";
-import { SoftwareUpdatesCard } from "@editor/components/shared/config/configSections/preferences/SoftwareUpdatesCard";
 import { HotkeysCard } from "@editor/components/shared/config/configSections/preferences/HotkeysCard";
 import type {
   DesktopInstall,
@@ -45,19 +43,10 @@ function focusIsHotkeys(): boolean {
  */
 export default function PreferencesSection({
   hideAdminBanner = false,
-  hideUpdateSection = false,
-  desktopInstall,
-  desktopUpdateMode,
   accountSlot,
 }: PreferencesSectionProps) {
   const { t } = useTranslation();
-  const { config } = useAppConfig();
   const startHotkeysOpen = focusIsHotkeys();
-
-  // Same condition the standalone section used: a version to report, or the
-  // desktop updater. Not mounting the card is what skips the update check.
-  const showUpdates =
-    !hideUpdateSection && Boolean(config?.appVersion || desktopInstall);
 
   return (
     <div className="settings-section-container">
@@ -72,18 +61,6 @@ export default function PreferencesSection({
         >
           <AppearanceCard />
         </SettingsCard>
-
-        {showUpdates && (
-          <SettingsCard
-            id="softwareUpdates"
-            title={t("settings.general.updates.title", "Software Updates")}
-          >
-            <SoftwareUpdatesCard
-              desktopInstall={desktopInstall}
-              desktopUpdateMode={desktopUpdateMode}
-            />
-          </SettingsCard>
-        )}
 
         <SettingsCard
           id="hotkeys"

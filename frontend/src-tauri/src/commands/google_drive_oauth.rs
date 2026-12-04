@@ -29,12 +29,6 @@ struct TokenResponse {
     scope: Option<String>,
 }
 
-#[derive(Deserialize)]
-struct TokenErrorResponse {
-    error: Option<String>,
-    error_description: Option<String>,
-}
-
 fn random_string() -> String {
     rand::rng()
         .sample_iter(Alphanumeric)
@@ -238,22 +232,9 @@ pub async fn authorize(
         .map_err(|_| "Không kết nối được Google để hoàn tất đăng nhập.")?;
     if !response.status().is_success() {
         let status = response.status().as_u16();
-        let detail = response
-            .json::<TokenErrorResponse>()
-            .await
-            .ok()
-            .and_then(|err| match (err.error, err.error_description) {
-                (Some(code), Some(desc)) => Some(format!("{code}: {desc}")),
-                (Some(code), None) => Some(code),
-                (None, Some(desc)) => Some(desc),
-                (None, None) => None,
-            });
-        return Err(match detail {
-            Some(detail) => format!("Google từ chối hoàn tất đăng nhập ({status} — {detail})."),
-            None => format!(
-                "Google từ chối hoàn tất đăng nhập ({status}). Kiểm tra Client ID và Client Secret loại Desktop app rồi thử lại."
-            ),
-        });
+        let detail = response.text().await.unwrap_or_default();
+        log::error!("Google Drive token exchange failed ({status}): {detail}");
+        return Err("Có lỗi xảy ra khi kết nối Google Drive. Vui lòng thử lại.".into());
     }
     let token: TokenResponse = response
         .json()
@@ -312,20 +293,9 @@ pub async fn refresh_access_token(
         .map_err(|_| "Không kết nối được Google để làm mới phiên đăng nhập.")?;
     if !response.status().is_success() {
         let status = response.status().as_u16();
-        let detail = response
-            .json::<TokenErrorResponse>()
-            .await
-            .ok()
-            .and_then(|err| match (err.error, err.error_description) {
-                (Some(code), Some(desc)) => Some(format!("{code}: {desc}")),
-                (Some(code), None) => Some(code),
-                (None, Some(desc)) => Some(desc),
-                (None, None) => None,
-            });
-        return Err(match detail {
-            Some(detail) => format!("Không làm mới được phiên Google Drive ({status} — {detail})."),
-            None => format!("Không làm mới được phiên Google Drive ({status})."),
-        });
+        let detail = response.text().await.unwrap_or_default();
+        log::error!("Google Drive token refresh failed ({status}): {detail}");
+        return Err("Phiên Google Drive đã hết hạn. Vui lòng đăng nhập lại.".into());
     }
     let token: TokenResponse = response
         .json()

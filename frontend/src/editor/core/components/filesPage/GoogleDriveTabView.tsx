@@ -110,14 +110,8 @@ export function GoogleDriveTabView({
         );
         setNextPageToken(result.nextPageToken);
       } catch (err) {
-        const message =
-          err instanceof Error
-            ? err.message
-            : t(
-                "googleDrive.failed",
-                "Không thể hoàn tất thao tác Google Drive.",
-              );
-        setError(message);
+        console.error("[GoogleDriveTabView] loadFolder failed:", err);
+        setError(t("common.genericError", "Có lỗi xảy ra. Vui lòng thử lại."));
         if (!isGoogleDriveConnected()) setConnected(false);
       } finally {
         setLoading(false);
@@ -150,9 +144,10 @@ export function GoogleDriveTabView({
       setSearchInput("");
       setActiveSearch("");
     } catch (err) {
+      console.error("[GoogleDriveTabView] action failed:", err);
       alert({
         title: "Google Drive",
-        body: err instanceof Error ? err.message : String(err),
+        body: t("common.genericError", "Có lỗi xảy ra. Vui lòng thử lại."),
         alertType: "error",
         privateBody: true,
       });
@@ -197,9 +192,10 @@ export function GoogleDriveTabView({
         });
       }
     } catch (err) {
+      console.error("[GoogleDriveTabView] action failed:", err);
       alert({
         title: "Google Drive",
-        body: err instanceof Error ? err.message : String(err),
+        body: t("common.genericError", "Có lỗi xảy ra. Vui lòng thử lại."),
         alertType: "error",
         privateBody: true,
       });
@@ -230,9 +226,10 @@ export function GoogleDriveTabView({
       });
       await loadFolder(currentFolder.id, activeSearch);
     } catch (err) {
+      console.error("[GoogleDriveTabView] action failed:", err);
       alert({
         title: "Google Drive",
-        body: err instanceof Error ? err.message : String(err),
+        body: t("common.genericError", "Có lỗi xảy ra. Vui lòng thử lại."),
         alertType: "error",
         privateBody: true,
       });

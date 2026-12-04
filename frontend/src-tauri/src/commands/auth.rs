@@ -740,7 +740,10 @@ pub async fn send_register_otp(
         .danger_accept_invalid_certs(true)
         .timeout(std::time::Duration::from_secs(30))
         .build()
-        .map_err(|e| format!("Failed to create HTTP client: {}", e))?;
+        .map_err(|e| {
+            log::error!("Failed to create HTTP client for OTP: {}", e);
+            "Có lỗi xảy ra. Vui lòng thử lại sau.".to_string()
+        })?;
 
     let base_url = server_url.trim_end_matches('/');
     let otp_url = format!("{}/api/v1/auth/register/otp", base_url);
@@ -750,21 +753,31 @@ pub async fn send_register_otp(
         .json(&serde_json::json!({ "email": email.trim() }))
         .send()
         .await
-        .map_err(|e| format!("Không kết nối được tới server: {}", e))?;
+        .map_err(|e| {
+            log::error!("Send OTP network error: {}", e);
+            "Có lỗi xảy ra. Vui lòng thử lại sau.".to_string()
+        })?;
 
     let status = response.status();
     if !status.is_success() {
         let error_text = response.text().await.unwrap_or_default();
+        log::error!("Send OTP failed ({}): {}", status, error_text);
+        if status.is_server_error() {
+            return Err("Có lỗi xảy ra. Vui lòng thử lại sau.".to_string());
+        }
         return Err(extract_backend_error_message(
             &error_text,
-            format!("Không gửi được mã OTP ({}).", status.as_u16()),
+            "Có lỗi xảy ra. Vui lòng thử lại sau.".to_string(),
         ));
     }
 
     response
         .json::<OtpSendResponse>()
         .await
-        .map_err(|e| format!("Phản hồi gửi OTP không hợp lệ: {}", e))
+        .map_err(|e| {
+            log::error!("Invalid OTP response JSON: {}", e);
+            "Có lỗi xảy ra. Vui lòng thử lại sau.".to_string()
+        })
 }
 
 #[tauri::command]
@@ -779,7 +792,10 @@ pub async fn register(
         .danger_accept_invalid_certs(true)
         .timeout(std::time::Duration::from_secs(30))
         .build()
-        .map_err(|e| format!("Failed to create HTTP client: {}", e))?;
+        .map_err(|e| {
+            log::error!("Failed to create HTTP client for register: {}", e);
+            "Có lỗi xảy ra. Vui lòng thử lại sau.".to_string()
+        })?;
 
     let base_url = server_url.trim_end_matches('/');
     let csrf_url = format!("{}/api/v1/auth/csrf", base_url);
@@ -837,21 +853,31 @@ pub async fn register(
     let response = req
         .send()
         .await
-        .map_err(|e| format!("Không kết nối được tới server: {}", e))?;
+        .map_err(|e| {
+            log::error!("Register network error: {}", e);
+            "Có lỗi xảy ra. Vui lòng thử lại sau.".to_string()
+        })?;
 
     let status = response.status();
     if !status.is_success() {
         let error_text = response.text().await.unwrap_or_default();
+        log::error!("Register failed ({}): {}", status, error_text);
+        if status.is_server_error() {
+            return Err("Có lỗi xảy ra. Vui lòng thử lại sau.".to_string());
+        }
         return Err(extract_backend_error_message(
             &error_text,
-            format!("Đăng ký thất bại ({}).", status.as_u16()),
+            "Có lỗi xảy ra. Vui lòng thử lại sau.".to_string(),
         ));
     }
 
     let reg_response: SpringBootLoginResponse = response
         .json()
         .await
-        .map_err(|e| format!("Phản hồi đăng ký không hợp lệ: {}", e))?;
+        .map_err(|e| {
+            log::error!("Invalid register response JSON: {}", e);
+            "Có lỗi xảy ra. Vui lòng thử lại sau.".to_string()
+        })?;
 
     Ok(LoginResponse {
         token: reg_response.session.access_token,

@@ -66,7 +66,8 @@ export function useLibraryFiles({
     if (
       currentTab === "recent" ||
       currentTab === "shared" ||
-      currentTab === "sharedByMe"
+      currentTab === "sharedByMe" ||
+      currentTab === "googleDrive"
     ) {
       return [];
     }
@@ -124,6 +125,9 @@ export function useLibraryFiles({
             f.remoteOwnedByCurrentUser !== false &&
             (f.remoteHasShareLinks === true || f.remoteHasUserShares === true),
         );
+      case "googleDrive":
+      default:
+        return [];
     }
   }, [
     allFiles,
