@@ -23,6 +23,7 @@ beforeEach(async () => {
     "VITE_GOOGLE_DRIVE_DESKTOP_CLIENT_ID",
     "desktop.apps.googleusercontent.com",
   );
+  vi.stubEnv("VITE_GOOGLE_DRIVE_DESKTOP_CLIENT_SECRET", "desktop-secret");
   mocks.invoke.mockResolvedValue({
     accessToken: "native-token",
     expiresIn: 3600,
@@ -42,6 +43,12 @@ describe("desktop Google Drive", () => {
     vi.stubEnv("VITE_GOOGLE_DRIVE_DESKTOP_CLIENT_ID", " ");
     expect(drive.googleDriveConfigured()).toBe(false);
     await expect(drive.prepareGoogleDrive()).rejects.toThrow("desktop");
+    vi.stubEnv(
+      "VITE_GOOGLE_DRIVE_DESKTOP_CLIENT_ID",
+      "desktop.apps.googleusercontent.com",
+    );
+    vi.stubEnv("VITE_GOOGLE_DRIVE_DESKTOP_CLIENT_SECRET", " ");
+    expect(drive.googleDriveConfigured()).toBe(false);
   });
 
   it("reuses the native session for saves", async () => {
@@ -50,6 +57,7 @@ describe("desktop Google Drive", () => {
     expect(mocks.invoke).toHaveBeenCalledTimes(1);
     expect(mocks.invoke).toHaveBeenCalledWith("google_drive_authorize", {
       clientId: "desktop.apps.googleusercontent.com",
+      clientSecret: "desktop-secret",
       pickFiles: false,
       foldersOnly: false,
     });

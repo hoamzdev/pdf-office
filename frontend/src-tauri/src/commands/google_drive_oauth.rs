@@ -25,6 +25,12 @@ struct TokenResponse {
     scope: Option<String>,
 }
 
+#[derive(Deserialize)]
+struct TokenErrorResponse {
+    error: Option<String>,
+    error_description: Option<String>,
+}
+
 fn random_string() -> String {
     rand::rng()
         .sample_iter(Alphanumeric)
@@ -118,6 +124,7 @@ fn browser_response(message: &str, status: u16) -> Response<std::io::Cursor<Vec<
 
 pub async fn authorize(
     client_id: String,
+    client_secret: Option<String>,
     pick_files: bool,
     folders_only: bool,
     open_browser: impl FnOnce(&str) -> Result<(), String>,
@@ -200,20 +207,44 @@ pub async fn authorize(
         .redirect(reqwest::redirect::Policy::none())
         .build()
         .map_err(|_| "Không tạo được kết nối Google.")?;
+    let mut token_form = vec![
+        ("client_id", client_id.as_str()),
+        ("code", code.as_str()),
+        ("code_verifier", verifier.as_str()),
+        ("grant_type", "authorization_code"),
+        ("redirect_uri", redirect.as_str()),
+    ];
+    if let Some(secret) = client_secret
+        .as_deref()
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+    {
+        token_form.push(("client_secret", secret));
+    }
     let response = client
         .post("https://oauth2.googleapis.com/token")
-        .form(&[
-            ("client_id", client_id.as_str()),
-            ("code", code.as_str()),
-            ("code_verifier", verifier.as_str()),
-            ("grant_type", "authorization_code"),
-            ("redirect_uri", redirect.as_str()),
-        ])
+        .form(&token_form)
         .send()
         .await
         .map_err(|_| "Không kết nối được Google để hoàn tất đăng nhập.")?;
     if !response.status().is_success() {
-        return Err(format!("Google từ chối hoàn tất đăng nhập ({}). Kiểm tra Client ID loại Desktop app rồi thử lại.", response.status().as_u16()));
+        let status = response.status().as_u16();
+        let detail = response
+            .json::<TokenErrorResponse>()
+            .await
+            .ok()
+            .and_then(|err| match (err.error, err.error_description) {
+                (Some(code), Some(desc)) => Some(format!("{code}: {desc}")),
+                (Some(code), None) => Some(code),
+                (None, Some(desc)) => Some(desc),
+                (None, None) => None,
+            });
+        return Err(match detail {
+            Some(detail) => format!("Google từ chối hoàn tất đăng nhập ({status} — {detail})."),
+            None => format!(
+                "Google từ chối hoàn tất đăng nhập ({status}). Kiểm tra Client ID và Client Secret loại Desktop app rồi thử lại."
+            ),
+        });
     }
     let token: TokenResponse = response
         .json()
@@ -305,6 +336,7 @@ mod tests {
         let runtime = tokio::runtime::Runtime::new().unwrap();
         let result = runtime.block_on(authorize(
             "test.apps.googleusercontent.com".into(),
+            Some("test-secret".into()),
             true,
             false,
             |auth_url| {

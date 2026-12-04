@@ -15,7 +15,10 @@ let session: { accessToken: string; expiresAt: number } | undefined;
 export const googleDriveNeedsBrowserPreparation = false;
 
 export function googleDriveConfigured(): boolean {
-  return Boolean(import.meta.env.VITE_GOOGLE_DRIVE_DESKTOP_CLIENT_ID?.trim());
+  return Boolean(
+    import.meta.env.VITE_GOOGLE_DRIVE_DESKTOP_CLIENT_ID?.trim() &&
+    import.meta.env.VITE_GOOGLE_DRIVE_DESKTOP_CLIENT_SECRET?.trim(),
+  );
 }
 
 export function googleDriveSupported(): boolean {
@@ -36,6 +39,7 @@ async function authenticate(
   await prepareGoogleDrive();
   const result = await invoke<NativeDriveResult>("google_drive_authorize", {
     clientId: import.meta.env.VITE_GOOGLE_DRIVE_DESKTOP_CLIENT_ID.trim(),
+    clientSecret: import.meta.env.VITE_GOOGLE_DRIVE_DESKTOP_CLIENT_SECRET?.trim(),
     pickFiles,
     foldersOnly,
   });

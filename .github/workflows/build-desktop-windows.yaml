@@ -26,6 +26,7 @@ jobs:
     env:
       BACKEND_URL_INPUT: ${{ inputs.backend_url || 'http://localhost:8081' }}
       GOOGLE_DRIVE_DESKTOP_CLIENT_ID: ${{ secrets.VITE_GOOGLE_DRIVE_DESKTOP_CLIENT_ID || vars.VITE_GOOGLE_DRIVE_DESKTOP_CLIENT_ID || '' }}
+      GOOGLE_DRIVE_DESKTOP_CLIENT_SECRET: ${{ secrets.VITE_GOOGLE_DRIVE_DESKTOP_CLIENT_SECRET || '' }}
 
     steps:
       - name: Checkout repository
@@ -59,6 +60,12 @@ jobs:
             echo "Google Drive Desktop Client ID: configured"
           else
             echo "Google Drive Desktop Client ID: not set"
+          fi
+          if [ -n "${GOOGLE_DRIVE_DESKTOP_CLIENT_SECRET}" ]; then
+            echo "VITE_GOOGLE_DRIVE_DESKTOP_CLIENT_SECRET=${GOOGLE_DRIVE_DESKTOP_CLIENT_SECRET}" >> .env.desktop.local
+            echo "Google Drive Desktop Client Secret: configured"
+          else
+            echo "Google Drive Desktop Client Secret: not set"
           fi
 
       - name: Build Tauri Windows installer (.exe / .msi)

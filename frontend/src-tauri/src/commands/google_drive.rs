@@ -9,6 +9,7 @@ pub async fn google_drive_authorize(
     window: tauri::WebviewWindow,
     state: State<'_, AppConnectionState>,
     client_id: String,
+    client_secret: Option<String>,
     pick_files: bool,
     folders_only: bool,
 ) -> Result<GoogleDriveResult, String> {
@@ -18,10 +19,17 @@ pub async fn google_drive_authorize(
     {
         return Err("Chế độ chỉ xử lý trên thiết bị không cho phép kết nối Google Drive.".into());
     }
-    let result = google_drive_oauth::authorize(client_id, pick_files, folders_only, |url| {
-        tauri_plugin_opener::open_url(url, None::<&str>)
-            .map_err(|_| "Không mở được trình duyệt. Hãy kiểm tra trình duyệt mặc định.".into())
-    })
+    let result = google_drive_oauth::authorize(
+        client_id,
+        client_secret,
+        pick_files,
+        folders_only,
+        |url| {
+            tauri_plugin_opener::open_url(url, None::<&str>).map_err(|_| {
+                "Không mở được trình duyệt. Hãy kiểm tra trình duyệt mặc định.".into()
+            })
+        },
+    )
     .await;
     let _ = window.set_focus();
     result
