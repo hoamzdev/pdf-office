@@ -7,7 +7,9 @@ use std::time::{Duration, Instant};
 use tiny_http::{Header, Response, Server, StatusCode};
 use url::Url;
 
-const SCOPE: &str = "https://www.googleapis.com/auth/drive.file";
+const DRIVE_FILE_SCOPE: &str = "https://www.googleapis.com/auth/drive.file";
+const DRIVE_SCOPES: &str =
+    "https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/drive.file";
 const CALLBACK_PATH: &str = "/google-drive/callback";
 
 #[derive(Serialize)]
@@ -15,6 +17,7 @@ const CALLBACK_PATH: &str = "/google-drive/callback";
 pub struct GoogleDriveResult {
     access_token: String,
     expires_in: u64,
+    refresh_token: Option<String>,
     picked_file_ids: Vec<String>,
 }
 
@@ -22,6 +25,7 @@ pub struct GoogleDriveResult {
 struct TokenResponse {
     access_token: String,
     expires_in: u64,
+    refresh_token: Option<String>,
     scope: Option<String>,
 }
 
@@ -53,18 +57,23 @@ fn authorization_url(
 ) -> Url {
     let mut url =
         Url::parse("https://accounts.google.com/o/oauth2/v2/auth").expect("constant Google URL");
+    let scope = if pick_files {
+        DRIVE_FILE_SCOPE
+    } else {
+        DRIVE_SCOPES
+    };
     {
         let mut query = url.query_pairs_mut();
         query.extend_pairs([
             ("client_id", client_id),
             ("redirect_uri", redirect),
             ("response_type", "code"),
-            ("scope", SCOPE),
+            ("scope", scope),
             ("state", state),
             ("code_challenge", &code_challenge(verifier)),
             ("code_challenge_method", "S256"),
             ("prompt", "consent select_account"),
-            ("access_type", "online"),
+            ("access_type", if pick_files { "online" } else { "offline" }),
         ]);
         if pick_files {
             query.append_pair("trigger_onepick", "true");
@@ -251,17 +260,85 @@ pub async fn authorize(
         .await
         .map_err(|_| "Kết quả đăng nhập Google không hợp lệ.")?;
     if token.access_token.is_empty()
-        || token
-            .scope
-            .as_ref()
-            .is_some_and(|scope| !scope.split_whitespace().any(|value| value == SCOPE))
+        || token.scope.as_ref().is_some_and(|scope| {
+            !scope
+                .split_whitespace()
+                .any(|value| value == DRIVE_FILE_SCOPE)
+        })
     {
         return Err("Bạn chưa cấp quyền Google Drive cho HVH PDF.".into());
     }
     Ok(GoogleDriveResult {
         access_token: token.access_token,
         expires_in: token.expires_in,
+        refresh_token: token.refresh_token,
         picked_file_ids,
+    })
+}
+
+pub async fn refresh_access_token(
+    client_id: String,
+    client_secret: Option<String>,
+    refresh_token: String,
+) -> Result<GoogleDriveResult, String> {
+    if client_id.trim().is_empty() || !client_id.ends_with(".apps.googleusercontent.com") {
+        return Err("OAuth Client ID cho desktop chưa hợp lệ.".into());
+    }
+    if refresh_token.trim().is_empty() {
+        return Err("Phiên Google Drive đã hết hạn. Vui lòng đăng nhập lại.".into());
+    }
+    let client = reqwest::Client::builder()
+        .timeout(Duration::from_secs(30))
+        .redirect(reqwest::redirect::Policy::none())
+        .build()
+        .map_err(|_| "Không tạo được kết nối Google.")?;
+    let mut token_form = vec![
+        ("client_id", client_id.as_str()),
+        ("refresh_token", refresh_token.as_str()),
+        ("grant_type", "refresh_token"),
+    ];
+    if let Some(secret) = client_secret
+        .as_deref()
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+    {
+        token_form.push(("client_secret", secret));
+    }
+    let response = client
+        .post("https://oauth2.googleapis.com/token")
+        .form(&token_form)
+        .send()
+        .await
+        .map_err(|_| "Không kết nối được Google để làm mới phiên đăng nhập.")?;
+    if !response.status().is_success() {
+        let status = response.status().as_u16();
+        let detail = response
+            .json::<TokenErrorResponse>()
+            .await
+            .ok()
+            .and_then(|err| match (err.error, err.error_description) {
+                (Some(code), Some(desc)) => Some(format!("{code}: {desc}")),
+                (Some(code), None) => Some(code),
+                (None, Some(desc)) => Some(desc),
+                (None, None) => None,
+            });
+        return Err(match detail {
+            Some(detail) => format!("Không làm mới được phiên Google Drive ({status} — {detail})."),
+            None => format!("Không làm mới được phiên Google Drive ({status})."),
+        });
+    }
+    let token: TokenResponse = response
+        .json()
+        .await
+        .map_err(|_| "Kết quả làm mới phiên Google không hợp lệ.")?;
+    if token.access_token.is_empty() {
+        return Err("Phiên Google Drive không hợp lệ. Vui lòng đăng nhập lại.".into());
+    }
+    Ok(GoogleDriveResult {
+        access_token: token.access_token,
+        expires_in: token.expires_in,
+        refresh_token: token.refresh_token.or(Some(refresh_token)),
+        picked_file_ids: Vec::new(),
     })
 }
 
@@ -292,7 +369,7 @@ mod tests {
         assert_eq!(params["allow_folder_selection"], "true");
         assert_eq!(params["allow_multiple"], "false");
         assert_eq!(params["code_challenge_method"], "S256");
-        assert_eq!(params["scope"], SCOPE);
+        assert_eq!(params["scope"], DRIVE_FILE_SCOPE);
         assert!(!params.contains_key("client_secret"));
     }
 

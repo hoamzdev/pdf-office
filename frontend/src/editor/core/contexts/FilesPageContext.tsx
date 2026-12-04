@@ -59,7 +59,13 @@ export type FilesPageOriginFilter =
   | "cloud"
   | "shared-with-me";
 
-export type FilesPageTab = "all" | "cloud" | "recent" | "shared" | "sharedByMe";
+export type FilesPageTab =
+  | "all"
+  | "cloud"
+  | "recent"
+  | "shared"
+  | "sharedByMe"
+  | "googleDrive";
 
 export interface FolderNameDialogState {
   mode: "new" | "rename" | null;

@@ -34,3 +34,20 @@ pub async fn google_drive_authorize(
     let _ = window.set_focus();
     result
 }
+
+#[tauri::command]
+pub async fn google_drive_refresh(
+    app_handle: AppHandle,
+    state: State<'_, AppConnectionState>,
+    client_id: String,
+    client_secret: Option<String>,
+    refresh_token: String,
+) -> Result<GoogleDriveResult, String> {
+    if super::connection::get_connection_config(app_handle, state)
+        .await?
+        .local_processing_only
+    {
+        return Err("Chế độ chỉ xử lý trên thiết bị không cho phép kết nối Google Drive.".into());
+    }
+    google_drive_oauth::refresh_access_token(client_id, client_secret, refresh_token).await
+}

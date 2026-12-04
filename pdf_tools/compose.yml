@@ -42,6 +42,11 @@ services:
       LIBREOFFICE_PROCESS_TIMEOUT: ${LIBREOFFICE_PROCESS_TIMEOUT:-90s}
       LIBREOFFICE_ACQUIRE_TIMEOUT: ${LIBREOFFICE_ACQUIRE_TIMEOUT:-30s}
       PDF_TEMP_DIRECTORY: /tmp/pdf-tools
+      MAIL_HOST: ${MAIL_HOST:-}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-}
     depends_on:
       mysql:
         condition: service_healthy

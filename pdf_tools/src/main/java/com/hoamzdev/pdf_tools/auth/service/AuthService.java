@@ -28,24 +28,30 @@ public class AuthService {
     private final OAuthIdentityRepository identities;
     private final AuthSessionService sessions;
     private final PasswordEncoder passwords;
+    private final EmailOtpService emailOtpService;
     private final String dummyHash;
 
     public AuthService(UserRepository users, OAuthIdentityRepository identities,
-            AuthSessionService sessions, PasswordEncoder passwords) {
+            AuthSessionService sessions, PasswordEncoder passwords, EmailOtpService emailOtpService) {
         this.users = users;
         this.identities = identities;
         this.sessions = sessions;
         this.passwords = passwords;
+        this.emailOtpService = emailOtpService;
         dummyHash = passwords.encode(UUID.randomUUID().toString());
     }
 
     @Transactional
     public TokenGrant register(RegisterRequest request) {
         validateNewPassword(request.password());
-        String username = request.username().trim();
         String email = request.email().trim().toLowerCase(Locale.ROOT);
-        if (users.existsByUsernameIgnoreCase(username) || users.existsByEmailIgnoreCase(email)) {
-            throw new AuthException(HttpStatus.CONFLICT, "account_exists", "Username or email is already registered.");
+        if (users.existsByEmailIgnoreCase(email)) {
+            throw new AuthException(HttpStatus.CONFLICT, "account_exists", "Email này đã được đăng ký tài khoản.");
+        }
+        emailOtpService.verifyAndConsume(email, request.otpCode());
+        String username = resolveRegistrationUsername(request.username(), email);
+        if (users.existsByUsernameIgnoreCase(username)) {
+            throw new AuthException(HttpStatus.CONFLICT, "account_exists", "Tên đăng nhập đã được sử dụng.");
         }
         User user = users.saveAndFlush(new User(username, email, passwords.encode(request.password())));
         return sessions.create(user, AuthenticationType.WEB);
@@ -151,9 +157,35 @@ public class AuthService {
         }
     }
 
+    private String resolveRegistrationUsername(String requestedUsername, String email) {
+        if (requestedUsername != null && !requestedUsername.isBlank()) {
+            String trimmed = requestedUsername.trim();
+            if (!trimmed.matches("[A-Za-z0-9][A-Za-z0-9_.-]{2,63}")) {
+                throw new AuthException(HttpStatus.BAD_REQUEST, "invalid_username",
+                        "Tên đăng nhập phải dài 3-64 ký tự (chữ, số, dấu chấm, gạch dưới hoặc gạch ngang).");
+            }
+            return trimmed;
+        }
+        String prefix = email.contains("@") ? email.substring(0, email.indexOf('@')) : email;
+        String sanitized = prefix.replaceAll("[^A-Za-z0-9_.-]", "");
+        if (sanitized.length() < 3 || !Character.isLetterOrDigit(sanitized.charAt(0))) {
+            sanitized = "user_" + sanitized;
+        }
+        if (sanitized.length() > 54) {
+            sanitized = sanitized.substring(0, 54);
+        }
+        String candidate = sanitized;
+        int suffix = 1;
+        while (users.existsByUsernameIgnoreCase(candidate)) {
+            candidate = sanitized + "_" + suffix++;
+        }
+        return candidate;
+    }
+
     private static void validateNewPassword(String password) {
-        if (password == null || password.length() < 8 || password.getBytes(StandardCharsets.UTF_8).length > 72) {
-            throw new AuthException(HttpStatus.BAD_REQUEST, "invalid_password", "Password must have at least 8 characters and at most 72 UTF-8 bytes.");
+        if (password == null || password.length() <= 6 || password.getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new AuthException(HttpStatus.BAD_REQUEST, "invalid_password",
+                    "Mật khẩu phải dài hơn 6 ký tự (tối thiểu 7 ký tự, tối đa 72 byte).");
         }
     }
 

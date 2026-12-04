@@ -37,7 +37,7 @@ class AuthServiceGoogleProfileTests {
         users = mock(UserRepository.class);
         identities = mock(OAuthIdentityRepository.class);
         sessions = mock(AuthSessionService.class);
-        authService = new AuthService(users, identities, sessions, new BCryptPasswordEncoder(4));
+        authService = new AuthService(users, identities, sessions, new BCryptPasswordEncoder(4), mock(EmailOtpService.class));
     }
 
     @Test

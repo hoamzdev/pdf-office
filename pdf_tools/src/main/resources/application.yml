@@ -34,6 +34,21 @@ spring:
   mvc:
     problemdetails:
       enabled: true
+  mail:
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+          connectiontimeout: 10000
+          timeout: 10000
+          writetimeout: 10000
 
 server:
   port: ${SERVER_PORT:8080}
@@ -64,6 +79,8 @@ app:
   auth:
     cookies:
       secure: ${AUTH_COOKIE_SECURE:false}
+  mail:
+    from: ${MAIL_FROM:${MAIL_USERNAME:}}
     google:
       # OAuth2 registration uses explicit Google metadata, without discovery at startup.
       client-id: ${GOOGLE_CLIENT_ID:}

@@ -108,6 +108,43 @@ export const SetupWizard: React.FC<SetupWizardProps> = ({
     setActiveStep(SetupStep.SelfHostedLogin);
   };
 
+  const handleSendRegisterOtp = async (email: string) => {
+    if (!serverConfig) {
+      throw new Error(t("setup.error.noServer", "Chưa cấu hình máy chủ."));
+    }
+    return authService.sendRegistrationOtp(serverConfig.url, email);
+  };
+
+  const handleSelfHostedRegister = async (
+    email: string,
+    password: string,
+    otpCode: string,
+  ) => {
+    if (!serverConfig) {
+      setError(t("setup.error.noServer", "Chưa cấu hình máy chủ."));
+      return;
+    }
+
+    try {
+      setLoading(true);
+      setError(null);
+      await authService.register(serverConfig.url, email, password, otpCode);
+      await connectionModeService.switchToSelfHosted(serverConfig);
+      onComplete();
+    } catch (err) {
+      console.error("[SetupWizard] Self-hosted registration failed:", err);
+      const message =
+        err instanceof Error
+          ? err.message
+          : typeof err === "string"
+            ? err
+            : t("setup.error.registerFailed", "Đăng ký thất bại.");
+      setError(message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleSelfHostedLogin = async (username: string, password: string) => {
     console.log("[SetupWizard] 🔐 Starting self-hosted login");
     console.log(`[SetupWizard] Server: ${serverConfig?.url}`);
@@ -479,6 +516,8 @@ export const SetupWizard: React.FC<SetupWizardProps> = ({
               enabledOAuthProviders={serverConfig?.enabledOAuthProviders}
               loginMethod={serverConfig?.loginMethod}
               onLogin={handleSelfHostedLogin}
+              onRegister={handleSelfHostedRegister}
+              onSendRegisterOtp={handleSendRegisterOtp}
               onOAuthSuccess={handleSelfHostedOAuthSuccess}
               mfaCode={selfHostedMfaCode}
               setMfaCode={setSelfHostedMfaCode}

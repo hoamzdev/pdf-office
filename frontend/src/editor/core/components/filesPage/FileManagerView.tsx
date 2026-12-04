@@ -38,7 +38,8 @@ import { useFolderFileStates } from "@editor/components/filesPage/useFolderFileS
 import { useDiskFolder } from "@editor/components/filesPage/useDiskFolder";
 import { LibraryToolbar } from "@editor/components/filesPage/LibraryToolbar";
 import { LibraryTabs } from "@editor/components/filesPage/LibraryTabs";
-import { GoogleDriveLibraryButton } from "@editor/components/filesPage/GoogleDriveLibraryButton";
+import { GoogleDriveTabView } from "@editor/components/filesPage/GoogleDriveTabView";
+import { googleDriveSupported } from "@editor/services/googleDriveService";
 import { useLibraryScrollPosition } from "@editor/components/filesPage/useLibraryScrollPosition";
 
 import { FileId } from "@editor/types/file";
@@ -245,7 +246,7 @@ export default function FileManagerView() {
       !sharingEnabled &&
       (currentTab === "shared" || currentTab === "sharedByMe")
     ) {
-      setCurrentTab("all");
+      setCurrentTab("recent");
     }
   }, [sharingEnabled, currentTab, setCurrentTab]);
 
@@ -1163,13 +1164,16 @@ export default function FileManagerView() {
           <LibraryTabs
             currentTab={currentTab}
             sharingEnabled={sharingEnabled}
+            googleDriveEnabled={googleDriveSupported()}
             onChange={setCurrentTab}
             onOpenRoot={() => openFolder(ROOT_FOLDER_ID)}
             rootDropHandlers={folderDropHandlers(ROOT_FOLDER_ID)}
             breadcrumbs={<Breadcrumbs />}
-            actions={
-              <GoogleDriveLibraryButton
-                selectedFiles={selectedFiles.map((id) => fileMap.get(id)!)}
+          />
+
+          {currentTab === "googleDrive" ? (
+            <div className="files-page-content">
+              <GoogleDriveTabView
                 onImport={handleNativeUpload}
                 onOpen={async (files) => {
                   clearFilesPageReturnRoute();
@@ -1178,10 +1182,10 @@ export default function FileManagerView() {
                   navigate("/");
                 }}
               />
-            }
-          />
-
-          <div className="files-page-toolbar">
+            </div>
+          ) : (
+            <>
+              <div className="files-page-toolbar">
             <FilesToolbarCount
               totalCount={totalCount}
               selectedCount={selectedFiles.length}
@@ -1412,6 +1416,8 @@ export default function FileManagerView() {
               </div>
             )}
           </div>
+            </>
+          )}
         </main>
 
         {selectedFiles.length > 0 && !isCompactDetailsViewport && (

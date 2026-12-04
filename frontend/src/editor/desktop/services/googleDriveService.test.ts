@@ -4,6 +4,7 @@ const mocks = vi.hoisted(() => ({
   invoke: vi.fn(),
   fetch: vi.fn(),
   download: vi.fn(),
+  list: vi.fn(),
   upload: vi.fn(),
 }));
 vi.mock("@tauri-apps/api/core", () => ({ invoke: mocks.invoke }));
@@ -11,13 +12,16 @@ vi.mock("@editor/services/googleDriveTransport", () => ({
   googleDriveFetch: mocks.fetch,
 }));
 vi.mock("@editor-core/services/googleDriveService", () => ({
+  GOOGLE_DRIVE_FOLDER_MIME: "application/vnd.google-apps.folder",
   downloadGoogleDriveFile: mocks.download,
+  listGoogleDriveFiles: mocks.list,
   uploadGoogleDriveFile: mocks.upload,
 }));
 
 let drive: typeof import("@editor/services/googleDriveService");
 beforeEach(async () => {
   vi.resetModules();
+  localStorage.clear();
   for (const mock of Object.values(mocks)) mock.mockReset();
   vi.stubEnv(
     "VITE_GOOGLE_DRIVE_DESKTOP_CLIENT_ID",
@@ -96,12 +100,12 @@ describe("desktop Google Drive", () => {
     });
   });
 
-  it("reconnects after token expiry or a rejected transfer", async () => {
+  it("reconnects after a 401/expired transfer error", async () => {
     await drive.authorizeGoogleDrive();
-    mocks.upload.mockRejectedValueOnce(new Error("expired"));
+    mocks.upload.mockRejectedValueOnce(new Error("Phiên đã hết hạn (401)"));
     await expect(
       drive.uploadGoogleDriveFile(new File(["pdf"], "a.pdf"), "native-token"),
-    ).rejects.toThrow("expired");
+    ).rejects.toThrow("hết hạn");
     await drive.authorizeGoogleDrive();
     expect(mocks.invoke).toHaveBeenCalledTimes(2);
   });

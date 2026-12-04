@@ -249,6 +249,83 @@ export class AuthService {
     );
   }
 
+  async sendRegistrationOtp(
+    serverUrl: string,
+    email: string,
+  ): Promise<{
+    email: string;
+    expiresInSeconds: number;
+    resendCooldownSeconds: number;
+  }> {
+    await connectionModeService.assertSelfHostedAllowed(serverUrl);
+    try {
+      return await invoke<{
+        email: string;
+        expiresInSeconds: number;
+        resendCooldownSeconds: number;
+      }>("send_register_otp", {
+        serverUrl,
+        email: email.trim(),
+      });
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : typeof error === "string"
+            ? error
+            : "Không thể gửi mã OTP. Vui lòng thử lại.";
+      throw new Error(message, { cause: error });
+    }
+  }
+
+  async register(
+    serverUrl: string,
+    email: string,
+    password: string,
+    otpCode: string,
+    username?: string,
+  ): Promise<UserInfo> {
+    await connectionModeService.assertSelfHostedAllowed(serverUrl);
+    try {
+      const response = await invoke<LoginResponse>("register", {
+        serverUrl,
+        email: email.trim(),
+        password,
+        otpCode: otpCode.trim(),
+        username: username?.trim() || null,
+      });
+
+      const {
+        token,
+        username: returnedUsername,
+        email: returnedEmail,
+        refresh_token: refreshToken,
+      } = response;
+
+      await this.saveTokenEverywhere(token, refreshToken);
+      await invoke("save_user_info", {
+        username: returnedUsername || email.trim(),
+        email: returnedEmail || email.trim(),
+      });
+
+      const userInfo: UserInfo = {
+        username: returnedUsername || email.trim(),
+        email: returnedEmail || email.trim(),
+      };
+      this.setAuthStatus("authenticated", userInfo);
+      return userInfo;
+    } catch (error) {
+      this.setAuthStatus("unauthenticated", null);
+      const message =
+        error instanceof Error
+          ? error.message
+          : typeof error === "string"
+            ? error
+            : "Đăng ký thất bại. Vui lòng thử lại.";
+      throw new Error(message, { cause: error });
+    }
+  }
+
   async login(
     serverUrl: string,
     username: string,

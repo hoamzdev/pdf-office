@@ -5,12 +5,15 @@ import java.util.Map;
 import com.hoamzdev.pdf_tools.auth.dto.AuthDtos.AuthResponse;
 import com.hoamzdev.pdf_tools.auth.dto.AuthDtos.LoginRequest;
 import com.hoamzdev.pdf_tools.auth.dto.AuthDtos.MeResponse;
+import com.hoamzdev.pdf_tools.auth.dto.AuthDtos.OtpSendResponse;
 import com.hoamzdev.pdf_tools.auth.dto.AuthDtos.RegisterRequest;
+import com.hoamzdev.pdf_tools.auth.dto.AuthDtos.SendOtpRequest;
 import com.hoamzdev.pdf_tools.auth.dto.AuthDtos.TauriOAuthExchangeRequest;
 import com.hoamzdev.pdf_tools.auth.security.AuthCookieService;
 import com.hoamzdev.pdf_tools.auth.security.AuthPrincipal;
 import com.hoamzdev.pdf_tools.auth.service.AuthService;
 import com.hoamzdev.pdf_tools.auth.service.AuthSessionService;
+import com.hoamzdev.pdf_tools.auth.service.EmailOtpService;
 import com.hoamzdev.pdf_tools.auth.service.TauriOAuthCodeService;
 import com.hoamzdev.pdf_tools.auth.service.TokenGrant;
 import com.hoamzdev.pdf_tools.common.exception.AuthException;
@@ -33,19 +36,26 @@ public class AuthController {
     private final AuthSessionService sessions;
     private final AuthCookieService cookies;
     private final TauriOAuthCodeService tauriCodes;
+    private final EmailOtpService emailOtpService;
 
     public AuthController(AuthService auth, AuthSessionService sessions, AuthCookieService cookies,
-            TauriOAuthCodeService tauriCodes) {
+            TauriOAuthCodeService tauriCodes, EmailOtpService emailOtpService) {
         this.auth = auth;
         this.sessions = sessions;
         this.cookies = cookies;
         this.tauriCodes = tauriCodes;
+        this.emailOtpService = emailOtpService;
     }
 
     @GetMapping("/csrf")
     public Map<String, String> csrf(CsrfToken csrf, HttpServletResponse response) {
         response.setHeader("Cache-Control", "no-store");
         return Map.of("headerName", csrf.getHeaderName(), "token", csrf.getToken());
+    }
+
+    @PostMapping(value = "/register/otp", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public OtpSendResponse sendRegisterOtp(@Valid @RequestBody SendOtpRequest body) {
+        return emailOtpService.sendRegistrationOtp(body.email());
     }
 
     @PostMapping(value = "/register", consumes = MediaType.APPLICATION_JSON_VALUE)

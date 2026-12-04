@@ -18,10 +18,16 @@ public final class AuthDtos {
         @Override public String toString() { return "LoginRequest[REDACTED]"; }
     }
 
+    public record SendOtpRequest(
+            @NotBlank @Email @Size(max = 191) String email) {}
+
+    public record OtpSendResponse(String email, long expiresInSeconds, long resendCooldownSeconds) {}
+
     public record RegisterRequest(
-            @NotBlank @Pattern(regexp = "[A-Za-z0-9][A-Za-z0-9_.-]{2,63}") String username,
+            @Size(max = 64) String username,
             @NotBlank @Email @Size(max = 191) String email,
-            @NotBlank @Size(min = 8, max = 72) String password) {
+            @NotBlank @Size(min = 7, max = 72) String password,
+            @NotBlank @Pattern(regexp = "\\d{6}") String otpCode) {
         @Override public String toString() { return "RegisterRequest[REDACTED]"; }
     }
 

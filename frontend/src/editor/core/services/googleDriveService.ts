@@ -4,10 +4,28 @@
 import i18next from "i18next";
 import { googleDriveFetch } from "@editor/services/googleDriveTransport";
 
-const SCOPE = "https://www.googleapis.com/auth/drive.file";
+const SCOPE =
+  "https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/drive.file";
 const API = "https://www.googleapis.com/drive/v3/files";
-const FOLDER = "application/vnd.google-apps.folder";
+export const GOOGLE_DRIVE_FOLDER_MIME = "application/vnd.google-apps.folder";
+const FOLDER = GOOGLE_DRIVE_FOLDER_MIME;
 export const googleDriveNeedsBrowserPreparation = true;
+
+export interface GoogleDriveItem {
+  id: string;
+  name: string;
+  mimeType: string;
+  modifiedTime?: string;
+  size?: string;
+  iconLink?: string;
+  webViewLink?: string;
+  resourceKey?: string;
+}
+
+export interface GoogleDriveListResult {
+  files: GoogleDriveItem[];
+  nextPageToken?: string;
+}
 
 export function googleDriveConfigured(): boolean {
   return Boolean(
@@ -158,6 +176,10 @@ export function authorizeGoogleDrive(): Promise<string> {
   });
 }
 
+export function isGoogleDriveConnected(): boolean {
+  return Boolean(token && token.expiresAt > Date.now());
+}
+
 export function disconnectGoogleDrive(): void {
   const previous = token;
   token = undefined;
@@ -243,13 +265,74 @@ async function driveRequest(
       ),
     );
   }
+  let detail = "";
+  try {
+    const body = (await response.json()) as {
+      error?: {
+        message?: string;
+        errors?: Array<{ reason?: string; message?: string }>;
+      };
+    };
+    const reason = body.error?.errors?.[0]?.reason;
+    const message = body.error?.message || body.error?.errors?.[0]?.message;
+    if (reason && message) detail = ` [${reason}: ${message}]`;
+    else if (message) detail = ` [${message}]`;
+    else if (reason) detail = ` [${reason}]`;
+  } catch {
+    // Non-JSON error response; fall back to status code only.
+  }
   throw new Error(
-    i18next.t(
+    `${i18next.t(
       "googleDrive.requestFailed",
       "Google Drive không thể hoàn tất yêu cầu ({{status}}). Kiểm tra quyền truy cập và thử lại.",
       { status: response.status },
-    ),
+    )}${detail}`,
   );
+}
+
+export async function listGoogleDriveFiles(
+  accessToken: string,
+  options: {
+    folderId?: string;
+    search?: string;
+    pageToken?: string;
+    foldersOnly?: boolean;
+  } = {},
+): Promise<GoogleDriveListResult> {
+  const clauses: string[] = ["trashed = false"];
+  const trimmedSearch = options.search?.trim();
+  if (trimmedSearch) {
+    const escaped = trimmedSearch.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    clauses.push(`name contains '${escaped}'`);
+  } else {
+    const parent = (options.folderId || "root").replace(/'/g, "\\'");
+    clauses.push(`'${parent}' in parents`);
+  }
+  if (options.foldersOnly) {
+    clauses.push(`mimeType = '${FOLDER}'`);
+  }
+  const params = new URLSearchParams({
+    q: clauses.join(" and "),
+    orderBy: "folder,modifiedTime desc",
+    pageSize: "100",
+    fields:
+      "nextPageToken,files(id,name,mimeType,modifiedTime,size,iconLink,webViewLink,resourceKey)",
+    supportsAllDrives: "true",
+    includeItemsFromAllDrives: "true",
+  });
+  if (options.pageToken) params.set("pageToken", options.pageToken);
+  const response = await driveRequest(
+    `${API}?${params.toString()}`,
+    accessToken,
+  );
+  const data = (await response.json()) as {
+    files?: GoogleDriveItem[];
+    nextPageToken?: string;
+  };
+  return {
+    files: data.files ?? [],
+    nextPageToken: data.nextPageToken,
+  };
 }
 
 /** Workspace documents are exported to PDF before opening in HVH. */

@@ -7,13 +7,15 @@ import type { FolderId } from "@editor/types/folder";
 function tabFromSearch(search: string): FilesPageTab {
   const view = new URLSearchParams(search).get("view");
   switch (view) {
+    case "all":
     case "recent":
     case "cloud":
     case "shared":
     case "sharedByMe":
+    case "googleDrive":
       return view;
     default:
-      return "all";
+      return "recent";
   }
 }
 
@@ -39,7 +41,7 @@ export function useRoutedLibraryViewState() {
   const navigateToView = useCallback(
     (tab: FilesPageTab, folderId: FolderId | null) => {
       const path = folderId === null ? "/files" : `/files/${folderId}`;
-      const target = tab === "all" ? path : `${path}?view=${tab}`;
+      const target = tab === "recent" ? path : `${path}?view=${tab}`;
       selectTab(tab);
       if (target !== `${location.pathname}${location.search}`) navigate(target);
     },

@@ -703,6 +703,164 @@ pub async fn login(
     }
 }
 
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct OtpSendResponse {
+    pub email: String,
+    pub expires_in_seconds: u64,
+    pub resend_cooldown_seconds: u64,
+}
+
+fn extract_backend_error_message(error_text: &str, fallback: String) -> String {
+    if let Ok(error_json) = serde_json::from_str::<serde_json::Value>(error_text) {
+        if let Some(msg) = error_json
+            .get("message")
+            .and_then(|v| v.as_str())
+            .filter(|s| !s.trim().is_empty())
+        {
+            return msg.to_string();
+        }
+        if let Some(detail) = error_json
+            .get("detail")
+            .and_then(|v| v.as_str())
+            .filter(|s| !s.trim().is_empty())
+        {
+            return detail.to_string();
+        }
+    }
+    fallback
+}
+
+#[tauri::command]
+pub async fn send_register_otp(
+    server_url: String,
+    email: String,
+) -> Result<OtpSendResponse, String> {
+    let client = reqwest::Client::builder()
+        .danger_accept_invalid_certs(true)
+        .timeout(std::time::Duration::from_secs(30))
+        .build()
+        .map_err(|e| format!("Failed to create HTTP client: {}", e))?;
+
+    let base_url = server_url.trim_end_matches('/');
+    let otp_url = format!("{}/api/v1/auth/register/otp", base_url);
+
+    let response = client
+        .post(&otp_url)
+        .json(&serde_json::json!({ "email": email.trim() }))
+        .send()
+        .await
+        .map_err(|e| format!("Không kết nối được tới server: {}", e))?;
+
+    let status = response.status();
+    if !status.is_success() {
+        let error_text = response.text().await.unwrap_or_default();
+        return Err(extract_backend_error_message(
+            &error_text,
+            format!("Không gửi được mã OTP ({}).", status.as_u16()),
+        ));
+    }
+
+    response
+        .json::<OtpSendResponse>()
+        .await
+        .map_err(|e| format!("Phản hồi gửi OTP không hợp lệ: {}", e))
+}
+
+#[tauri::command]
+pub async fn register(
+    server_url: String,
+    email: String,
+    password: String,
+    otp_code: String,
+    username: Option<String>,
+) -> Result<LoginResponse, String> {
+    let client = reqwest::Client::builder()
+        .danger_accept_invalid_certs(true)
+        .timeout(std::time::Duration::from_secs(30))
+        .build()
+        .map_err(|e| format!("Failed to create HTTP client: {}", e))?;
+
+    let base_url = server_url.trim_end_matches('/');
+    let csrf_url = format!("{}/api/v1/auth/csrf", base_url);
+    let register_url = format!("{}/api/v1/auth/register", base_url);
+
+    let mut csrf_header_name = "X-XSRF-TOKEN".to_string();
+    let mut csrf_token: Option<String> = None;
+    let mut xsrf_cookie: Option<String> = None;
+    if let Ok(csrf_resp) = client.get(&csrf_url).send().await {
+        for val in csrf_resp.headers().get_all(reqwest::header::SET_COOKIE) {
+            if let Ok(raw) = val.to_str() {
+                if let Some(pair) = raw.split(';').next() {
+                    if let Some((k, v)) = pair.trim().split_once('=') {
+                        if k == "XSRF-TOKEN" && !v.is_empty() {
+                            xsrf_cookie = Some(v.to_string());
+                        }
+                    }
+                }
+            }
+        }
+        if let Ok(json) = csrf_resp.json::<serde_json::Value>().await {
+            if let Some(h) = json.get("headerName").and_then(|v| v.as_str()) {
+                if !h.is_empty() {
+                    csrf_header_name = h.to_string();
+                }
+            }
+            if let Some(t) = json.get("token").and_then(|v| v.as_str()) {
+                if !t.is_empty() {
+                    csrf_token = Some(t.to_string());
+                }
+            }
+        }
+    }
+
+    let mut payload = serde_json::json!({
+        "email": email.trim(),
+        "password": password,
+        "otpCode": otp_code.trim(),
+    });
+    if let Some(u) = username.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+        payload["username"] = serde_json::Value::String(u.to_string());
+    }
+
+    let mut req = client.post(&register_url).json(&payload);
+    if let Some(ref token) = csrf_token {
+        req = req.header(csrf_header_name.as_str(), token.as_str());
+    }
+    if let Some(ref cookie_val) = xsrf_cookie {
+        req = req.header(
+            reqwest::header::COOKIE,
+            format!("XSRF-TOKEN={}", cookie_val),
+        );
+    }
+
+    let response = req
+        .send()
+        .await
+        .map_err(|e| format!("Không kết nối được tới server: {}", e))?;
+
+    let status = response.status();
+    if !status.is_success() {
+        let error_text = response.text().await.unwrap_or_default();
+        return Err(extract_backend_error_message(
+            &error_text,
+            format!("Đăng ký thất bại ({}).", status.as_u16()),
+        ));
+    }
+
+    let reg_response: SpringBootLoginResponse = response
+        .json()
+        .await
+        .map_err(|e| format!("Phản hồi đăng ký không hợp lệ: {}", e))?;
+
+    Ok(LoginResponse {
+        token: reg_response.session.access_token,
+        username: reg_response.user.username,
+        email: reg_response.user.email,
+        refresh_token: None,
+    })
+}
+
 /// Generate PKCE code_verifier (random 43-128 character string)
 fn generate_code_verifier() -> String {
     rand::rng()
