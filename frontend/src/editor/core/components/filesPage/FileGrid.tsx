@@ -21,7 +21,7 @@ import {
   useVirtualFileRows,
   rowHeightPx,
 } from "@editor/components/filesPage/useVirtualFileRows";
-import { StirlingFileStub } from "@editor/types/fileContext";
+import { HVHFileStub } from "@editor/types/fileContext";
 import {
   detectFileExtension,
   formatFileSize,
@@ -77,7 +77,7 @@ export interface FilesPageEntry {
   folder?: FolderRecord;
 
   folderFileCount?: number;
-  file?: StirlingFileStub;
+  file?: HVHFileStub;
 
   disk?: DiskFileEntry;
   /** The file's processing state; absent on a folder with no pipeline. */
@@ -99,7 +99,7 @@ export interface FileGridPicker {
   selectedDiskPaths: ReadonlySet<string>;
   onSelectDiskFile: (entry: DiskFileEntry, shift: boolean) => void;
   onSetDiskSelection: (entries: DiskFileEntry[]) => void;
-  onUnzipFile: (file: StirlingFileStub) => void;
+  onUnzipFile: (file: HVHFileStub) => void;
 }
 
 interface FileGridProps {
@@ -113,7 +113,7 @@ interface FileGridProps {
 
   onSetSelection?: (ids: Set<FileId>) => void;
   onOpenFolder: (id: FolderId) => void;
-  onOpenFile: (file: StirlingFileStub) => void;
+  onOpenFile: (file: HVHFileStub) => void;
   onOpenDiskFile?: (entry: DiskFileEntry) => void;
 
   onStartProcessing?: (folder: FolderRecord) => void;
@@ -140,15 +140,15 @@ interface FileGridProps {
   onRemoveFiles?: (fileIds: FileId[]) => void;
   onPromptMoveFiles?: (fileIds: FileId[]) => void;
   /** Per-file library upload; hidden when file already has remoteStorageId. */
-  onSaveToServer?: (file: StirlingFileStub) => void;
+  onSaveToServer?: (file: HVHFileStub) => void;
   /** Open the version-history modal for a file (only when it has >1 version). */
-  onVersionHistory?: (file: StirlingFileStub) => void;
+  onVersionHistory?: (file: HVHFileStub) => void;
 
-  onDownloadFile?: (file: StirlingFileStub) => void;
+  onDownloadFile?: (file: HVHFileStub) => void;
 
-  onRenameFile?: (file: StirlingFileStub) => void;
+  onRenameFile?: (file: HVHFileStub) => void;
 
-  onDuplicateFile?: (file: StirlingFileStub) => void;
+  onDuplicateFile?: (file: HVHFileStub) => void;
   /** When set, the library upload item renders disabled with this tooltip. */
   saveToServerDisabledReason?: string | null;
   /** When supplied the list-view column headers become sortable. */
@@ -175,14 +175,14 @@ interface FileGridProps {
 interface FileGridActions {
   selectFile: (id: FileId, shiftKey: boolean, ctrlKey: boolean) => void;
   activateFile: (
-    file: StirlingFileStub,
+    file: HVHFileStub,
     canOpen: boolean,
     shiftKey: boolean,
     ctrlKey: boolean,
   ) => void;
   toggleFile: (id: FileId) => void;
   openFolder: (id: FolderId) => void;
-  openFile: (file: StirlingFileStub) => void;
+  openFile: (file: HVHFileStub) => void;
   openDiskFile: (entry: DiskFileEntry) => void;
   startProcessing: (folder: FolderRecord) => void;
   retryFile: (name: string) => void;
@@ -204,13 +204,13 @@ interface FileGridActions {
   requestMoveFile: (id: FileId) => void;
   /** Drag payload for this file — or the whole selection when selected. */
   fileDragPayload: (id: FileId) => string;
-  saveToServer: (file: StirlingFileStub) => void;
-  versionHistory: (file: StirlingFileStub) => void;
-  downloadFile: (file: StirlingFileStub) => void;
-  renameFile: (file: StirlingFileStub) => void;
-  duplicateFile: (file: StirlingFileStub) => void;
+  saveToServer: (file: HVHFileStub) => void;
+  versionHistory: (file: HVHFileStub) => void;
+  downloadFile: (file: HVHFileStub) => void;
+  renameFile: (file: HVHFileStub) => void;
+  duplicateFile: (file: HVHFileStub) => void;
   selectDiskFile: (entry: DiskFileEntry, shift: boolean) => void;
-  unzipFile: (file: StirlingFileStub) => void;
+  unzipFile: (file: HVHFileStub) => void;
 }
 
 export function FileGrid(props: FileGridProps & { loading?: boolean }) {
@@ -970,7 +970,7 @@ const NO_BADGES: FileItemPolicyRef[] = [];
 
 interface FileActionsMenuProps {
   selectionOnly?: boolean;
-  file: StirlingFileStub;
+  file: HVHFileStub;
   triggerRef: React.RefObject<HTMLButtonElement | null>;
   locked?: boolean;
   downloadAvailable: boolean;
@@ -1163,7 +1163,7 @@ interface FileCardProps {
   folderPicker?: boolean;
   selectionOnly?: boolean;
   disabledReason?: string;
-  file: StirlingFileStub;
+  file: HVHFileStub;
   isSelected: boolean;
   isInWorkspace: boolean;
 
@@ -1847,7 +1847,7 @@ interface FileRowProps {
   folderPicker?: boolean;
   selectionOnly?: boolean;
   disabledReason?: string;
-  file: StirlingFileStub;
+  file: HVHFileStub;
   isSelected: boolean;
   isInWorkspace: boolean;
   parentPath?: string;

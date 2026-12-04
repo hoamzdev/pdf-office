@@ -15,8 +15,8 @@ import { fileStorage } from "@editor/services/fileStorage";
 import { FileId } from "@editor/types/file";
 import { FolderId } from "@editor/types/folder";
 import {
-  StirlingFileStub,
-  createStirlingFile,
+  HVHFileStub,
+  createHVHFile,
   createQuickKey,
 } from "@editor/types/fileContext";
 import { generateThumbnailForFile } from "@editor/utils/thumbnailUtils";
@@ -32,14 +32,14 @@ interface IndexedDBContextValue {
     file: File,
     fileId: FileId,
     existingThumbnail?: string,
-  ) => Promise<StirlingFileStub>;
+  ) => Promise<HVHFileStub>;
   loadFile: (fileId: FileId) => Promise<File | null>;
-  loadMetadata: (fileId: FileId) => Promise<StirlingFileStub | null>;
+  loadMetadata: (fileId: FileId) => Promise<HVHFileStub | null>;
   deleteFile: (fileId: FileId) => Promise<void>;
 
   // Batch operations
-  loadAllMetadata: () => Promise<StirlingFileStub[]>;
-  loadLeafMetadata: () => Promise<StirlingFileStub[]>; // Only leaf files for recent files list
+  loadAllMetadata: () => Promise<HVHFileStub[]>;
+  loadLeafMetadata: () => Promise<HVHFileStub[]>; // Only leaf files for recent files list
   deleteMultiple: (fileIds: FileId[]) => Promise<void>;
   clearAll: () => Promise<void>;
 
@@ -112,7 +112,7 @@ export function IndexedDBProvider({ children }: IndexedDBProviderProps) {
       file: File,
       fileId: FileId,
       existingThumbnail?: string,
-    ): Promise<StirlingFileStub> => {
+    ): Promise<HVHFileStub> => {
       // existingThumbnail="" means caller explicitly opted out of a raster thumbnail;
       // only generate when the caller passed nothing (undefined).
       const generated =
@@ -120,10 +120,10 @@ export function IndexedDBProvider({ children }: IndexedDBProviderProps) {
       const thumbnail = generated || undefined;
 
       // History is handled via direct fileStorage calls, not here
-      const stirlingFile = createStirlingFile(file, fileId);
+      const hvhFile = createHVHFile(file, fileId);
 
       // Create minimal stub for storage
-      const stub: StirlingFileStub = {
+      const stub: HVHFileStub = {
         id: fileId,
         name: file.name,
         size: file.size,
@@ -138,14 +138,14 @@ export function IndexedDBProvider({ children }: IndexedDBProviderProps) {
         toolHistory: [],
       };
 
-      await fileStorage.storeStirlingFile(stirlingFile, stub);
-      const storedFile = await fileStorage.getStirlingFileStub(fileId);
+      await fileStorage.storeHVHFile(hvhFile, stub);
+      const storedFile = await fileStorage.getHVHFileStub(fileId);
 
       // Cache the file object for immediate reuse
       fileCache.current.set(fileId, { file, lastAccessed: Date.now() });
       evictLRUEntries();
 
-      // Return StirlingFileStub from the stored file (no conversion needed)
+      // Return HVHFileStub from the stored file (no conversion needed)
       if (!storedFile) {
         throw new Error(
           `Failed to retrieve stored file after saving: ${file.name}`,
@@ -169,10 +169,10 @@ export function IndexedDBProvider({ children }: IndexedDBProviderProps) {
       }
 
       // Load from IndexedDB
-      const storedFile = await fileStorage.getStirlingFile(fileId);
+      const storedFile = await fileStorage.getHVHFile(fileId);
       if (!storedFile) return null;
 
-      // StirlingFile is already a File object, no reconstruction needed
+      // HVHFile is already a File object, no reconstruction needed
       const file = storedFile;
 
       // Cache for future use with LRU eviction
@@ -185,9 +185,9 @@ export function IndexedDBProvider({ children }: IndexedDBProviderProps) {
   );
 
   const loadMetadata = useCallback(
-    async (fileId: FileId): Promise<StirlingFileStub | null> => {
+    async (fileId: FileId): Promise<HVHFileStub | null> => {
       // Load stub directly from storage service
-      return await fileStorage.getStirlingFileStub(fileId);
+      return await fileStorage.getHVHFileStub(fileId);
     },
     [],
   );
@@ -198,25 +198,25 @@ export function IndexedDBProvider({ children }: IndexedDBProviderProps) {
       fileCache.current.delete(fileId);
 
       // Remove from IndexedDB
-      await fileStorage.deleteStirlingFile(fileId);
+      await fileStorage.deleteHVHFile(fileId);
       bumpRevision();
     },
     [bumpRevision],
   );
 
   const loadLeafMetadata = useCallback(async (): Promise<
-    StirlingFileStub[]
+    HVHFileStub[]
   > => {
-    const metadata = await fileStorage.getLeafStirlingFileStubs(); // Only get leaf files
+    const metadata = await fileStorage.getLeafHVHFileStubs(); // Only get leaf files
 
-    // All files are already StirlingFileStub objects, no processing needed
+    // All files are already HVHFileStub objects, no processing needed
     return metadata;
   }, []);
 
-  const loadAllMetadata = useCallback(async (): Promise<StirlingFileStub[]> => {
-    const metadata = await fileStorage.getAllStirlingFileStubs();
+  const loadAllMetadata = useCallback(async (): Promise<HVHFileStub[]> => {
+    const metadata = await fileStorage.getAllHVHFileStubs();
 
-    // All files are already StirlingFileStub objects, no processing needed
+    // All files are already HVHFileStub objects, no processing needed
     return metadata;
   }, []);
 
@@ -226,7 +226,7 @@ export function IndexedDBProvider({ children }: IndexedDBProviderProps) {
       fileIds.forEach((id) => fileCache.current.delete(id));
 
       // Delete all in a single IDB transaction
-      await fileStorage.deleteMultipleStirlingFiles(fileIds);
+      await fileStorage.deleteMultipleHVHFiles(fileIds);
       bumpRevision();
     },
     [bumpRevision],

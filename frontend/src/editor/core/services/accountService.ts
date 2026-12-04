@@ -1,15 +1,14 @@
-import { MfaSetupResponse } from "@editor/responses/Mfa/MfaResponse";
 import apiClient from "@editor/services/apiClient";
 
 export interface AccountData {
   username: string;
+  displayName?: string | null;
+  avatarUrl?: string | null;
   role: string;
   settings: string; // JSON string of settings
   changeCredsFlag: boolean;
   oAuth2Login: boolean;
   saml2Login: boolean;
-  mfaEnabled?: boolean;
-  mfaRequired?: boolean;
 }
 
 export interface LoginPageData {
@@ -29,7 +28,7 @@ export const accountService = {
    * This is a public endpoint - doesn't require authentication
    */
   async getLoginPageData(): Promise<LoginPageData> {
-    // Also auto-called by onboarding when a stale stirling_jwt exists; a 401
+    // Also auto-called by onboarding when a stale hvh_jwt exists; a 401
     // must never trigger the global login redirect.
     const response = await apiClient.get<LoginPageData>(
       "/api/v1/proprietary/ui-data/login",
@@ -44,7 +43,7 @@ export const accountService = {
   async getAccountData(): Promise<AccountData> {
     const response = await apiClient.get<AccountData>(
       "/api/v1/proprietary/ui-data/account",
-      { suppressErrorToast: true },
+      { suppressErrorToast: true, skipAuthRedirect: true },
     );
     return response.data;
   },
@@ -90,35 +89,5 @@ export const accountService = {
     formData.append("currentPasswordChangeUsername", currentPassword);
     formData.append("newUsername", newUsername);
     await apiClient.post("/api/v1/user/change-username", formData);
-  },
-
-  async requestMfaSetup(): Promise<MfaSetupResponse> {
-    const response = await apiClient.get<MfaSetupResponse>(
-      "/api/v1/auth/mfa/setup",
-      { suppressErrorToast: true },
-    );
-    return response.data;
-  },
-
-  async enableMfa(code: string): Promise<void> {
-    await apiClient.post(
-      "/api/v1/auth/mfa/enable",
-      { code },
-      { skipAuthRedirect: true },
-    );
-  },
-
-  async disableMfa(code: string): Promise<void> {
-    await apiClient.post(
-      "/api/v1/auth/mfa/disable",
-      { code },
-      { skipAuthRedirect: true },
-    );
-  },
-
-  async cancelMfaSetup(): Promise<void> {
-    await apiClient.post("/api/v1/auth/mfa/setup/cancel", undefined, {
-      suppressErrorToast: true,
-    });
   },
 };

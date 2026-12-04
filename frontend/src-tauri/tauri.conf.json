@@ -3,7 +3,7 @@
   "productName": "HVH PDF Desktop Client",
   "mainBinaryName": "HVH-PDF-Client",
   "version": "3.3.0",
-  "identifier": "stirling.pdf.local-client",
+  "identifier": "hvh.pdf.local-client",
   "build": {
     "frontendDist": "../dist",
     "devUrl": "http://localhost:5173",
@@ -33,10 +33,10 @@
     ],
     "linux": {
       "deb": {
-        "desktopTemplate": "stirling-pdf.desktop"
+        "desktopTemplate": "hvh-pdf.desktop"
       },
       "rpm": {
-        "desktopTemplate": "stirling-pdf.desktop",
+        "desktopTemplate": "hvh-pdf.desktop",
         "compression": {
           "type": "zstd",
           "level": 3
@@ -91,7 +91,7 @@
     },
     "deep-link": {
       "desktop": {
-        "schemes": ["stirlingpdf-local-client"]
+        "schemes": ["hvhpdf-local-client"]
       }
     },
     "updater": {

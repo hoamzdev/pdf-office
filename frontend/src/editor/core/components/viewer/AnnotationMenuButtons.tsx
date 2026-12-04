@@ -39,59 +39,6 @@ export function EditTextButton({ onEdit }: { onEdit: () => void }) {
   );
 }
 
-interface AttachCommentButtonProps {
-  isInSidebar: boolean;
-  onView: () => void;
-  onAdd: () => void;
-}
-
-export function AttachCommentButton({
-  isInSidebar,
-  onView,
-  onAdd,
-}: AttachCommentButtonProps) {
-  const { t } = useTranslation();
-  const label = isInSidebar
-    ? t("viewer.comments.viewComment", "View comment")
-    : t("viewer.comments.addComment", "Add comment");
-  return (
-    <Tooltip label={label} withArrow>
-      <button
-        type="button"
-        className={`embedpdf-floating-btn ${isInSidebar ? "embedpdf-floating-btn-active" : ""}`}
-        onClick={isInSidebar ? onView : onAdd}
-        aria-label={label}
-      >
-        <Icon name="message-square-plus" size={18} />
-      </button>
-    </Tooltip>
-  );
-}
-
-interface CommentButtonProps {
-  hasContent: boolean;
-  onClick: () => void;
-}
-
-export function CommentButton({ hasContent, onClick }: CommentButtonProps) {
-  const { t } = useTranslation();
-  const label = hasContent
-    ? t("viewer.comments.viewComment", "View comment")
-    : t("viewer.comments.addComment", "Add comment");
-  return (
-    <Tooltip label={label} withArrow>
-      <button
-        type="button"
-        className="embedpdf-floating-btn"
-        onClick={onClick}
-        aria-label={label}
-      >
-        <Icon name="message-square" size={18} />
-      </button>
-    </Tooltip>
-  );
-}
-
 interface LinkButtonProps {
   firstLinkTarget: FirstLinkTarget | null;
   onGoToLink: () => void;

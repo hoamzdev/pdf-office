@@ -1,16 +1,12 @@
 /// <reference types="vite-plugin-svgr/client" />
-/// <reference types="gapi" />
-/// <reference types="gapi.client.drive-v3" />
-/// <reference types="google.accounts" />
-/// <reference types="google.picker" />
 
 declare module "*.js";
 declare module "*.module.css";
 
 declare global {
   interface Window {
-    __STIRLING_PDF_BASE_URL__?: string;
-    STIRLING_PDF_API_BASE_URL?: string;
+    __HVH_PDF_BASE_URL__?: string;
+    HVH_PDF_API_BASE_URL?: string;
     endpointAvailabilityService?: unknown;
     pdfjsLib?: typeof import("pdfjs-dist");
     /**

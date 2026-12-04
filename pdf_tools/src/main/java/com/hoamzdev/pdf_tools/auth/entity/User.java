@@ -25,8 +25,14 @@ public class User {
     @Column(nullable = false, length = 64)
     private String username;
 
+    @Column(name = "display_name", length = 120)
+    private String displayName;
+
     @Column(nullable = false, length = 191)
     private String email;
+
+    @Column(name = "avatar_url", length = 512)
+    private String avatarUrl;
 
     @Column(name = "password_hash", length = 100)
     private String passwordHash;
@@ -63,10 +69,20 @@ public class User {
 
     public Long getId() { return id; }
     public String getUsername() { return username; }
+    public String getDisplayName() { return displayName; }
     public String getEmail() { return email; }
+    public String getAvatarUrl() { return avatarUrl; }
     public String getPasswordHash() { return passwordHash; }
     public Role getRole() { return role; }
     public boolean isEnabled() { return enabled; }
     public void changePassword(String hash) { passwordHash = hash; }
     public void changeUsername(String value) { username = value; }
+    public void updateGoogleProfile(String displayName, String avatarUrl) {
+        if (displayName != null) {
+            this.displayName = displayName;
+        }
+        if (avatarUrl != null) {
+            this.avatarUrl = avatarUrl;
+        }
+    }
 }

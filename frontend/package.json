@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "license": "SEE LICENSE IN https://raw.githubusercontent.com/Stirling-Tools/Stirling-PDF/refs/heads/main/proprietary/LICENSE",
+  "license": "UNLICENSED",
   "proxy": "http://localhost:8080",
   "dependencies": {
     "@atlaskit/pragmatic-drag-and-drop": "^2.0.2",
@@ -95,7 +95,6 @@
     "test": "vitest run",
     "desktop:dev": "tauri dev --no-watch --features tauri-plugin-http/unsafe-headers",
     "desktop:build": "tauri build",
-    "docs:sync": "tsx scripts/sync-portal-docs.mts",
     "tauri:setup-dev-update": "bash scripts/dev-update-test/setup-dev-updater.sh",
     "tauri:build-dev-update": "bash scripts/dev-update-test/build-dev-update.sh",
     "tauri:serve-dev-update": "bash scripts/dev-update-test/serve-update.sh",
@@ -181,10 +180,5 @@
     "tsconfck": {
       "typescript": "$typescript"
     }
-  },
-  "msw": {
-    "workerDirectory": [
-      "public"
-    ]
   }
 }

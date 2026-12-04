@@ -67,14 +67,14 @@ code {
   text-decoration: underline;
 }
 
-.stirling-link {
+.hvh-link {
   color: var(--c-accent-text);
   text-decoration: none;
   font-weight: 500;
   transition: color 0.2s ease;
 }
 
-.stirling-link:hover {
+.hvh-link:hover {
   color: var(--mantine-color-blue-8);
   text-decoration: underline;
 }

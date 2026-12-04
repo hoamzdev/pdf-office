@@ -1,7 +1,5 @@
 import { AxiosInstance, AxiosError, InternalAxiosRequestConfig } from "axios";
-import { stripBasePath, withBasePath } from "@editor/constants/app";
 import { getBrowserId } from "@editor/utils/browserIdentifier";
-import { setPostLoginRedirectPath } from "@editor/auth/spring/springAuthClient";
 
 let isRefreshing = false;
 let failedQueue: Array<{
@@ -11,7 +9,7 @@ let failedQueue: Array<{
 
 function getJwtTokenFromStorage(): string | null {
   try {
-    return localStorage.getItem("stirling_jwt");
+    return localStorage.getItem("hvh_jwt");
   } catch (error) {
     console.error("[API Client] Failed to read JWT from localStorage:", error);
     return null;
@@ -20,7 +18,7 @@ function getJwtTokenFromStorage(): string | null {
 
 function setJwtTokenInStorage(token: string): void {
   try {
-    localStorage.setItem("stirling_jwt", token);
+    localStorage.setItem("hvh_jwt", token);
     console.debug("[API Client] Stored new JWT token in localStorage");
   } catch (error) {
     console.error("[API Client] Failed to store JWT in localStorage:", error);
@@ -29,7 +27,7 @@ function setJwtTokenInStorage(token: string): void {
 
 function clearJwtTokenFromStorage(): void {
   try {
-    localStorage.removeItem("stirling_jwt");
+    localStorage.removeItem("hvh_jwt");
     console.debug("[API Client] Cleared JWT token from localStorage");
   } catch (error) {
     console.error("[API Client] Failed to clear JWT from localStorage:", error);
@@ -78,19 +76,6 @@ function isSessionRejected(error: unknown): boolean {
   return status === 401 || status === 403;
 }
 
-function redirectToLogin(): void {
-  const loginPath = withBasePath("/login");
-  // Already there: another assignment would just reload the login page.
-  if (window.location.pathname === loginPath) return;
-  // Router-relative: Login replays this through navigate(), which applies
-  // the basename itself. See the same note in httpErrorHandler.
-  setPostLoginRedirectPath(
-    stripBasePath(window.location.pathname) + window.location.search,
-  );
-  console.log("[API Client] Redirecting to login page...");
-  window.location.href = loginPath;
-}
-
 async function refreshAuthToken(client: AxiosInstance): Promise<string> {
   console.log("[API Client] Refreshing expired JWT token...");
 
@@ -132,7 +117,6 @@ async function refreshAuthToken(client: AxiosInstance): Promise<string> {
 
     if (isSessionRejected(error)) {
       clearJwtTokenFromStorage();
-      redirectToLogin();
     } else {
       // Keep the token: the session may well still be good once the network is.
       console.warn(

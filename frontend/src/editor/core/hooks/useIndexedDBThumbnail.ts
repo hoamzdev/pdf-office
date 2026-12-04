@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { StirlingFileStub } from "@editor/types/fileContext";
+import { HVHFileStub } from "@editor/types/fileContext";
 import { useIndexedDB } from "@editor/contexts/IndexedDBContext";
 import { generateThumbnailForFile } from "@editor/utils/thumbnailUtils";
 import { getPdfAccess } from "@editor/services/pdfAccessService";
@@ -13,7 +13,7 @@ import {
  * Handles thumbnail generation for files not in IndexedDB
  */
 export function useIndexedDBThumbnail(
-  file: StirlingFileStub | undefined | null,
+  file: HVHFileStub | undefined | null,
 ): {
   thumbnail: string | null;
   isGenerating: boolean;
@@ -21,7 +21,7 @@ export function useIndexedDBThumbnail(
   const [thumb, setThumb] = useState<string | null>(null);
   const [generating, setGenerating] = useState(false);
   const indexedDB = useIndexedDB();
-  const { updateStirlingFileStub } = useFileManagement();
+  const { updateHVHFileStub } = useFileManagement();
   const selectors = useFileSelectors();
 
   useEffect(() => {
@@ -79,7 +79,7 @@ export function useIndexedDBThumbnail(
             // instead of regenerating. IndexedDB persistence alone only helps
             // the next page load; the current session reads file.thumbnailUrl
             // from the FileContext stub.
-            updateStirlingFileStub(file.id, {
+            updateHVHFileStub(file.id, {
               thumbnailUrl: thumbnail,
             });
           } catch (error) {
@@ -107,7 +107,7 @@ export function useIndexedDBThumbnail(
     file?.thumbnailUrl,
     file?.id,
     indexedDB,
-    updateStirlingFileStub,
+    updateHVHFileStub,
     selectors,
   ]);
 

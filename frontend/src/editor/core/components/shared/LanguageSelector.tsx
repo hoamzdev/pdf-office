@@ -222,8 +222,8 @@ const LanguageSelector: React.FC<LanguageSelectorProps> = ({
 
   const currentLanguage =
     supportedLanguages[i18n.language] ||
-    supportedLanguages["en-US"] ||
-    "English"; // Fallback if supportedLanguages lookup fails
+    supportedLanguages["vi-VN"] ||
+    "Tiếng Việt"; // Fallback if supportedLanguages lookup fails
 
   // Hide the language selector if there's only one language option
   // (no point showing a selector when there's nothing to select)

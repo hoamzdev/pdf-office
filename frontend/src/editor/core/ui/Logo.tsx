@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { Icon } from "@editor/ui/Icon";
-import wordmarkLightUrl from "@editor/assets/brand/branding-logo/wordmark-light.svg";
-import wordmarkDarkUrl from "@editor/assets/brand/branding-logo/wordmark-dark.svg";
+import wordmarkLightUrl from "@editor/assets/brand/modern-logo/HVHPDFLogoBlackText.svg";
+import wordmarkDarkUrl from "@editor/assets/brand/modern-logo/HVHPDFLogoWhiteText.svg";
 // The mark takes its two fills from the brand mark's path classes.
 import "@editor/components/shared/BrandMark.css";
 import "@editor/ui/Logo.css";
@@ -63,7 +63,7 @@ export function Logo({
     <span className={cls} style={{ ...layoutStyle, ...style }}>
       {showIcon && (
         <Icon
-          name="stirling-mark"
+          name="hvh-mark"
           className="sui-logo__mark"
           size={iconHeight}
           title={showText ? undefined : alt}
@@ -75,16 +75,16 @@ export function Logo({
             className="sui-logo__wordmark sui-logo__wordmark--light"
             src={wordmarkLightUrl}
             alt={alt}
-            width={112}
-            height={24}
+            width={240}
+            height={52}
             style={{ height: textHeight }}
           />
           <img
             className="sui-logo__wordmark sui-logo__wordmark--dark"
             src={wordmarkDarkUrl}
             alt={alt}
-            width={112}
-            height={24}
+            width={240}
+            height={52}
             style={{ height: textHeight }}
           />
         </>

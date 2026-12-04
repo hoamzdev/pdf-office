@@ -12,7 +12,7 @@ import { Button } from "@editor/ui/Button";
 import { ActionIcon } from "@editor/ui/ActionIcon";
 import { useViewer } from "@editor/contexts/ViewerContext";
 import { useAllFiles, useFileManagement } from "@editor/contexts/FileContext";
-import { createQuickKey, isStirlingFile } from "@editor/types/fileContext";
+import { createQuickKey, isHVHFile } from "@editor/types/fileContext";
 import { useToolWorkflow } from "@editor/contexts/ToolWorkflowContext";
 import { PdfAttachmentObject } from "@embedpdf/models";
 import { useTranslation } from "react-i18next";
@@ -434,9 +434,9 @@ export const AttachmentSidebar = ({
     (file: File): string | null => {
       const quickKey = createQuickKey(file);
       const match = libraryFiles.find(
-        (f) => isStirlingFile(f) && f.quickKey === quickKey,
+        (f) => isHVHFile(f) && f.quickKey === quickKey,
       );
-      return match && isStirlingFile(match) ? match.fileId : null;
+      return match && isHVHFile(match) ? match.fileId : null;
     },
     [libraryFiles],
   );
@@ -446,7 +446,7 @@ export const AttachmentSidebar = ({
     (name: string): string | null => {
       const fileId = openedMembers.current.get(name);
       return fileId &&
-        libraryFiles.some((f) => isStirlingFile(f) && f.fileId === fileId)
+        libraryFiles.some((f) => isHVHFile(f) && f.fileId === fileId)
         ? fileId
         : null;
     },

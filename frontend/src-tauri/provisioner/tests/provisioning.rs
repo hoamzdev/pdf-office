@@ -12,14 +12,14 @@ impl ProvisioningFile {
             .unwrap()
             .as_nanos();
         Self(std::env::temp_dir().join(format!(
-            "stirling-provision-{}-{}.json",
+            "hvh-provision-{}-{}.json",
             std::process::id(),
             nonce
         )))
     }
 
     fn run(&self, args: &[&str]) -> Output {
-        Command::new(env!("CARGO_BIN_EXE_stirling-provisioner"))
+        Command::new(env!("CARGO_BIN_EXE_hvh-provisioner"))
             .arg("--output")
             .arg(&self.0)
             .args(args)

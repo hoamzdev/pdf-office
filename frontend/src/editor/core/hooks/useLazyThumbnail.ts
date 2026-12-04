@@ -85,7 +85,7 @@ export function useLazyThumbnail(
     thumbnail: string;
   }>();
   const indexedDB = useIndexedDB();
-  const { updateStirlingFileStub } = useFileManagement();
+  const { updateHVHFileStub } = useFileManagement();
   const selectors = useFileSelectors();
   const attempted = useRef<FileId | undefined>(undefined);
 
@@ -122,7 +122,7 @@ export function useLazyThumbnail(
           getPdfAccess(file)?.encrypted ?? false,
         );
         queueStubThumbUpdate(fileId, thumbnail, (id, url) =>
-          updateStirlingFileStub(id, { thumbnailUrl: url }),
+          updateHVHFileStub(id, { thumbnailUrl: url }),
         );
       } catch {
         // non-critical
@@ -143,7 +143,7 @@ export function useLazyThumbnail(
     locked,
     enabled,
     indexedDB,
-    updateStirlingFileStub,
+    updateHVHFileStub,
     selectors,
   ]);
 

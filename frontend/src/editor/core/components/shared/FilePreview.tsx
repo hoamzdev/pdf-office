@@ -1,7 +1,7 @@
 import React from "react";
 import { Box, Center } from "@mantine/core";
 import { Icon } from "@editor/ui/Icon";
-import { StirlingFileStub } from "@editor/types/fileContext";
+import { HVHFileStub } from "@editor/types/fileContext";
 import DocumentThumbnail from "@editor/components/shared/filePreview/DocumentThumbnail";
 import DocumentStack from "@editor/components/shared/filePreview/DocumentStack";
 import HoverOverlay from "@editor/components/shared/filePreview/HoverOverlay";
@@ -9,7 +9,7 @@ import NavigationArrows from "@editor/components/shared/filePreview/NavigationAr
 
 export interface FilePreviewProps {
   // Core file data
-  file: File | StirlingFileStub | null;
+  file: File | HVHFileStub | null;
   thumbnail?: string | null;
 
   // Optional features
@@ -22,7 +22,7 @@ export interface FilePreviewProps {
   isAnimating?: boolean;
 
   // Event handlers
-  onFileClick?: (file: File | StirlingFileStub | null) => void;
+  onFileClick?: (file: File | HVHFileStub | null) => void;
   onPrevious?: () => void;
   onNext?: () => void;
 }

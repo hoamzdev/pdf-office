@@ -13,7 +13,7 @@ import {
   useFileSelector,
   useFileSelectors,
 } from "@editor/contexts/FileContext";
-import { isStirlingFile } from "@editor/types/fileContext";
+import { isHVHFile } from "@editor/types/fileContext";
 import type { FileId } from "@editor/types/file";
 import { enforceExportPolicies } from "@editor/services/policyExport";
 import { useTranslation } from "react-i18next";
@@ -105,14 +105,6 @@ export const ViewerProvider: React.FC<ViewerProviderProps> = ({ children }) => {
     useState(false);
   const [isLayerSidebarVisible, setIsLayerSidebarVisible] = useState(false);
   const [hasLayers, setHasLayers] = useState(false);
-  const [isCommentsSidebarVisible, setIsCommentsSidebarVisible] =
-    useState(false);
-  const [highlightCommentRequest, setHighlightCommentRequest] = useState<{
-    documentId: string;
-    pageIndex: number;
-    annotationId: string;
-    action: "focus" | "highlight";
-  } | null>(null);
   const [isSearchInterfaceVisible, setSearchInterfaceVisible] = useState(false);
   const [isAnnotationsVisible, setIsAnnotationsVisible] = useState(true);
   const [isAnnotationMode, setIsAnnotationModeState] = useState(false);
@@ -147,7 +139,7 @@ export const ViewerProvider: React.FC<ViewerProviderProps> = ({ children }) => {
   const setActiveFileIndex = useCallback((index: number) => {
     const files = selectorsRef.current.getFiles();
     const file = files[index];
-    if (file && isStirlingFile(file)) setActiveFileId(file.fileId);
+    if (file && isHVHFile(file)) setActiveFileId(file.fileId);
   }, []);
   const [pdfRenderMode, setPdfRenderModeState] = useState<PdfRenderMode>(() =>
     preferencesService.getPreference("pdfRenderMode"),
@@ -252,36 +244,6 @@ export const ViewerProvider: React.FC<ViewerProviderProps> = ({ children }) => {
 
   const toggleLayerSidebar = useCallback(() => {
     setIsLayerSidebarVisible((prev) => !prev);
-  }, []);
-
-  const setCommentsSidebarVisible = useCallback((visible: boolean) => {
-    setIsCommentsSidebarVisible(visible);
-  }, []);
-
-  const toggleCommentsSidebar = useCallback(() => {
-    setIsCommentsSidebarVisible((prev) => !prev);
-  }, []);
-
-  const requestCommentFocus = useCallback(
-    (
-      documentId: string,
-      pageIndex: number,
-      annotationId: string,
-      hasContent: boolean,
-    ) => {
-      setIsCommentsSidebarVisible(true);
-      setHighlightCommentRequest({
-        documentId,
-        pageIndex,
-        annotationId,
-        action: hasContent ? "highlight" : "focus",
-      });
-    },
-    [],
-  );
-
-  const clearHighlightCommentRequest = useCallback(() => {
-    setHighlightCommentRequest(null);
   }, []);
 
   const searchInterfaceActions = useMemo(
@@ -486,12 +448,6 @@ export const ViewerProvider: React.FC<ViewerProviderProps> = ({ children }) => {
       toggleLayerSidebar,
       hasLayers,
       setHasLayers,
-      isCommentsSidebarVisible,
-      setCommentsSidebarVisible,
-      toggleCommentsSidebar,
-      highlightCommentRequest,
-      requestCommentFocus,
-      clearHighlightCommentRequest,
 
       // Search interface
       isSearchInterfaceVisible,
@@ -575,12 +531,6 @@ export const ViewerProvider: React.FC<ViewerProviderProps> = ({ children }) => {
       isLayerSidebarVisible,
       toggleLayerSidebar,
       hasLayers,
-      isCommentsSidebarVisible,
-      setCommentsSidebarVisible,
-      toggleCommentsSidebar,
-      highlightCommentRequest,
-      requestCommentFocus,
-      clearHighlightCommentRequest,
       isSearchInterfaceVisible,
       searchInterfaceActions,
       isAnnotationsVisible,

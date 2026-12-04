@@ -12,9 +12,15 @@ import { uploadHistoryChain } from "@editor/services/serverStorageUpload";
 import { fileStorage } from "@editor/services/fileStorage";
 import { alert } from "@editor/components/toast";
 import { Z_INDEX_OVER_FILE_MANAGER_MODAL } from "@editor/styles/zIndex";
-import type { StirlingFileStub } from "@editor/types/fileContext";
+import type { HVHFileStub } from "@editor/types/fileContext";
 import type { FileId } from "@editor/types/file";
 import { usePolicyFileBadges } from "@editor/hooks/usePolicyFileBadges";
+import { useAppConfig } from "@editor/contexts/AppConfigContext";
+import { useAuth } from "@editor/auth/UseSession";
+import {
+  isAuthGateActive,
+  promptSignInToast,
+} from "@editor/services/authPrompt";
 import {
   POLICY_IN_FLIGHT_STATUSES,
   usePolicyRuns,
@@ -36,13 +42,16 @@ export default function ViewerShareButton({
   disabled,
 }: ViewerShareButtonProps) {
   const { t } = useTranslation();
+  const { config: appConfig } = useAppConfig();
+  const { user, isAnonymous } = useAuth();
+  const mustSignIn = isAuthGateActive(appConfig, user, isAnonymous);
   const { activeFileId } = useViewer();
   const { fileStubs } = useAllFiles();
   const { actions } = useFileActions();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
-  const [shareStub, setShareStub] = useState<StirlingFileStub | null>(null);
+  const [shareStub, setShareStub] = useState<HVHFileStub | null>(null);
 
   // Resolve strictly to the file shown in the viewer. Never fall back to an
   // arbitrary file — sharing the wrong document would be worse than not
@@ -101,12 +110,16 @@ export default function ViewerShareButton({
     label
   );
 
-  const openShare = (target: StirlingFileStub) => {
+  const openShare = (target: HVHFileStub) => {
     setShareStub(target);
     setShareOpen(true);
   };
 
   const handleClick = () => {
+    if (mustSignIn) {
+      promptSignInToast();
+      return;
+    }
     if (!stub) return;
     if (stub.remoteStorageId) {
       openShare(stub);
@@ -116,6 +129,10 @@ export default function ViewerShareButton({
   };
 
   const handleSaveAndShare = async () => {
+    if (mustSignIn) {
+      promptSignInToast();
+      return;
+    }
     if (!stub) return;
     setSaving(true);
     try {
@@ -135,7 +152,7 @@ export default function ViewerShareButton({
       try {
         await Promise.all(
           chain.map((s) => {
-            actions.updateStirlingFileStub(s.id, metadata);
+            actions.updateHVHFileStub(s.id, metadata);
             return fileStorage.updateFileMetadata(s.id, metadata);
           }),
         );

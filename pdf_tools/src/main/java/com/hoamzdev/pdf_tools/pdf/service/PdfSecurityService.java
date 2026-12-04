@@ -40,9 +40,21 @@ import org.springframework.web.multipart.MultipartFile;
 @Service
 public class PdfSecurityService {
     private static final Set<String> READ_ONLY_ENDPOINTS = Set.of(
-            "list-attachments", "extract-attachments", "extract-single-attachment",
-            "extract-images", "auto-rotate-pdf", "pdf-to-img", "pdf-to-text",
-            "pdf-to-csv", "pdf-to-xlsx", "pdf-to-markdown", "pdf-to-xml");
+            "view-pdf",
+            "list-attachments", "misc/list-attachments",
+            "extract-attachments", "misc/extract-attachments",
+            "extract-single-attachment", "misc/extract-single-attachment",
+            "extract-images", "misc/extract-images",
+            "auto-rotate-pdf", "misc/auto-rotate-pdf",
+            "pdf-to-img", "pdf/img", "convert/pdf/img",
+            "pdf-to-text", "pdf/text", "convert/pdf/text",
+            "pdf-to-word", "pdf/word", "convert/pdf/word",
+            "pdf-to-presentation", "pdf/presentation", "convert/pdf/presentation",
+            "pdf-to-csv", "pdf/csv", "convert/pdf/csv",
+            "pdf-to-xlsx", "pdf/xlsx", "convert/pdf/xlsx",
+            "pdf-to-markdown", "pdf/markdown", "convert/pdf/markdown",
+            "pdf-to-xml", "pdf/xml", "convert/pdf/xml",
+            "pdf-to-cbz", "pdf/cbz", "convert/pdf/cbz");
 
     private static final Set<String> VALID_ALPHABETS = Set.of(
             "roman", "arabic", "japanese", "korean", "chinese", "thai");
@@ -476,17 +488,30 @@ public class PdfSecurityService {
         return encryption.getVersion() >= 5 ? 256 : 128;
     }
 
-    private static boolean isReadOnlyEndpoint(String endpoint) {
+    /** Returns true only for known read-only PDF endpoints/tools that never modify the file. */
+    public static boolean isReadOnlyEndpoint(String endpoint) {
         if (endpoint == null || endpoint.isBlank()) {
             return false;
         }
-        String lower = endpoint.toLowerCase(Locale.ROOT);
-        for (String ro : READ_ONLY_ENDPOINTS) {
-            if (lower.contains(ro)) {
-                return true;
+        String normalized = endpoint.trim().toLowerCase(Locale.ROOT);
+        int queryIdx = normalized.indexOf('?');
+        if (queryIdx >= 0) {
+            String query = normalized.substring(queryIdx + 1);
+            if (query.contains("dryrun=false")) {
+                return false;
             }
+            normalized = normalized.substring(0, queryIdx);
         }
-        return false;
+        while (normalized.startsWith("/")) {
+            normalized = normalized.substring(1);
+        }
+        while (normalized.endsWith("/")) {
+            normalized = normalized.substring(0, normalized.length() - 1);
+        }
+        if (normalized.startsWith("api/v1/")) {
+            normalized = normalized.substring("api/v1/".length());
+        }
+        return READ_ONLY_ENDPOINTS.contains(normalized);
     }
 
     private static String firstNonBlank(String... values) {

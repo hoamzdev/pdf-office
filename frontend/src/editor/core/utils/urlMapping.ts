@@ -12,7 +12,6 @@ export const URL_TO_TOOL_MAP: Record<string, ToolId> = {
   "/rotate": "rotate",
   "/rotate-pdf": "rotate",
   "/repair": "repair",
-  "/flatten": "flatten",
   "/crop": "crop",
 
   // Convert tool and all its variants
@@ -40,20 +39,11 @@ export const URL_TO_TOOL_MAP: Record<string, ToolId> = {
   "/change-permissions": "changePermissions",
   "/cert-sign": "certSign",
   "/manage-signatures": "certSign",
-  "/remove-certificate-sign": "removeCertSign",
-  "/remove-cert-sign": "removeCertSign",
-  "/unlock-pdf-forms": "unlockPDFForms",
-  "/validate-signature": "validateSignature",
 
   // Content manipulation
-  "/sanitize": "sanitize",
-  "/sanitize-pdf": "sanitize",
-  "/ocr": "ocr",
-  "/ocr-pdf": "ocr",
   "/watermark": "watermark",
   "/add-watermark": "watermark",
   "/add-image": "addImage",
-  "/add-stamp": "addStamp",
   "/add-page-numbers": "addPageNumbers",
   "/redact": "redact",
 
@@ -70,7 +60,6 @@ export const URL_TO_TOOL_MAP: Record<string, ToolId> = {
   // Splitting tools
   "/auto-split-pdf": "split",
   "/auto-size-split-pdf": "split",
-  "/scanner-image-split": "scannerImageSplit",
 
   // Annotation and content removal
   "/annotations": "annotate",
@@ -80,24 +69,13 @@ export const URL_TO_TOOL_MAP: Record<string, ToolId> = {
 
   // Image and visual tools
   "/extract-images": "extractImages",
-  "/adjust-contrast": "adjustContrast",
-  "/replace-color-pdf": "replaceColor",
 
   // Metadata and info
-  "/change-metadata": "changeMetadata",
-  "/get-pdf-info": "getPdfInfo",
-  "/check-accessibility": "checkAccessibility",
-  "/accessibility-report": "checkAccessibility",
   "/add-attachments": "addAttachments",
-  "/create-portfolio": "createPortfolio",
 
   // Advanced tools
-  "/overlay-pdfs": "overlayPdfs",
   "/edit-table-of-contents": "editTableOfContents",
-  "/auto-rename": "autoRename",
-  "/compare": "compare",
   "/multi-tool": "multiTool",
-  "/show-js": "showJS",
 
   // Special/utility tools
   "/read": "read",
@@ -105,12 +83,6 @@ export const URL_TO_TOOL_MAP: Record<string, ToolId> = {
   "/sign": "sign",
   "/add-text": "addText",
   "/pdf-text-editor": "pdfTextEditor",
-
-  // Developer tools
-  "/dev-api": "devApi",
-  "/dev-folder-scanning": "devFolderScanning",
-  "/dev-sso-guide": "devSsoGuide",
-  "/dev-airgapped": "devAirgapped",
 
   // Legacy URL mappings from sitemap
   "/pdf-organizer": "reorganizePages",
@@ -122,16 +94,10 @@ export const URL_TO_TOOL_MAP: Record<string, ToolId> = {
   "/pdf-to-text": "convert",
   "/pdf-to-html": "convert",
   "/auto-redact": "redact",
-  "/stamp": "addStamp",
   "/view-pdf": "read",
-  "/get-info-on-pdf": "getPdfInfo",
   "/remove-image-pdf": "removeImage",
-  "/replace-and-invert-color-pdf": "replaceColor",
   "/pipeline": "automate",
-  "/extract-image-scans": "scannerImageSplit",
-  "/show-javascript": "showJS",
   "/split-by-size-or-count": "split",
-  "/overlay-pdf": "overlayPdfs",
   "/split-pdf-by-sections": "split",
   "/split-pdf-by-chapters": "split",
 };

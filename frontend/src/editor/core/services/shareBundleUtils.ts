@@ -2,7 +2,7 @@ import type JSZipClass from "jszip";
 
 import type { ShareBundleManifest } from "@editor/services/serverStorageBundle";
 
-const MANIFEST_FILENAME = "stirling-share.json";
+const MANIFEST_FILENAME = "hvh-share.json";
 
 type HeaderLike = {
   get?: (name: string) => unknown;

@@ -4,12 +4,12 @@ import type {
   FilesPageOriginFilter,
 } from "@editor/contexts/FilesPageContext";
 import type { DiskFileEntry } from "@editor/services/localFolderContents";
-import type { StirlingFileStub } from "@editor/types/fileContext";
+import type { HVHFileStub } from "@editor/types/fileContext";
 import type { FolderId, FolderRecord } from "@editor/types/folder";
 import { getFolderPath } from "@editor/utils/folderPath";
 
 interface Options {
-  visibleFiles: StirlingFileStub[];
+  visibleFiles: HVHFileStub[];
   visibleFolders: FolderRecord[];
   currentFolderId: FolderId | null;
   foldersById: ReadonlyMap<FolderId, FolderRecord>;

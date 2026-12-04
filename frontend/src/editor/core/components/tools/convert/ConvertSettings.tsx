@@ -1,5 +1,4 @@
 import { useMemo } from "react";
-import { useOfficeConversionDefault } from "@editor/hooks/useOfficeConversionDefault";
 import { Stack, Text, Group, Divider, useMantineTheme } from "@mantine/core";
 import { Button } from "@editor/ui/Button";
 import { Icon } from "@editor/ui/Icon";
@@ -7,7 +6,6 @@ import { useTranslation } from "react-i18next";
 import { useMultipleEndpointsEnabled } from "@editor/hooks/useEndpointConfig";
 import {
   isImageFormat,
-  isWebFormat,
   getAvailableToExtensions as defaultGetAvailableToExtensions,
   usesOfficeEngine,
   getEndpointName,
@@ -19,18 +17,9 @@ import { useLocalProcessingOnly } from "@editor/hooks/useLocalProcessingOnly";
 import GroupedFormatDropdown from "@editor/components/tools/convert/GroupedFormatDropdown";
 import ConvertToImageSettings from "@editor/components/tools/convert/ConvertToImageSettings";
 import ConvertFromImageSettings from "@editor/components/tools/convert/ConvertFromImageSettings";
-import ConvertFromWebSettings from "@editor/components/tools/convert/ConvertFromWebSettings";
-import ConvertFromEmailSettings from "@editor/components/tools/convert/ConvertFromEmailSettings";
 import ConvertFromCbzSettings from "@editor/components/tools/convert/ConvertFromCbzSettings";
 import ConvertToCbzSettings from "@editor/components/tools/convert/ConvertToCbzSettings";
-import ConvertToPdfaSettings from "@editor/components/tools/convert/ConvertToPdfaSettings";
-import ConvertToPdfUaSettings from "@editor/components/tools/convert/ConvertToPdfUaSettings";
-import ConvertToPdfxSettings from "@editor/components/tools/convert/ConvertToPdfxSettings";
-import ConvertFromCbrSettings from "@editor/components/tools/convert/ConvertFromCbrSettings";
-import ConvertToCbrSettings from "@editor/components/tools/convert/ConvertToCbrSettings";
-import ConvertFromEbookSettings from "@editor/components/tools/convert/ConvertFromEbookSettings";
 import ConvertFromSvgSettings from "@editor/components/tools/convert/ConvertFromSvgSettings";
-import ConvertToEpubSettings from "@editor/components/tools/convert/ConvertToEpubSettings";
 import ConvertOfficeEngineSettings from "@editor/components/tools/convert/ConvertOfficeEngineSettings";
 import { ConvertParameters } from "@editor/hooks/tools/convert/useConvertParameters";
 import {
@@ -40,7 +29,7 @@ import {
   OUTPUT_OPTIONS,
   FIT_OPTIONS,
 } from "@editor/constants/convertConstants";
-import { StirlingFile } from "@editor/types/fileContext";
+import { HVHFile } from "@editor/types/fileContext";
 
 interface ConvertSettingsProps {
   parameters: ConvertParameters;
@@ -51,7 +40,7 @@ interface ConvertSettingsProps {
   getAvailableToExtensions?: (
     fromExtension: string,
   ) => Array<{ value: string; label: string; group: string }>;
-  selectedFiles?: StirlingFile[];
+  selectedFiles?: HVHFile[];
   /**
    * Called with the newly chosen source format. The editor uses this to select the loaded files
    * that match; surfaces without loaded files (automation, pipeline builder) simply omit it. Keeping
@@ -65,7 +54,7 @@ const ConvertSettings = ({
   parameters,
   onParameterChange,
   getAvailableToExtensions = defaultGetAvailableToExtensions,
-  selectedFiles = [],
+  selectedFiles: _selectedFiles = [],
   onSourceFormatSelected,
   disabled = false,
 }: ConvertSettingsProps) => {
@@ -75,8 +64,6 @@ const ConvertSettings = ({
     parameters.fromExtension,
     parameters.toExtension,
   );
-  const serverDefault = useOfficeConversionDefault(endpointName);
-  const officeConvert = parameters.useStirlingOfficeConvert ?? serverDefault;
   const { preferences } = usePreferences();
   const localProcessingOnly = useLocalProcessingOnly();
   const hideUnavailableConversions =
@@ -399,36 +386,6 @@ const ConvertSettings = ({
           </>
         )}
 
-      {/* Web to PDF options */}
-      {!officeConvert &&
-      ((isWebFormat(parameters.fromExtension) &&
-        parameters.toExtension === "pdf") ||
-        (parameters.isSmartDetection &&
-          parameters.smartDetectionType === "web")) ? (
-        <>
-          <Divider />
-          <ConvertFromWebSettings
-            parameters={parameters}
-            onParameterChange={onParameterChange}
-            disabled={disabled}
-          />
-        </>
-      ) : null}
-
-      {/* Email to PDF options (EML and MSG formats) */}
-      {(parameters.fromExtension === "eml" ||
-        parameters.fromExtension === "msg") &&
-        parameters.toExtension === "pdf" && (
-          <>
-            <Divider />
-            <ConvertFromEmailSettings
-              parameters={parameters}
-              onParameterChange={onParameterChange}
-              disabled={disabled}
-            />
-          </>
-        )}
-
       {/* CBZ to PDF options */}
       {parameters.fromExtension === "cbz" &&
         parameters.toExtension === "pdf" && (
@@ -455,92 +412,7 @@ const ConvertSettings = ({
           </>
         )}
 
-      {/* PDF to PDF/A options */}
-      {parameters.fromExtension === "pdf" &&
-        parameters.toExtension === "pdfa" && (
-          <>
-            <Divider />
-            <ConvertToPdfaSettings
-              parameters={parameters}
-              onParameterChange={onParameterChange}
-              selectedFiles={selectedFiles}
-              disabled={disabled}
-            />
-          </>
-        )}
-
-      {/* PDF to PDF/UA options */}
-      {parameters.fromExtension === "pdf" &&
-        parameters.toExtension === "pdfua" && (
-          <>
-            <Divider />
-            <ConvertToPdfUaSettings
-              parameters={parameters}
-              onParameterChange={onParameterChange}
-              selectedFiles={selectedFiles}
-              disabled={disabled}
-            />
-          </>
-        )}
-
-      {/* PDF to PDF/X options */}
-      {parameters.fromExtension === "pdf" &&
-        parameters.toExtension === "pdfx" && (
-          <>
-            <Divider />
-            <ConvertToPdfxSettings
-              parameters={parameters}
-              onParameterChange={onParameterChange}
-              selectedFiles={selectedFiles}
-              disabled={disabled}
-            />
-          </>
-        )}
-
-      {/* eBook to PDF options */}
-      {["epub", "mobi", "azw3", "fb2"].includes(parameters.fromExtension) &&
-        parameters.toExtension === "pdf" && (
-          <>
-            <Divider />
-            <ConvertFromEbookSettings
-              parameters={parameters}
-              onParameterChange={onParameterChange}
-              disabled={disabled}
-            />
-          </>
-        )}
-
-      {/* CBR to PDF options */}
-      {parameters.fromExtension === "cbr" &&
-        parameters.toExtension === "pdf" && (
-          <>
-            <Divider />
-            <ConvertFromCbrSettings
-              parameters={parameters}
-              onParameterChange={onParameterChange}
-              disabled={disabled}
-            />
-          </>
-        )}
-
-      {/* PDF to CBR options */}
-      {parameters.fromExtension === "pdf" &&
-        parameters.toExtension === "cbr" && (
-          <>
-            <Divider />
-            <ConvertToCbrSettings
-              parameters={parameters}
-              onParameterChange={onParameterChange}
-              disabled={disabled}
-            />
-          </>
-        )}
-
-      {usesOfficeEngine(parameters.fromExtension, parameters.toExtension) &&
-      !(
-        ["eml", "msg"].includes(parameters.fromExtension) &&
-        parameters.emailOptions.downloadHtml
-      ) ? (
+      {usesOfficeEngine(parameters.fromExtension, parameters.toExtension) ? (
         <>
           <Divider />
           <ConvertOfficeEngineSettings
@@ -551,19 +423,6 @@ const ConvertSettings = ({
           />
         </>
       ) : null}
-
-      {/* PDF to EPUB/AZW3 options */}
-      {parameters.fromExtension === "pdf" &&
-        ["epub", "azw3"].includes(parameters.toExtension) && (
-          <>
-            <Divider />
-            <ConvertToEpubSettings
-              parameters={parameters}
-              onParameterChange={onParameterChange}
-              disabled={disabled}
-            />
-          </>
-        )}
     </Stack>
   );
 };

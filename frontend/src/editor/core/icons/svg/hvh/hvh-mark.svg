@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <g transform="scale(0.24)">
+    <g class="sui-brandmark__a">
+      <path d="M12 46 L23 38 V52 L12 60 Z" />
+      <path d="M34 18 H45 L52.5 73 L49 85 L43.5 77 Z" />
+      <path d="M77 50 L88 42 V56 L77 64 Z" />
+    </g>
+    <g class="sui-brandmark__b">
+      <path d="M3 24 L14 14 V74 H3 Z" />
+      <path d="M21 14 H31 V65 L21 74 Z" />
+      <path d="M56 18 H67 L52.5 73 L48 63 L52 45 Z" />
+      <path d="M69 33 L79 23 V83 H69 Z" />
+      <path d="M86 23 H97 V73 L86 83 Z" />
+    </g>
+  </g>
+</svg>

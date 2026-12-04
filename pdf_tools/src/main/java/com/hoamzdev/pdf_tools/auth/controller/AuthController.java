@@ -6,10 +6,12 @@ import com.hoamzdev.pdf_tools.auth.dto.AuthDtos.AuthResponse;
 import com.hoamzdev.pdf_tools.auth.dto.AuthDtos.LoginRequest;
 import com.hoamzdev.pdf_tools.auth.dto.AuthDtos.MeResponse;
 import com.hoamzdev.pdf_tools.auth.dto.AuthDtos.RegisterRequest;
+import com.hoamzdev.pdf_tools.auth.dto.AuthDtos.TauriOAuthExchangeRequest;
 import com.hoamzdev.pdf_tools.auth.security.AuthCookieService;
 import com.hoamzdev.pdf_tools.auth.security.AuthPrincipal;
 import com.hoamzdev.pdf_tools.auth.service.AuthService;
 import com.hoamzdev.pdf_tools.auth.service.AuthSessionService;
+import com.hoamzdev.pdf_tools.auth.service.TauriOAuthCodeService;
 import com.hoamzdev.pdf_tools.auth.service.TokenGrant;
 import com.hoamzdev.pdf_tools.common.exception.AuthException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -30,11 +32,14 @@ public class AuthController {
     private final AuthService auth;
     private final AuthSessionService sessions;
     private final AuthCookieService cookies;
+    private final TauriOAuthCodeService tauriCodes;
 
-    public AuthController(AuthService auth, AuthSessionService sessions, AuthCookieService cookies) {
+    public AuthController(AuthService auth, AuthSessionService sessions, AuthCookieService cookies,
+            TauriOAuthCodeService tauriCodes) {
         this.auth = auth;
         this.sessions = sessions;
         this.cookies = cookies;
+        this.tauriCodes = tauriCodes;
     }
 
     @GetMapping("/csrf")
@@ -53,6 +58,12 @@ public class AuthController {
     public AuthResponse login(@Valid @RequestBody LoginRequest body,
             HttpServletRequest request, HttpServletResponse response) {
         return completeLogin(auth.login(body), request, response);
+    }
+
+    @PostMapping(value = "/oauth2/exchange", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public AuthResponse exchangeTauriOAuthCode(@Valid @RequestBody TauriOAuthExchangeRequest body,
+            HttpServletRequest request, HttpServletResponse response) {
+        return completeLogin(tauriCodes.consume(body.code(), body.nonce()), request, response);
     }
 
     @GetMapping("/me")

@@ -12,8 +12,6 @@
     "public/vendor/",
     "public/mockServiceWorker.js",
     "public/og-metadata.json",
-    "public/og-metadata.saas.json",
-    "src/editor/core/data/ogImageMap.json",
     "src/editor/core/data/urlSeoOverrides.json",
     "src/editor/core/generated/docsManifest.json",
     "public/pdfjs*/",
@@ -25,7 +23,6 @@
     "*.min.*",
     "*.md",
     "*.wxs",
-    "*.toml",
-    "src/output.css"
+    "*.toml"
   ]
 }

@@ -113,7 +113,6 @@ export const SelfHostedLoginScreen: React.FC<SelfHostedLoginScreenProps> = ({
             onError={handleOAuthError}
             isDisabled={loading}
             serverUrl={serverUrl}
-            mode="selfHosted"
             providers={enabledOAuthProviders}
           />
 

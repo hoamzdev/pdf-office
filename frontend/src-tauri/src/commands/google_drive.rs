@@ -1,0 +1,28 @@
+use tauri::{AppHandle, State};
+
+use super::google_drive_oauth::{self, GoogleDriveResult};
+use crate::state::connection_state::AppConnectionState;
+
+#[tauri::command]
+pub async fn google_drive_authorize(
+    app_handle: AppHandle,
+    window: tauri::WebviewWindow,
+    state: State<'_, AppConnectionState>,
+    client_id: String,
+    pick_files: bool,
+    folders_only: bool,
+) -> Result<GoogleDriveResult, String> {
+    if super::connection::get_connection_config(app_handle, state)
+        .await?
+        .local_processing_only
+    {
+        return Err("Chế độ chỉ xử lý trên thiết bị không cho phép kết nối Google Drive.".into());
+    }
+    let result = google_drive_oauth::authorize(client_id, pick_files, folders_only, |url| {
+        tauri_plugin_opener::open_url(url, None::<&str>)
+            .map_err(|_| "Không mở được trình duyệt. Hãy kiểm tra trình duyệt mặc định.".into())
+    })
+    .await;
+    let _ = window.set_focus();
+    result
+}

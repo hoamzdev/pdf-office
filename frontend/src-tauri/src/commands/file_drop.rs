@@ -212,7 +212,7 @@ mod tests {
 
     #[test]
     fn links_only_a_unique_matching_file() {
-        let directory = std::env::temp_dir().join(format!("stirling-drop-{}", std::process::id()));
+        let directory = std::env::temp_dir().join(format!("hvh-drop-{}", std::process::id()));
         std::fs::create_dir_all(directory.join("other")).unwrap();
         let path = directory.join("report.pdf");
         std::fs::write(&path, b"pdf").unwrap();

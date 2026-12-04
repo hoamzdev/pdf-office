@@ -18,7 +18,11 @@ import org.springframework.security.oauth2.client.OAuth2AuthorizedClient;
 import org.springframework.security.oauth2.client.registration.ClientRegistration;
 import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.security.oauth2.client.registration.InMemoryClientRegistrationRepository;
+import org.springframework.security.oauth2.client.web.DefaultOAuth2AuthorizationRequestResolver;
+import org.springframework.security.oauth2.client.web.OAuth2AuthorizationRequestRedirectFilter;
+import org.springframework.security.oauth2.client.web.OAuth2AuthorizationRequestResolver;
 import org.springframework.security.oauth2.client.web.OAuth2AuthorizedClientRepository;
+import org.springframework.security.oauth2.core.endpoint.OAuth2AuthorizationRequest;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.context.RequestAttributeSecurityContextRepository;
 
@@ -55,6 +59,8 @@ public class GoogleOAuthConfig {
                 .oauth2Login(oauth -> oauth
                         .clientRegistrationRepository(registrations)
                         .authorizedClientRepository(new DiscardingAuthorizedClientRepository())
+                        .authorizationEndpoint(endpoint -> endpoint
+                                .authorizationRequestResolver(new TauriAwareAuthorizationRequestResolver(registrations)))
                         .loginPage(properties.frontendUrl().toString().replaceAll("/+$", "") + "/login")
                         .successHandler(handler).failureHandler(handler))
                 .build();
@@ -68,6 +74,50 @@ public class GoogleOAuthConfig {
         if ((!https && !(http && local)) || uri.getHost() == null || uri.getUserInfo() != null
                 || uri.getQuery() != null || uri.getFragment() != null) {
             throw new IllegalStateException("OAuth URLs must be absolute HTTPS URLs (HTTP is allowed for localhost only).");
+        }
+    }
+
+    /** Preserves desktop Tauri deep-link state across the Google OAuth2 redirect. */
+    private static final class TauriAwareAuthorizationRequestResolver implements OAuth2AuthorizationRequestResolver {
+        private final DefaultOAuth2AuthorizationRequestResolver delegate;
+
+        TauriAwareAuthorizationRequestResolver(ClientRegistrationRepository registrations) {
+            delegate = new DefaultOAuth2AuthorizationRequestResolver(
+                    registrations, OAuth2AuthorizationRequestRedirectFilter.DEFAULT_AUTHORIZATION_REQUEST_BASE_URI);
+        }
+
+        @Override
+        public OAuth2AuthorizationRequest resolve(HttpServletRequest request) {
+            return recordTauriContext(request, delegate.resolve(request));
+        }
+
+        @Override
+        public OAuth2AuthorizationRequest resolve(HttpServletRequest request, String clientRegistrationId) {
+            return recordTauriContext(request, delegate.resolve(request, clientRegistrationId));
+        }
+
+        private static OAuth2AuthorizationRequest recordTauriContext(
+                HttpServletRequest request, OAuth2AuthorizationRequest authRequest) {
+            if (authRequest == null) {
+                return null;
+            }
+            if ("1".equals(request.getParameter("tauri"))) {
+                var session = request.getSession(true);
+                session.setAttribute(GoogleLoginHandler.TAURI_FLOW_ATTR, Boolean.TRUE);
+                String nonce = request.getParameter("nonce");
+                if (GoogleLoginHandler.isValidTauriNonce(nonce)) {
+                    session.setAttribute(GoogleLoginHandler.TAURI_NONCE_ATTR, nonce);
+                } else {
+                    session.removeAttribute(GoogleLoginHandler.TAURI_NONCE_ATTR);
+                }
+            } else {
+                var session = request.getSession(false);
+                if (session != null) {
+                    session.removeAttribute(GoogleLoginHandler.TAURI_FLOW_ATTR);
+                    session.removeAttribute(GoogleLoginHandler.TAURI_NONCE_ATTR);
+                }
+            }
+            return authRequest;
         }
     }
 

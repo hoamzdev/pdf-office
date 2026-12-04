@@ -7,7 +7,7 @@ export type { SettingsSectionEntry };
 
 /**
  * Settings sections searchable in the local pdf_tools build:
- * Preferences (including Account) and About.
+ * Preferences (including Account).
  */
 export const SETTINGS_SECTION_REGISTRY: SettingsSectionEntry[] = [
   ...CORE_SETTINGS_SECTION_REGISTRY,

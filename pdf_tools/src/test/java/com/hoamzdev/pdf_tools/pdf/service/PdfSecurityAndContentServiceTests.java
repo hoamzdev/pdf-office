@@ -119,6 +119,15 @@ class PdfSecurityAndContentServiceTests {
         try (PDDocument doc = Loader.loadPDF(watermarked)) {
             assertThat(doc.getNumberOfPages()).isGreaterThan(0);
         }
+
+        assertThat(PdfSecurityService.isReadOnlyEndpoint("/api/v1/convert/pdf/text")).isTrue();
+        assertThat(PdfSecurityService.isReadOnlyEndpoint("pdf-to-img")).isTrue();
+        assertThat(PdfSecurityService.isReadOnlyEndpoint("list-attachments")).isTrue();
+        assertThat(PdfSecurityService.isReadOnlyEndpoint("view-pdf")).isTrue();
+        assertThat(PdfSecurityService.isReadOnlyEndpoint("rotate-pdf")).isFalse();
+        assertThat(PdfSecurityService.isReadOnlyEndpoint("rotate-pdf/pdf/img")).isFalse();
+        assertThat(PdfSecurityService.isReadOnlyEndpoint("/api/v1/misc/auto-rotate-pdf?dryRun=false")).isFalse();
+        assertThat(PdfSecurityService.isReadOnlyEndpoint(null)).isFalse();
     }
 
     @Test

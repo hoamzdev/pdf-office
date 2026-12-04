@@ -26,12 +26,16 @@ import {
   extractErrorMessage,
   handle422Error,
   isSignupRequiredError,
+  isUnauthorizedError,
 } from "@editor/utils/toolErrorHandler";
+import { useAuth } from "@editor/auth/UseSession";
+import { useAppConfig } from "@editor/contexts/AppConfigContext";
+import { promptSignInToast } from "@editor/services/authPrompt";
 import {
-  StirlingFile,
+  HVHFile,
   extractFiles,
   FileId,
-  StirlingFileStub,
+  HVHFileStub,
 } from "@editor/types/fileContext";
 import { FILE_EVENTS } from "@editor/services/errorUtils";
 import {
@@ -49,10 +53,9 @@ import {
   createChildStub,
   generateProcessedFileMetadata,
 } from "@editor/contexts/file/fileActions";
-import { createNewStirlingFileStub } from "@editor/types/fileContext";
+import { createNewHVHFileStub } from "@editor/types/fileContext";
 import { ToolOperation } from "@editor/types/file";
 import { ensureBackendReady } from "@editor/services/backendReadinessGuard";
-import { trackEditorOperation } from "@editor/services/analytics";
 import { notifyToolCompleted } from "@editor/services/toolUsageTracker";
 import { useWillUseCloud } from "@editor/hooks/useWillUseCloud";
 import { useCreditCheck } from "@editor/hooks/useCreditCheck";
@@ -113,6 +116,8 @@ export const useToolOperation = <TParams>(
   config: ToolOperationConfig<TParams>,
 ): ToolOperationHook<TParams> => {
   const { t } = useTranslation();
+  const { user, isAnonymous } = useAuth();
+  const { config: appConfig } = useAppConfig();
   const { addFiles, consumeFiles, undoConsumeFiles, selectors } =
     useFileContext();
   const { actions: navActions } = useNavigationActions();
@@ -151,7 +156,7 @@ export const useToolOperation = <TParams>(
   // Track last operation for undo functionality
   const lastOperationRef = useRef<{
     inputFiles: File[];
-    inputStirlingFileStubs: StirlingFileStub[];
+    inputHVHFileStubs: HVHFileStub[];
     outputFileIds: FileId[];
   } | null>(null);
 
@@ -213,7 +218,7 @@ export const useToolOperation = <TParams>(
   );
 
   const getCompatibleFiles = useCallback(
-    (params: TParams, selectedFiles: StirlingFile[]) => {
+    (params: TParams, selectedFiles: HVHFile[]) => {
       const endpoint =
         typeof config.endpoint === "function"
           ? config.endpoint(params)
@@ -222,7 +227,7 @@ export const useToolOperation = <TParams>(
         (file) =>
           toolAcceptsFile(
             endpoint ?? undefined,
-            selectors.getStirlingFileStub(file.fileId) ?? file,
+            selectors.getHVHFileStub(file.fileId) ?? file,
           ) &&
           !signedPdfEditRefused(
             getPdfAccess(file),
@@ -234,9 +239,9 @@ export const useToolOperation = <TParams>(
     [config.endpoint, editsInBrowser, selectors],
   );
 
-  const eligibleFilesRef = useRef<StirlingFile[]>([]);
+  const eligibleFilesRef = useRef<HVHFile[]>([]);
   const getEligibleFiles = useCallback(
-    (params: TParams, selectedFiles: StirlingFile[]) => {
+    (params: TParams, selectedFiles: HVHFile[]) => {
       const eligibleFiles = getCompatibleFiles(params, selectedFiles).filter(
         (file) => file.size > 0,
       );
@@ -254,9 +259,9 @@ export const useToolOperation = <TParams>(
   );
 
   const executeOperation = useCallback(
-    async (params: TParams, selectedFiles: StirlingFile[]): Promise<void> => {
+    async (params: TParams, selectedFiles: HVHFile[]): Promise<void> => {
       const policyIds = selectedFiles.flatMap((file) => {
-        const stub = selectors.getStirlingFileStub(file.fileId);
+        const stub = selectors.getHVHFileStub(file.fileId);
         return stub ? policySourceIds(stub) : [file.fileId];
       });
       const cancellation = new AbortController();
@@ -293,11 +298,21 @@ export const useToolOperation = <TParams>(
           console.log("markFileError", e);
         }
       }
-      const validFiles: StirlingFile[] = compatibleFiles.filter(
+      const validFiles: HVHFile[] = compatibleFiles.filter(
         (file) => file.size > 0,
       );
       if (validFiles.length === 0) {
         actions.setError(t("noValidFiles", "No valid files to process"));
+        return;
+      }
+
+      if (appConfig?.enableLogin === true && (!user || isAnonymous)) {
+        const message = t(
+          "auth.signInToUseTool",
+          "Please sign in to use this tool.",
+        );
+        actions.setError(message);
+        promptSignInToast(message);
         return;
       }
 
@@ -359,7 +374,7 @@ export const useToolOperation = <TParams>(
             ),
           cancellation.signal,
           (file) =>
-            selectors.getStirlingFileStub(file.fileId)?.processedFile
+            selectors.getHVHFileStub(file.fileId)?.processedFile
               ?.isEncrypted === true,
           editsInBrowser(runtimeEndpoint),
         );
@@ -586,10 +601,6 @@ export const useToolOperation = <TParams>(
 
         if (processedFiles.length > 0) {
           assertFilesNotBlocked(policyIds);
-          trackEditorOperation(
-            config.operationType,
-            successSourceIds.length || validFiles.length,
-          );
           actions.setFiles(processedFiles);
 
           // Generate thumbnails and download URL concurrently
@@ -626,7 +637,7 @@ export const useToolOperation = <TParams>(
             processedFiles.map((file) => generateProcessedFileMetadata(file)),
           );
 
-          const { inputFileIds, inputStirlingFileStubs } = buildInputTracking(
+          const { inputFileIds, inputHVHFileStubs } = buildInputTracking(
             validFiles,
             selectors,
           );
@@ -641,7 +652,7 @@ export const useToolOperation = <TParams>(
             // Output is a modified version of the input — link it to the input's version chain.
             // The input is removed from the workbench and replaced in-place by the output.
             const downloadLocalPath =
-              selectors.getStirlingFileStub(validFiles[0].fileId)
+              selectors.getHVHFileStub(validFiles[0].fileId)
                 ?.localFilePath ?? null;
 
             const newToolOperation: ToolOperation = {
@@ -650,8 +661,8 @@ export const useToolOperation = <TParams>(
             };
 
             const successInputStubs = successSourceIds
-              .map((id) => selectors.getStirlingFileStub(id))
-              .filter(Boolean) as StirlingFileStub[];
+              .map((id) => selectors.getHVHFileStub(id))
+              .filter(Boolean) as HVHFileStub[];
 
             if (successInputStubs.length !== processedFiles.length) {
               console.warn(
@@ -663,7 +674,7 @@ export const useToolOperation = <TParams>(
               );
             }
 
-            const { outputStirlingFileStubs, outputStirlingFiles } =
+            const { outputHVHFileStubs, outputHVHFiles } =
               buildOutputPairs(
                 processedFiles,
                 thumbnails,
@@ -671,8 +682,8 @@ export const useToolOperation = <TParams>(
                 (file, thumbnail, metadata, index) =>
                   createChildStub(
                     successInputStubs[index] ||
-                      inputStirlingFileStubs[index] ||
-                      inputStirlingFileStubs[0],
+                      inputHVHFileStubs[index] ||
+                      inputHVHFileStubs[0],
                     newToolOperation,
                     file,
                     metadata?.thumbnailUrl || thumbnail,
@@ -692,8 +703,8 @@ export const useToolOperation = <TParams>(
             assertFilesNotBlocked(policyIds);
             const outputFileIds = await consumeFiles(
               toConsumeInputIds,
-              outputStirlingFiles,
-              outputStirlingFileStubs,
+              outputHVHFiles,
+              outputHVHFileStubs,
             );
             // Tell the viewer to follow the replacement file — consumeFiles prepends the new file
             // to the list, so activeFileIndex would point to the wrong file without this.
@@ -705,11 +716,11 @@ export const useToolOperation = <TParams>(
 
             // Carry the desktop save path forward so the output can be saved back to the same file
             if (toConsumeInputIds.length === 1 && outputFileIds.length === 1) {
-              const inputStub = selectors.getStirlingFileStub(
+              const inputStub = selectors.getHVHFileStub(
                 toConsumeInputIds[0],
               );
               if (inputStub?.localFilePath) {
-                fileActions.updateStirlingFileStub(outputFileIds[0], {
+                fileActions.updateHVHFileStub(outputFileIds[0], {
                   localFilePath: inputStub.localFilePath,
                 });
               }
@@ -724,7 +735,7 @@ export const useToolOperation = <TParams>(
 
             lastOperationRef.current = {
               inputFiles: extractFiles(validFiles),
-              inputStirlingFileStubs: inputStirlingFileStubs.map((record) => ({
+              inputHVHFileStubs: inputHVHFileStubs.map((record) => ({
                 ...record,
               })),
               outputFileIds,
@@ -744,13 +755,13 @@ export const useToolOperation = <TParams>(
             // Outputs are independent artifacts (format conversion, merge, split).
             // Create fresh root stubs with no parent chain, then swap out only the inputs
             // that successfully produced outputs — other workbench files are untouched.
-            const { outputStirlingFileStubs, outputStirlingFiles } =
+            const { outputHVHFileStubs, outputHVHFiles } =
               buildOutputPairs(
                 processedFiles,
                 thumbnails,
                 processedFileMetadataArray,
                 (file, thumbnail, metadata) =>
-                  createNewStirlingFileStub(
+                  createNewHVHFileStub(
                     file,
                     undefined,
                     metadata?.thumbnailUrl || thumbnail,
@@ -769,8 +780,8 @@ export const useToolOperation = <TParams>(
             assertFilesNotBlocked(policyIds);
             const outputFileIds = await consumeFiles(
               toConsumeInputIds,
-              outputStirlingFiles,
-              outputStirlingFileStubs,
+              outputHVHFiles,
+              outputHVHFileStubs,
             );
             producedFileIds = outputFileIds;
 
@@ -792,7 +803,7 @@ export const useToolOperation = <TParams>(
 
             lastOperationRef.current = {
               inputFiles: extractFiles(validFiles),
-              inputStirlingFileStubs: inputStirlingFileStubs.map((record) => ({
+              inputHVHFileStubs: inputHVHFileStubs.map((record) => ({
                 ...record,
               })),
               outputFileIds,
@@ -815,7 +826,7 @@ export const useToolOperation = <TParams>(
           // the outputs that replaced it.
           notifyToolCompleted({
             toolId: config.operationType,
-            inputs: inputStirlingFileStubs.filter((stub) =>
+            inputs: inputHVHFileStubs.filter((stub) =>
               consumedInputIds.includes(stub.id),
             ),
             outputFileIds: producedFileIds,
@@ -825,6 +836,13 @@ export const useToolOperation = <TParams>(
       } catch (error) {
         if (cancellation.signal.aborted) return;
         if (isSignupRequiredError(error)) {
+          actions.setStatus("");
+          return;
+        }
+        if (isUnauthorizedError(error)) {
+          actions.setError(
+            t("auth.signInToUseTool", "Please sign in to use this tool."),
+          );
           actions.setStatus("");
           return;
         }
@@ -864,6 +882,9 @@ export const useToolOperation = <TParams>(
     },
     [
       t,
+      user,
+      isAnonymous,
+      appConfig?.enableLogin,
       config,
       actions,
       selectors,
@@ -915,11 +936,11 @@ export const useToolOperation = <TParams>(
       return;
     }
 
-    const { inputFiles, inputStirlingFileStubs, outputFileIds } =
+    const { inputFiles, inputHVHFileStubs, outputFileIds } =
       lastOperationRef.current;
 
     // Validate that we have data to undo
-    if (inputFiles.length === 0 || inputStirlingFileStubs.length === 0) {
+    if (inputFiles.length === 0 || inputHVHFileStubs.length === 0) {
       actions.setError(
         t("invalidUndoData", "Cannot undo: invalid operation data"),
       );
@@ -938,7 +959,7 @@ export const useToolOperation = <TParams>(
 
     try {
       // Undo the consume operation
-      await undoConsumeFiles(inputFiles, inputStirlingFileStubs, outputFileIds);
+      await undoConsumeFiles(inputFiles, inputHVHFileStubs, outputFileIds);
 
       // Clear results and operation tracking
       resetResults();

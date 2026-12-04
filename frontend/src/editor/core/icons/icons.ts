@@ -349,43 +349,43 @@ import Zap from "lucide-static/icons/zap.svg?react";
 import ZoomIn from "lucide-static/icons/zoom-in.svg?react";
 import ZoomOut from "lucide-static/icons/zoom-out.svg?react";
 
-import AnnotationOff from "@editor/icons/svg/stirling/annotation-off.svg?react";
-import Api from "@editor/icons/svg/stirling/api.svg?react";
-import Automate from "@editor/icons/svg/stirling/automate.svg?react";
-import Cpu from "@editor/icons/svg/stirling/cpu.svg?react";
-import Editor from "@editor/icons/svg/stirling/editor.svg?react";
-import FileConvert from "@editor/icons/svg/stirling/file-convert.svg?react";
-import FileDocArchive from "@editor/icons/svg/stirling/file-doc-archive.svg?react";
-import FileDocCode from "@editor/icons/svg/stirling/file-doc-code.svg?react";
-import FileDocImage from "@editor/icons/svg/stirling/file-doc-image.svg?react";
-import FileDocSheet from "@editor/icons/svg/stirling/file-doc-sheet.svg?react";
-import FileDocText from "@editor/icons/svg/stirling/file-doc-text.svg?react";
-import FileHtml from "@editor/icons/svg/stirling/file-html.svg?react";
-import FileLockOpen from "@editor/icons/svg/stirling/file-lock-open.svg?react";
-import FormScan from "@editor/icons/svg/stirling/form-scan.svg?react";
-import FilePdf from "@editor/icons/svg/stirling/file-pdf.svg?react";
-import Ftp from "@editor/icons/svg/stirling/ftp.svg?react";
-import ImageCompare from "@editor/icons/svg/stirling/image-compare.svg?react";
-import LineWeight from "@editor/icons/svg/stirling/line-weight.svg?react";
-import LockOpenPassword from "@editor/icons/svg/stirling/lock-open-password.svg?react";
-import MoveItemDown from "@editor/icons/svg/stirling/move-item-down.svg?react";
-import OverlayPages from "@editor/icons/svg/stirling/overlay-pages.svg?react";
-import Password from "@editor/icons/svg/stirling/password.svg?react";
-import Polyline from "@editor/icons/svg/stirling/polyline.svg?react";
-import QrCode from "@editor/icons/svg/stirling/qr-code.svg?react";
-import Redact from "@editor/icons/svg/stirling/redact.svg?react";
-import RadioChecked from "@editor/icons/svg/stirling/radio-checked.svg?react";
-import RemoveSelection from "@editor/icons/svg/stirling/remove-selection.svg?react";
-import ReplaceText from "@editor/icons/svg/stirling/replace-text.svg?react";
-import SelectAll from "@editor/icons/svg/stirling/select-all.svg?react";
-import Sftp from "@editor/icons/svg/stirling/sftp.svg?react";
-import SinglePage from "@editor/icons/svg/stirling/single-page.svg?react";
-import StirlingMark from "@editor/icons/svg/stirling/stirling-mark.svg?react";
-import StirlingMarkThinking from "@editor/icons/svg/stirling/stirling-mark-thinking.svg?react";
-import StirlingTile from "@editor/icons/svg/stirling/stirling-tile.svg?react";
-import UniversalAccess from "@editor/icons/svg/stirling/universal-access.svg?react";
-import UsersPlus from "@editor/icons/svg/stirling/users-plus.svg?react";
-import Watermark from "@editor/icons/svg/stirling/watermark.svg?react";
+import AnnotationOff from "@editor/icons/svg/hvh/annotation-off.svg?react";
+import Api from "@editor/icons/svg/hvh/api.svg?react";
+import Automate from "@editor/icons/svg/hvh/automate.svg?react";
+import Cpu from "@editor/icons/svg/hvh/cpu.svg?react";
+import Editor from "@editor/icons/svg/hvh/editor.svg?react";
+import FileConvert from "@editor/icons/svg/hvh/file-convert.svg?react";
+import FileDocArchive from "@editor/icons/svg/hvh/file-doc-archive.svg?react";
+import FileDocCode from "@editor/icons/svg/hvh/file-doc-code.svg?react";
+import FileDocImage from "@editor/icons/svg/hvh/file-doc-image.svg?react";
+import FileDocSheet from "@editor/icons/svg/hvh/file-doc-sheet.svg?react";
+import FileDocText from "@editor/icons/svg/hvh/file-doc-text.svg?react";
+import FileHtml from "@editor/icons/svg/hvh/file-html.svg?react";
+import FileLockOpen from "@editor/icons/svg/hvh/file-lock-open.svg?react";
+import FormScan from "@editor/icons/svg/hvh/form-scan.svg?react";
+import FilePdf from "@editor/icons/svg/hvh/file-pdf.svg?react";
+import Ftp from "@editor/icons/svg/hvh/ftp.svg?react";
+import ImageCompare from "@editor/icons/svg/hvh/image-compare.svg?react";
+import LineWeight from "@editor/icons/svg/hvh/line-weight.svg?react";
+import LockOpenPassword from "@editor/icons/svg/hvh/lock-open-password.svg?react";
+import MoveItemDown from "@editor/icons/svg/hvh/move-item-down.svg?react";
+import OverlayPages from "@editor/icons/svg/hvh/overlay-pages.svg?react";
+import Password from "@editor/icons/svg/hvh/password.svg?react";
+import Polyline from "@editor/icons/svg/hvh/polyline.svg?react";
+import QrCode from "@editor/icons/svg/hvh/qr-code.svg?react";
+import Redact from "@editor/icons/svg/hvh/redact.svg?react";
+import RadioChecked from "@editor/icons/svg/hvh/radio-checked.svg?react";
+import RemoveSelection from "@editor/icons/svg/hvh/remove-selection.svg?react";
+import ReplaceText from "@editor/icons/svg/hvh/replace-text.svg?react";
+import SelectAll from "@editor/icons/svg/hvh/select-all.svg?react";
+import Sftp from "@editor/icons/svg/hvh/sftp.svg?react";
+import SinglePage from "@editor/icons/svg/hvh/single-page.svg?react";
+import HVHMark from "@editor/icons/svg/hvh/hvh-mark.svg?react";
+import HVHMarkThinking from "@editor/icons/svg/hvh/hvh-mark-thinking.svg?react";
+import HVHTile from "@editor/icons/svg/hvh/hvh-tile.svg?react";
+import UniversalAccess from "@editor/icons/svg/hvh/universal-access.svg?react";
+import UsersPlus from "@editor/icons/svg/hvh/users-plus.svg?react";
+import Watermark from "@editor/icons/svg/hvh/watermark.svg?react";
 
 import Apple from "@editor/icons/svg/third-party/apple.svg?react";
 import Authentik from "@editor/icons/svg/third-party/authentik.svg?react";
@@ -427,8 +427,8 @@ type IconComponent = ComponentType<SVGProps<SVGSVGElement>>;
 
 interface IconEntry {
   Component: IconComponent;
-  /** Where the drawing comes from: lucide, our own svg/stirling, or a brand mark that keeps its own colours. */
-  kind: "lucide" | "stirling" | "brand";
+  /** Where the drawing comes from: lucide, our own svg/hvh, or a brand mark that keeps its own colours. */
+  kind: "lucide" | "hvh" | "brand";
 }
 
 export const ICONS = {
@@ -782,44 +782,44 @@ export const ICONS = {
   zap: { Component: Zap, kind: "lucide" },
   "zoom-in": { Component: ZoomIn, kind: "lucide" },
   "zoom-out": { Component: ZoomOut, kind: "lucide" },
-  "annotation-off": { Component: AnnotationOff, kind: "stirling" },
-  api: { Component: Api, kind: "stirling" },
-  automate: { Component: Automate, kind: "stirling" },
-  cpu: { Component: Cpu, kind: "stirling" },
-  editor: { Component: Editor, kind: "stirling" },
-  "file-convert": { Component: FileConvert, kind: "stirling" },
-  "file-doc-archive": { Component: FileDocArchive, kind: "stirling" },
-  "file-doc-code": { Component: FileDocCode, kind: "stirling" },
-  "file-doc-image": { Component: FileDocImage, kind: "stirling" },
-  "file-doc-sheet": { Component: FileDocSheet, kind: "stirling" },
-  "file-doc-text": { Component: FileDocText, kind: "stirling" },
-  "file-html": { Component: FileHtml, kind: "stirling" },
-  "file-lock-open": { Component: FileLockOpen, kind: "stirling" },
-  "file-pdf": { Component: FilePdf, kind: "stirling" },
-  "form-scan": { Component: FormScan, kind: "stirling" },
-  ftp: { Component: Ftp, kind: "stirling" },
-  "image-compare": { Component: ImageCompare, kind: "stirling" },
-  "line-weight": { Component: LineWeight, kind: "stirling" },
-  "lock-open-password": { Component: LockOpenPassword, kind: "stirling" },
-  "move-item-down": { Component: MoveItemDown, kind: "stirling" },
-  "overlay-pages": { Component: OverlayPages, kind: "stirling" },
-  password: { Component: Password, kind: "stirling" },
-  polyline: { Component: Polyline, kind: "stirling" },
-  "qr-code": { Component: QrCode, kind: "stirling" },
-  redact: { Component: Redact, kind: "stirling" },
-  "radio-checked": { Component: RadioChecked, kind: "stirling" },
-  "remove-selection": { Component: RemoveSelection, kind: "stirling" },
-  "replace-text": { Component: ReplaceText, kind: "stirling" },
-  "select-all": { Component: SelectAll, kind: "stirling" },
-  sftp: { Component: Sftp, kind: "stirling" },
-  "single-page": { Component: SinglePage, kind: "stirling" },
+  "annotation-off": { Component: AnnotationOff, kind: "hvh" },
+  api: { Component: Api, kind: "hvh" },
+  automate: { Component: Automate, kind: "hvh" },
+  cpu: { Component: Cpu, kind: "hvh" },
+  editor: { Component: Editor, kind: "hvh" },
+  "file-convert": { Component: FileConvert, kind: "hvh" },
+  "file-doc-archive": { Component: FileDocArchive, kind: "hvh" },
+  "file-doc-code": { Component: FileDocCode, kind: "hvh" },
+  "file-doc-image": { Component: FileDocImage, kind: "hvh" },
+  "file-doc-sheet": { Component: FileDocSheet, kind: "hvh" },
+  "file-doc-text": { Component: FileDocText, kind: "hvh" },
+  "file-html": { Component: FileHtml, kind: "hvh" },
+  "file-lock-open": { Component: FileLockOpen, kind: "hvh" },
+  "file-pdf": { Component: FilePdf, kind: "hvh" },
+  "form-scan": { Component: FormScan, kind: "hvh" },
+  ftp: { Component: Ftp, kind: "hvh" },
+  "image-compare": { Component: ImageCompare, kind: "hvh" },
+  "line-weight": { Component: LineWeight, kind: "hvh" },
+  "lock-open-password": { Component: LockOpenPassword, kind: "hvh" },
+  "move-item-down": { Component: MoveItemDown, kind: "hvh" },
+  "overlay-pages": { Component: OverlayPages, kind: "hvh" },
+  password: { Component: Password, kind: "hvh" },
+  polyline: { Component: Polyline, kind: "hvh" },
+  "qr-code": { Component: QrCode, kind: "hvh" },
+  redact: { Component: Redact, kind: "hvh" },
+  "radio-checked": { Component: RadioChecked, kind: "hvh" },
+  "remove-selection": { Component: RemoveSelection, kind: "hvh" },
+  "replace-text": { Component: ReplaceText, kind: "hvh" },
+  "select-all": { Component: SelectAll, kind: "hvh" },
+  sftp: { Component: Sftp, kind: "hvh" },
+  "single-page": { Component: SinglePage, kind: "hvh" },
   // Brand: they paint with their own fills and CSS classes, so <Icon> must not restroke them.
-  "stirling-mark": { Component: StirlingMark, kind: "brand" },
-  "stirling-mark-thinking": { Component: StirlingMarkThinking, kind: "brand" },
-  "stirling-tile": { Component: StirlingTile, kind: "brand" },
-  "universal-access": { Component: UniversalAccess, kind: "stirling" },
-  "users-plus": { Component: UsersPlus, kind: "stirling" },
-  watermark: { Component: Watermark, kind: "stirling" },
+  "hvh-mark": { Component: HVHMark, kind: "brand" },
+  "hvh-mark-thinking": { Component: HVHMarkThinking, kind: "brand" },
+  "hvh-tile": { Component: HVHTile, kind: "brand" },
+  "universal-access": { Component: UniversalAccess, kind: "hvh" },
+  "users-plus": { Component: UsersPlus, kind: "hvh" },
+  watermark: { Component: Watermark, kind: "hvh" },
   apple: { Component: Apple, kind: "brand" },
   authentik: { Component: Authentik, kind: "brand" },
   box: { Component: Box, kind: "brand" },

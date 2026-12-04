@@ -64,30 +64,6 @@
   flex-shrink: 0;
 }
 
-.file-sidebar-file-icon-hover-hide {
-  display: block;
-}
-
-.file-sidebar-file-item:hover .file-sidebar-file-icon-hover-hide {
-  display: none;
-}
-
-.file-sidebar-file-checkbox-hover {
-  display: none;
-  width: 20px;
-  height: 20px;
-  border-radius: 5px;
-  border: 1.5px solid var(--c-border-strong);
-}
-
-.file-sidebar-file-item:hover .file-sidebar-file-checkbox-hover {
-  display: block;
-}
-
-.file-sidebar-file-item.selected .file-sidebar-file-checkbox-hover {
-  display: none;
-}
-
 /* Centred rather than pinned to the corner: the 24px frame is wider than the
    wrapper, and the page inside it is what has to line up. */
 .file-sidebar-file-icon {
@@ -95,23 +71,6 @@
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-}
-
-/* Checked state */
-.file-sidebar-file-check {
-  width: 20px;
-  height: 20px;
-  border-radius: 5px;
-  background-color: var(--c-primary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.file-sidebar-check-svg {
-  color: var(--c-text-on-primary);
-  flex-shrink: 0;
 }
 
 /* Processing state: a spinner in the running policy's colour (set inline via
@@ -244,10 +203,6 @@
 
 .file-sidebar-file-item.viewed .file-sidebar-file-name {
   color: var(--color-green-dark);
-}
-
-.file-sidebar-file-item.viewed .file-sidebar-file-check {
-  background-color: var(--c-success);
 }
 
 /* viewed takes precedence over selected */

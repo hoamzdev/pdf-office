@@ -19,8 +19,8 @@ vars:
   DEV_LABEL:
     sh: >-
       {{if eq OS "windows"}}powershell -NoProfile -Command '$root = git rev-parse --show-toplevel 2>$null; if (-not $root) { $root = (Get-Location).Path }; Split-Path -Leaf $root'{{else}}basename "$(git rev-parse --show-toplevel 2>/dev/null || pwd)"{{end}}
-  VITEST_JOBS: "{{if .STIRLING_CHECK_JOBS}} --maxWorkers={{.STIRLING_CHECK_JOBS}}{{end}}"
-  OX_THREADS: "{{if .STIRLING_CHECK_JOBS}} --threads={{.STIRLING_CHECK_JOBS}}{{end}}"
+  VITEST_JOBS: "{{if .HVH_CHECK_JOBS}} --maxWorkers={{.HVH_CHECK_JOBS}}{{end}}"
+  OX_THREADS: "{{if .HVH_CHECK_JOBS}} --threads={{.HVH_CHECK_JOBS}}{{end}}"
 
 tasks:
   install:
@@ -89,7 +89,7 @@ tasks:
       OPEN: '{{.OPEN | default ""}}'
     env:
       BACKEND_URL: "{{.BACKEND_URL}}"
-      STIRLING_DEV_LABEL: "{{.DEV_LABEL}}"
+      HVH_DEV_LABEL: "{{.DEV_LABEL}}"
     cmds:
       - "npx vite --mode {{.MODE}} --port {{.PORT}}{{if .OPEN}} --open{{end}}"
 

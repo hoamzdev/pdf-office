@@ -67,8 +67,6 @@ export function validateSplitParameters(params: SplitParameters): boolean {
       return params.splitValue.trim() !== "";
     case SPLIT_METHODS.BY_CHAPTERS:
       return params.bookmarkLevel !== "";
-    case SPLIT_METHODS.BY_PAGE_DIVIDER:
-      return true; // No required parameters
     case SPLIT_METHODS.BY_POSTER:
       return (
         params.pageSize !== "" && params.xFactor !== "" && params.yFactor !== ""

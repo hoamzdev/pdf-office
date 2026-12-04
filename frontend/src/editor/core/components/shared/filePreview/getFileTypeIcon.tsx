@@ -1,7 +1,7 @@
 import React from "react";
 import { FileDocIcon } from "@editor/components/shared/FileDocIcon";
 import type { FileDocVariant } from "@editor/components/shared/FileDocIcon";
-import type { StirlingFileStub } from "@editor/types/fileContext";
+import type { HVHFileStub } from "@editor/types/fileContext";
 import { detectFileExtension } from "@editor/utils/fileUtils";
 
 export const SPREADSHEET_EXTS = new Set(["csv", "xls", "xlsx", "ods"]);
@@ -47,7 +47,7 @@ export const CODE_EXTS = new Set([
   "yml",
 ]);
 
-type FileLike = File | StirlingFileStub;
+type FileLike = File | HVHFileStub;
 
 export function getFileDocVariant(ext: string, mime = ""): FileDocVariant {
   if (ext === "pdf" || mime === "application/pdf") return "pdf";

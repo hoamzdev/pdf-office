@@ -26,6 +26,12 @@ function stripBasePath(pathname: string): string {
   return pathname;
 }
 
+function isSyntheticGoogleUsername(
+  username: string | null | undefined,
+): boolean {
+  return Boolean(username && /^google_[0-9a-f]{32}$/i.test(username));
+}
+
 /**
  * Derive a display name from the Spring user. Anonymous users get the
  * (optionally localised) "User" placeholder; returns null only when there is
@@ -37,7 +43,11 @@ export function deriveDisplayName(
 ): string | null {
   if (!user) return null;
   if (user.is_anonymous) return translate("auth.displayName.user", "User");
-  return user.username || user.email || null;
+  if (user.displayName) return user.displayName;
+  if (user.username && !isSyntheticGoogleUsername(user.username)) {
+    return user.username;
+  }
+  return user.email || user.username || null;
 }
 
 export interface SpringAuthProviderProps {
@@ -199,7 +209,7 @@ export function SpringAuthProvider({
     session,
     user,
     displayName: deriveDisplayName(user, translate),
-    isAnonymous: user?.is_anonymous === true,
+    isAnonymous: !user || user.is_anonymous === true,
     isAdmin: isAdminRole(user?.role),
     portalAccess: user?.portalAccess ?? isAdminRole(user?.role),
     role: user?.role ?? null,

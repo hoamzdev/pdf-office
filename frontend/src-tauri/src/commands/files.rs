@@ -194,7 +194,7 @@ mod tests {
     use super::*;
 
     fn temp_dir(tag: &str) -> std::path::PathBuf {
-        let dir = std::env::temp_dir().join(format!("stirling_{}_{}", tag, std::process::id()));
+        let dir = std::env::temp_dir().join(format!("hvh_{}_{}", tag, std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         dir
@@ -325,7 +325,7 @@ mod tests {
     #[test]
     fn an_ejected_volume_is_offline_because_volumes_is_a_mount_parent() {
         assert_eq!(
-            state(Path::new("/Volumes/StirlingEjectedTestDisk/report.pdf")),
+            state(Path::new("/Volumes/HVHEjectedTestDisk/report.pdf")),
             unavailable(DiskUnavailableReason::Offline)
         );
     }

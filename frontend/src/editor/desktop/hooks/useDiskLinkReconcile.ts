@@ -45,7 +45,7 @@ export function useDiskLinkReconcile() {
       // Cut the link in the workbench too, so Ctrl+S becomes Save As in this
       // session rather than only after a restart.
       files.forEach((file) =>
-        actions.updateStirlingFileStub(file.id, detachedFields(file.path)),
+        actions.updateHVHFileStub(file.id, detachedFields(file.path)),
       );
 
       if (
@@ -65,7 +65,7 @@ export function useDiskLinkReconcile() {
               if (!stub) return;
               void saveOrphanAsCopy(stub).then((saved) => {
                 if (saved)
-                  actions.updateStirlingFileStub(stub.id, saved.updates);
+                  actions.updateHVHFileStub(stub.id, saved.updates);
               });
             }
           : undefined,

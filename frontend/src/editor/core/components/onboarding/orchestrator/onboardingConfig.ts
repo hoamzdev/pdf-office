@@ -7,9 +7,7 @@ export type OnboardingStepId =
   | "admin-overview"
   | "tool-layout"
   | "tour-overview"
-  | "server-license"
-  | "analytics-choice"
-  | "mfa-setup";
+  | "server-license";
 
 export type OnboardingStepType = "modal-slide" | "tool-prompt";
 
@@ -51,9 +49,7 @@ export interface OnboardingStep {
     | "security-check"
     | "admin-overview"
     | "server-license"
-    | "tour-overview"
-    | "analytics-choice"
-    | "mfa-setup";
+    | "tour-overview";
   allowDismiss?: boolean;
 }
 

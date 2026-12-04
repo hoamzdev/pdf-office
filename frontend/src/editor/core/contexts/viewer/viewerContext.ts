@@ -54,24 +54,6 @@ export interface ViewerContextType {
   toggleLayerSidebar: () => void;
   hasLayers: boolean;
   setHasLayers: (value: boolean) => void;
-  isCommentsSidebarVisible: boolean;
-  setCommentsSidebarVisible: (visible: boolean) => void;
-  toggleCommentsSidebar: () => void;
-
-  /** Request focus or highlight of a comment card in the sidebar (opens sidebar, then scrolls + flashes or focuses input). */
-  highlightCommentRequest: {
-    documentId: string;
-    pageIndex: number;
-    annotationId: string;
-    action: "focus" | "highlight";
-  } | null;
-  requestCommentFocus: (
-    documentId: string,
-    pageIndex: number,
-    annotationId: string,
-    hasContent: boolean,
-  ) => void;
-  clearHighlightCommentRequest: () => void;
 
   isSearchInterfaceVisible: boolean;
   searchInterfaceActions: {

@@ -9,6 +9,13 @@ export const TOOL_PANEL_WIDTHS: Record<ToolPanelSize, string> = {
   lg: "28rem",
 };
 
+/** Pixel equivalents (at 16px root font-size) used as defaults when clamping resized panels. */
+export const TOOL_PANEL_WIDTH_PX: Record<ToolPanelSize, number> = {
+  sm: 296,
+  md: 368,
+  lg: 448,
+};
+
 let currentSize: ToolPanelSize = "sm";
 const listeners = new Set<() => void>();
 
@@ -38,4 +45,11 @@ export function useToolPanelSize(size: ToolPanelSize): void {
 /** The desktop tool panel's current width, as a CSS length. */
 export function useToolPanelWidth(): string {
   return TOOL_PANEL_WIDTHS[useSyncExternalStore(subscribe, () => currentSize)];
+}
+
+/** The desktop tool panel's current default width in pixels. */
+export function useToolPanelDefaultWidthPx(): number {
+  return TOOL_PANEL_WIDTH_PX[
+    useSyncExternalStore(subscribe, () => currentSize)
+  ];
 }

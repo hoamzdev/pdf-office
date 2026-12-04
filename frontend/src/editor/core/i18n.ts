@@ -29,7 +29,8 @@ i18n
   .use(LanguageDetector)
   .use(initReactI18next)
   .init({
-    fallbackLng: "en-US",
+    lng: "vi-VN",
+    fallbackLng: "vi-VN",
     supportedLngs: Object.keys(supportedLanguages),
     load: "currentOnly",
     nonExplicitSupportedLngs: false,
@@ -56,11 +57,7 @@ i18n
     detection: {
       order: ["localStorage", "navigator", "htmlTag"],
       caches: [], // Don't cache auto-detected language - only cache when user manually selects
-      convertDetectedLanguage: (lng: string) => {
-        // Map bare en to en-US
-        const normalized = normalizeLanguageCode(lng);
-        return normalized === "en" ? "en-US" : normalized;
-      },
+      convertDetectedLanguage: (_lng: string) => "vi-VN",
     },
 
     react: {
@@ -180,12 +177,12 @@ export function updateSupportedLanguages(
     return;
   }
 
-  // Determine fallback: prefer validDefault if in the list, then en-US, then first valid language
+  // Determine fallback: prefer validDefault if in the list, then vi-VN, then first valid language
   const fallback =
     validDefault && validLanguages.includes(validDefault)
       ? validDefault
-      : validLanguages.includes("en-US")
-        ? "en-US"
+      : validLanguages.includes("vi-VN")
+        ? "vi-VN"
         : validLanguages[0];
 
   i18n.options.supportedLngs = validLanguages;

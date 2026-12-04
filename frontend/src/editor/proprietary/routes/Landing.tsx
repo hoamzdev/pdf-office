@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "@editor/auth/UseSession";
 import { useAppConfig } from "@editor/contexts/AppConfigContext";
 import { useSuppressQuickNavRail } from "@editor/contexts/QuickNavHostContext";
@@ -12,24 +12,21 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@editor/ui/Button";
 
 /**
- * Landing component - Smart router based on authentication status
- *
- * If login is disabled: Show the app directly (anonymous mode)
- * If user is authenticated: Show the app
- * If user is not authenticated: Show Login or redirect to /login
+ * Landing component - Allows entering the app directly with or without login.
+ * Shows the app when backend is reachable (or login is disabled), and shows
+ * a backend-unreachable fallback only if the backend cannot be reached yet.
  */
 export default function Landing() {
   const { session, loading: authLoading } = useAuth();
-  const { config, loading: configLoading, refetch } = useAppConfig();
+  const { configFromServer, loading: configLoading, refetch } = useAppConfig();
   const backendProbe = useBackendProbe();
-  const location = useLocation();
   const navigate = useNavigate();
   const { t } = useTranslation();
 
   // The probe gates only the signed-out backend-down screen: a session means
   // /auth/me already answered.
-  const loading = authLoading || (configLoading && !config);
-  const probePending = backendProbe.loading;
+  const loading = authLoading || (configLoading && !configFromServer);
+  const probePending = !configFromServer && backendProbe.loading;
 
   // The backend-down screen is not the app. Loading is: it resolves in a moment.
   useSuppressQuickNavRail(!session && backendProbe.status !== "up");
@@ -81,9 +78,8 @@ export default function Landing() {
     );
   }
 
-  // If login is disabled, show app directly (anonymous mode)
-  if (config?.enableLogin === false || backendProbe.loginDisabled) {
-    console.debug("[Landing] Login disabled - showing app in anonymous mode");
+  // If login is disabled or backend already returned app-config, show app directly
+  if (configFromServer || backendProbe.loginDisabled) {
     return <AppRoot />;
   }
 
@@ -131,26 +127,6 @@ export default function Landing() {
     );
   }
 
-  // If we have a session, show the main app
-  // Note: First login password change is now handled by the onboarding flow
-  if (session) {
-    return <AppRoot />;
-  }
-
-  // No session - redirect to login page. The URL always shows /login when not
-  // authenticated, and carries where we came from so signing in returns there
-  // (going to /editor and logging in lands back on /editor, not the role
-  // router). Also passed as router state; the query is what survives a reload.
-  const returnTo = encodeURIComponent(
-    location.pathname + location.search + location.hash,
-  );
-  return config?.enableLogin === true && !backendProbe.loginDisabled ? (
-    <Navigate
-      to={`/login?from=${returnTo}`}
-      replace
-      state={{ from: location }}
-    />
-  ) : (
-    <AppRoot />
-  );
+  // Show the main app for both signed-in and unauthenticated users
+  return <AppRoot />;
 }

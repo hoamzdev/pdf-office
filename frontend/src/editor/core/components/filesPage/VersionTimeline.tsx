@@ -6,7 +6,7 @@ import { ActionIcon } from "@editor/ui/ActionIcon";
 import { Icon } from "@editor/ui/Icon";
 import { FileId, ToolOperation } from "@editor/types/file";
 import { toolOperationLabel } from "@editor/utils/toolOperationLabel";
-import { StirlingFileStub } from "@editor/types/fileContext";
+import { HVHFileStub } from "@editor/types/fileContext";
 import { formatFileSize, getFileDate } from "@editor/utils/fileUtils";
 import { downloadFileFromStorage } from "@editor/utils/downloadUtils";
 import { PrivateContent } from "@editor/components/shared/PrivateContent";
@@ -49,8 +49,8 @@ export function DetailField({
 }
 
 function deltaToolFor(
-  version: StirlingFileStub,
-  prior: StirlingFileStub | null,
+  version: HVHFileStub,
+  prior: HVHFileStub | null,
 ): ToolOperation | null {
   if (!prior) return null;
   const priorLen = prior.toolHistory?.length ?? 0;
@@ -64,8 +64,8 @@ function ToolLabel({ operation }: { operation: ToolOperation }) {
 }
 
 export interface VersionTimelineProps {
-  onPickVersion?: (file: StirlingFileStub) => void;
-  chain: StirlingFileStub[];
+  onPickVersion?: (file: HVHFileStub) => void;
+  chain: HVHFileStub[];
   currentId: FileId;
   onAddToWorkspace?: (fileIds: FileId[]) => void;
   onRemove?: (fileIds: FileId[]) => void;
@@ -92,7 +92,7 @@ export function VersionTimeline({
   );
 
   const byVersionNumber = useMemo(() => {
-    const map = new Map<number, StirlingFileStub>();
+    const map = new Map<number, HVHFileStub>();
     for (const v of chain) {
       map.set(v.versionNumber ?? 1, v);
     }
@@ -102,7 +102,7 @@ export function VersionTimeline({
   const COLLAPSE_THRESHOLD = 6;
   const collapsible = ordered.length > COLLAPSE_THRESHOLD;
   type Row =
-    | { kind: "version"; version: StirlingFileStub }
+    | { kind: "version"; version: HVHFileStub }
     | {
         kind: "ellipsis";
         hidden: number;

@@ -1,6 +1,6 @@
 import React from "react";
 import FileStatusIndicator from "@editor/components/tools/shared/FileStatusIndicator";
-import { StirlingFile } from "@editor/types/fileContext";
+import { HVHFile } from "@editor/types/fileContext";
 import i18n from "@editor/i18n";
 import { useViewScopedFileStubs } from "@editor/hooks/tools/shared/useViewScopedFiles";
 import { usePdfAccess } from "@editor/hooks/usePdfAccess";
@@ -10,7 +10,7 @@ import {
 } from "@editor/services/pdfAccessService";
 
 export interface FilesToolStepProps {
-  selectedFiles: StirlingFile[];
+  selectedFiles: HVHFile[];
   isCollapsed?: boolean;
   onCollapsedClick?: () => void;
   minFiles?: number;

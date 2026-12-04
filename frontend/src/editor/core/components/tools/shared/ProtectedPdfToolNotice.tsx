@@ -5,7 +5,7 @@ import { ActionIcon } from "@editor/ui/ActionIcon";
 import { Icon } from "@editor/ui/Icon";
 import { useTranslation } from "react-i18next";
 import { PrivateContent } from "@editor/components/shared/PrivateContent";
-import type { StirlingFileStub } from "@editor/types/fileContext";
+import type { HVHFileStub } from "@editor/types/fileContext";
 import { useToolWorkflowActions } from "@editor/contexts/ToolWorkflowContext";
 import { getPdfAccess } from "@editor/services/pdfAccessService";
 
@@ -40,7 +40,7 @@ function RemovePasswordAction() {
 export function ProtectedPdfToolNotice({
   files,
 }: {
-  files: readonly StirlingFileStub[];
+  files: readonly HVHFileStub[];
 }) {
   const { t } = useTranslation();
   if (!files.length) return null;

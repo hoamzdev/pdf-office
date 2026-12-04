@@ -14,7 +14,13 @@ import {
 } from "@editor/services/pdfAccessService";
 import { useFileContext, useFileSelection } from "@editor/contexts/FileContext";
 import { useViewer } from "@editor/contexts/ViewerContext";
-import { createStirlingFilesAndStubs } from "@editor/services/fileStubHelpers";
+import { useAppConfig } from "@editor/contexts/AppConfigContext";
+import { useAuth } from "@editor/auth/UseSession";
+import {
+  isAuthGateActive,
+  promptSignInToast,
+} from "@editor/services/authPrompt";
+import { createHVHFilesAndStubs } from "@editor/services/fileStubHelpers";
 import type { FileId } from "@editor/types/file";
 import type { ToolId } from "@editor/types/toolId";
 import type { BaseToolProps } from "@editor/types/tool";
@@ -70,6 +76,9 @@ const INSERTED_IMAGE_RATIO = 0.4;
 
 export default function PdfTextEditor(_props: BaseToolProps) {
   const { t } = useTranslation();
+  const { config: appConfig } = useAppConfig();
+  const { user, isAnonymous } = useAuth();
+  const mustSignIn = isAuthGateActive(appConfig, user, isAnonymous);
   const isMobile = useIsMobile();
   const { store, state } = useEditorStore();
   const load = useDocumentLoader(store);
@@ -169,7 +178,7 @@ export default function PdfTextEditor(_props: BaseToolProps) {
       const edited = new File([blob], filename, { type: "application/pdf" });
       const sourceId = sourceFileIdRef.current;
       const parentStub = sourceId
-        ? selectors.getStirlingFileStub(sourceId)
+        ? selectors.getHVHFileStub(sourceId)
         : null;
       const policyIds = parentStub
         ? policySourceIds(parentStub)
@@ -184,22 +193,22 @@ export default function PdfTextEditor(_props: BaseToolProps) {
           rememberPdfAccess(edited, sourceAccess);
         }
         if (sourceId && parentStub) {
-          const { stirlingFiles, stubs } = await createStirlingFilesAndStubs(
+          const { hvhFiles, stubs } = await createHVHFilesAndStubs(
             [edited],
             parentStub,
             toolId,
           );
           if (!isCurrent()) return null;
           assertFilesNotBlocked(policyIds);
-          await consumeFiles([sourceId], stirlingFiles, stubs);
+          await consumeFiles([sourceId], hvhFiles, stubs);
           // Claim the replacement before releasing the hold, otherwise the
           // editor sees an unfamiliar selection and re-opens the file it just
           // wrote, throwing away undo history.
           if (isCurrent()) {
-            if (stirlingFiles[0]) adoptFile(stirlingFiles[0]);
+            if (hvhFiles[0]) adoptFile(hvhFiles[0]);
             setSourceFile(stubs[0]?.id ?? null);
           }
-          return stirlingFiles[0] ?? null;
+          return hvhFiles[0] ?? null;
         }
         if (!isCurrent()) return null;
         const added = await addFiles([edited], {
@@ -262,6 +271,12 @@ export default function PdfTextEditor(_props: BaseToolProps) {
 
   const runSave = useCallback(
     async (download: boolean) => {
+      if (mustSignIn) {
+        const msg = t("auth.signInToSave", "Please sign in to save changes.");
+        store.setError(msg);
+        promptSignInToast(msg);
+        return;
+      }
       const doc = store.document;
       if (!doc || savingRef.current || store.getState().loading) return;
       // Re-evaluate on EVERY save: the ack only covers the exact risk set
@@ -278,7 +293,7 @@ export default function PdfTextEditor(_props: BaseToolProps) {
       }
       await doSave(download);
     },
-    [store, doSave],
+    [store, doSave, mustSignIn, t],
   );
 
   const handleSave = useCallback(() => void runSave(false), [runSave]);

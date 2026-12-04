@@ -1,7 +1,6 @@
 import { lazy, useMemo } from "react";
 import { Icon } from "@editor/ui/Icon";
 import { useTranslation } from "react-i18next";
-import { devApiLink } from "@editor/constants/links";
 import { reorganizePagesOperationConfig } from "@editor/hooks/tools/reorganizePages/useReorganizePagesOperation";
 import {
   SubcategoryId,
@@ -18,7 +17,6 @@ import {
 } from "@editor/hooks/tools/shared/toolOperationTypes";
 import { getSynonyms } from "@editor/utils/toolSynonyms";
 import { useProprietaryToolRegistry } from "@editor/data/useProprietaryToolRegistry";
-import { classifyOperationConfig } from "@editor/hooks/tools/classify/useClassifyOperation";
 import { compressOperationConfig } from "@editor/hooks/tools/compress/useCompressOperation";
 import { splitOperationConfig } from "@editor/hooks/tools/split/useSplitOperation";
 import { addPasswordOperationConfig } from "@editor/hooks/tools/addPassword/useAddPasswordOperation";
@@ -46,20 +44,11 @@ import { ENDPOINTS as SPLIT_ENDPOINT_NAMES } from "@editor/constants/splitConsta
 import { CONVERT_SUPPORTED_FORMATS } from "@editor/constants/convertSupportedFornats";
 
 const HIDDEN_UI_TOOL_IDS: ReadonlySet<ToolId> = new Set([
-  "compare",
   "redact",
   "multiTool",
   "certSign",
-  "timestampPdf",
-  "addStamp",
-  "sanitize",
-  "flatten",
-  "unlockPDFForms",
   "changePermissions",
-  "createPortfolio",
-  "removeCertSign",
   "formFill",
-  "ocr",
 ]);
 
 const HIDDEN_UI_SUBCATEGORIES: ReadonlySet<SubcategoryId> = new Set([
@@ -155,22 +144,6 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         maxFiles: -1,
         endpoints: ["cert-sign"],
         automationSettings: null,
-        supportsAutomate: false,
-      },
-      timestampPdf: {
-        icon: <Icon name="clock" size="1.5rem" />,
-        name: t("home.timestampPdf.title", "Timestamp PDF"),
-        component: null,
-        description: t(
-          "home.timestampPdf.desc",
-          "Add an RFC 3161 document timestamp to prove when your PDF existed",
-        ),
-        categoryId: ToolCategoryId.STANDARD_TOOLS,
-        subcategoryId: SubcategoryId.SIGNING,
-        maxFiles: -1,
-        endpoints: ["timestamp-pdf"],
-        automationSettings: null,
-        synonyms: getSynonyms(t, "timestampPdf"),
         supportsAutomate: false,
       },
       sign: {
@@ -278,70 +251,6 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         ),
         synonyms: getSynonyms(t, "watermark"),
       },
-      addStamp: {
-        icon: <Icon name="stamp" size="1.5rem" />,
-        name: t("home.addStamp.title", "Add Stamp to PDF"),
-        component: null,
-        description: t(
-          "home.addStamp.desc",
-          "Add text or add image stamps at set locations",
-        ),
-        categoryId: ToolCategoryId.STANDARD_TOOLS,
-        subcategoryId: SubcategoryId.DOCUMENT_SECURITY,
-        synonyms: getSynonyms(t, "addStamp"),
-        maxFiles: -1,
-        endpoints: ["add-stamp"],
-        automationSettings: null,
-        supportsAutomate: false,
-      },
-      sanitize: {
-        icon: <Icon name="brush-cleaning" size="1.5rem" />,
-        name: t("home.sanitize.title", "Sanitize"),
-        component: null,
-        maxFiles: -1,
-        categoryId: ToolCategoryId.STANDARD_TOOLS,
-        subcategoryId: SubcategoryId.DOCUMENT_SECURITY,
-        description: t(
-          "home.sanitize.desc",
-          "Remove potentially harmful elements from PDF files",
-        ),
-        endpoints: ["sanitize-pdf"],
-        automationSettings: null,
-        synonyms: getSynonyms(t, "sanitize"),
-        supportsAutomate: false,
-      },
-      flatten: {
-        icon: <Icon name="layers-minus" size="1.5rem" />,
-        name: t("home.flatten.title", "Flatten"),
-        component: null,
-        description: t(
-          "home.flatten.desc",
-          "Remove all interactive elements and forms from a PDF",
-        ),
-        categoryId: ToolCategoryId.STANDARD_TOOLS,
-        subcategoryId: SubcategoryId.DOCUMENT_SECURITY,
-        maxFiles: -1,
-        endpoints: ["flatten"],
-        automationSettings: null,
-        synonyms: getSynonyms(t, "flatten"),
-        supportsAutomate: false,
-      },
-      unlockPDFForms: {
-        icon: <Icon name="file-lock-open" size="1.5rem" />,
-        name: t("home.unlockPDFForms.title", "Unlock PDF Forms"),
-        component: null,
-        description: t(
-          "home.unlockPDFForms.desc",
-          "Remove read-only property of form fields in a PDF document.",
-        ),
-        categoryId: ToolCategoryId.STANDARD_TOOLS,
-        subcategoryId: SubcategoryId.DOCUMENT_SECURITY,
-        maxFiles: -1,
-        endpoints: ["unlock-pdf-forms"],
-        synonyms: getSynonyms(t, "unlockPDFForms"),
-        automationSettings: null,
-        supportsAutomate: false,
-      },
       formFill: {
         icon: <Icon name="form-input" size="1.5rem" />,
         name: t("home.formFill.title", "Form Editor"),
@@ -370,34 +279,6 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
           "builder",
         ],
       },
-      autoFormDetection: {
-        icon: <Icon name="form-scan" size="1.5rem" />,
-        name: t("home.autoFormDetection.title", "Auto Form Detection"),
-        component: null,
-        description: t(
-          "home.autoFormDetection.desc",
-          "Automatically detect form fields with AI and make your PDF fillable.",
-        ),
-        categoryId: ToolCategoryId.STANDARD_TOOLS,
-        subcategoryId: SubcategoryId.AUTOMATION,
-        maxFiles: 1,
-        endpoints: ["form-detection"],
-        unavailableMessage: t(
-          "home.autoFormDetection.unavailable",
-          "Needs the AI detection model, which isn't installed on this server. An administrator can add it under Settings > Features > AI Form Detection.",
-        ),
-        synonyms: [
-          "form",
-          "detect",
-          "fillable",
-          "acroform",
-          "ai",
-          "fields",
-          "auto",
-        ],
-        automationSettings: null,
-        supportsAutomate: false,
-      },
       changePermissions: {
         icon: <Icon name="lock" size="1.5rem" />,
         name: t("home.changePermissions.title", "Change Permissions"),
@@ -413,57 +294,6 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         automationSettings: null,
         synonyms: getSynonyms(t, "changePermissions"),
         supportsAutomate: false,
-      },
-      getPdfInfo: {
-        icon: <Icon name="clipboard-check" size="1.5rem" />,
-        name: t("home.getPdfInfo.title", "Get ALL Info on PDF"),
-        component: null,
-        description: t(
-          "home.getPdfInfo.desc",
-          "Grabs any and all information possible on PDFs",
-        ),
-        categoryId: ToolCategoryId.STANDARD_TOOLS,
-        subcategoryId: SubcategoryId.VERIFICATION,
-        endpoints: ["get-info-on-pdf"],
-        synonyms: getSynonyms(t, "getPdfInfo"),
-        supportsAutomate: false,
-        automationSettings: null,
-        maxFiles: 1,
-      },
-      checkAccessibility: {
-        icon: <Icon name="universal-access" size="1.5rem" />,
-        name: t("home.checkAccessibility.title", "Check PDF accessibility"),
-        component: null,
-        description: t(
-          "home.checkAccessibility.desc",
-          "Score a PDF against PDF/UA and see what blocks screen readers, without changing it",
-        ),
-        categoryId: ToolCategoryId.STANDARD_TOOLS,
-        subcategoryId: SubcategoryId.VERIFICATION,
-        maxFiles: -1,
-        endpoints: ["accessibility-report"],
-        synonyms: getSynonyms(t, "checkAccessibility"),
-        // Reports rather than transforming the PDF, so it has no automation step.
-        supportsAutomate: false,
-        automationSettings: null,
-      },
-      validateSignature: {
-        icon: <Icon name="badge-check" size="1.5rem" />,
-        name: t("home.validateSignature.title", "Validate PDF Signature"),
-        component: null,
-        description: t(
-          "home.validateSignature.desc",
-          "Verify digital signatures and certificates in PDF documents",
-        ),
-        categoryId: ToolCategoryId.STANDARD_TOOLS,
-        subcategoryId: SubcategoryId.VERIFICATION,
-        maxFiles: -1,
-        endpoints: ["validate-signature"],
-        synonyms: getSynonyms(t, "validateSignature"),
-        // Reports on signatures rather than transforming the PDF, and its hook is
-        // not on the operationConfig seam, so it cannot run as an automation step.
-        supportsAutomate: false,
-        automationSettings: null,
       },
 
       // Document Review
@@ -483,22 +313,6 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         synonyms: getSynonyms(t, "read"),
         supportsAutomate: false,
         automationSettings: null,
-      },
-      changeMetadata: {
-        icon: <Icon name="clipboard-list" size="1.5rem" />,
-        name: t("home.changeMetadata.title", "Change Metadata"),
-        component: null,
-        description: t(
-          "home.changeMetadata.desc",
-          "Change/Remove/Add metadata from a PDF document",
-        ),
-        categoryId: ToolCategoryId.STANDARD_TOOLS,
-        subcategoryId: SubcategoryId.DOCUMENT_REVIEW,
-        maxFiles: -1,
-        endpoints: ["update-metadata"],
-        automationSettings: null,
-        synonyms: getSynonyms(t, "changeMetadata"),
-        supportsAutomate: false,
       },
       editTableOfContents: {
         icon: <Icon name="table-of-contents" size="1.5rem" />,
@@ -718,22 +532,6 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
             import("@editor/components/tools/addAttachments/AddAttachmentsSettings"),
         ),
       },
-      createPortfolio: {
-        icon: <Icon name="library" size="1.5rem" />,
-        name: t("home.createPortfolio.title", "Create Portfolio"),
-        component: null,
-        description: t(
-          "home.createPortfolio.desc",
-          "Bundle multiple files into an Adobe PDF Portfolio",
-        ),
-        categoryId: ToolCategoryId.STANDARD_TOOLS,
-        subcategoryId: SubcategoryId.PAGE_FORMATTING,
-        synonyms: getSynonyms(t, "createPortfolio"),
-        maxFiles: -1,
-        endpoints: ["create-portfolio"],
-        automationSettings: null,
-        supportsAutomate: false,
-      },
 
       // Extraction
 
@@ -866,22 +664,6 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         ),
         synonyms: getSynonyms(t, "removePassword"),
       },
-      removeCertSign: {
-        icon: <Icon name="shield-off" size="1.5rem" />,
-        name: t("home.removeCertSign.title", "Remove Certificate Sign"),
-        component: null,
-        description: t(
-          "home.removeCertSign.desc",
-          "Remove digital signature from PDF documents",
-        ),
-        categoryId: ToolCategoryId.STANDARD_TOOLS,
-        subcategoryId: SubcategoryId.REMOVAL,
-        maxFiles: -1,
-        endpoints: ["remove-cert-sign"],
-        synonyms: getSynonyms(t, "removeCertSign"),
-        automationSettings: null,
-        supportsAutomate: false,
-      },
 
       // Automation
 
@@ -902,40 +684,6 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         automationSettings: null,
         supportsAutomate: false,
       },
-      autoRename: {
-        icon: <Icon name="whole-word" size="1.5rem" />,
-        name: t("home.autoRename.title", "Auto Rename PDF File"),
-        component: null,
-        maxFiles: -1,
-        endpoints: ["auto-rename"],
-        description: t(
-          "home.autoRename.desc",
-          "Automatically rename PDF files based on their content",
-        ),
-        categoryId: ToolCategoryId.ADVANCED_TOOLS,
-        subcategoryId: SubcategoryId.AUTOMATION,
-        synonyms: getSynonyms(t, "autoRename"),
-        automationSettings: null,
-        supportsAutomate: false,
-      },
-      // Advanced Formatting
-
-      adjustContrast: {
-        icon: <Icon name="palette" size="1.5rem" />,
-        name: t("home.adjustContrast.title", "Adjust Colors/Contrast"),
-        component: null,
-        description: t(
-          "home.adjustContrast.desc",
-          "Adjust colors and contrast of PDF documents",
-        ),
-        categoryId: ToolCategoryId.ADVANCED_TOOLS,
-        subcategoryId: SubcategoryId.ADVANCED_FORMATTING,
-        maxFiles: -1,
-        endpoints: ["adjust-contrast"],
-        automationSettings: null,
-        synonyms: getSynonyms(t, "adjustContrast"),
-        supportsAutomate: false,
-      },
       repair: {
         icon: <Icon name="wrench" size="1.5rem" />,
         name: t("home.repair.title", "Repair"),
@@ -951,193 +699,6 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         synonyms: getSynonyms(t, "repair"),
         automationSettings: null,
         supportsAutomate: false,
-      },
-      scannerImageSplit: {
-        icon: <Icon name="table-columns-split" size="1.5rem" />,
-        name: t(
-          "home.scannerImageSplit.title",
-          "Detect & Split Scanned Photos",
-        ),
-        component: null,
-        description: t(
-          "home.scannerImageSplit.desc",
-          "Detect and split scanned photos into separate pages",
-        ),
-        categoryId: ToolCategoryId.ADVANCED_TOOLS,
-        subcategoryId: SubcategoryId.ADVANCED_FORMATTING,
-        maxFiles: -1,
-        endpoints: ["extract-image-scans"],
-        automationSettings: null,
-        synonyms: getSynonyms(t, "scannerImageSplit"),
-        supportsAutomate: false,
-      },
-      overlayPdfs: {
-        icon: <Icon name="overlay-pages" size="1.5rem" />,
-        name: t("home.overlay-pdfs.title", "Overlay PDFs"),
-        component: null,
-        description: t(
-          "home.overlay-pdfs.desc",
-          "Overlay one PDF on top of another",
-        ),
-        categoryId: ToolCategoryId.ADVANCED_TOOLS,
-        subcategoryId: SubcategoryId.ADVANCED_FORMATTING,
-        endpoints: ["overlay-pdf"],
-        synonyms: getSynonyms(t, "overlay-pdfs"),
-        automationSettings: null,
-        supportsAutomate: false,
-      },
-      replaceColor: {
-        icon: <Icon name="paint-bucket" size="1.5rem" />,
-        name: t("home.replaceColor.title", "Replace & Invert Color"),
-        component: null,
-        description: t(
-          "home.replaceColor.desc",
-          "Replace or invert colors in PDF documents",
-        ),
-        categoryId: ToolCategoryId.ADVANCED_TOOLS,
-        subcategoryId: SubcategoryId.ADVANCED_FORMATTING,
-        maxFiles: -1,
-        endpoints: ["replace-invert-pdf"],
-        automationSettings: null,
-        synonyms: getSynonyms(t, "replaceColor"),
-        supportsAutomate: false,
-      },
-
-      // Developer Tools
-
-      showJS: {
-        icon: <Icon name="braces" size="1.5rem" />,
-        name: t("home.showJS.title", "Show JavaScript"),
-        component: null,
-        description: t(
-          "home.showJS.desc",
-          "Extract and display JavaScript code from PDF documents",
-        ),
-        categoryId: ToolCategoryId.ADVANCED_TOOLS,
-        subcategoryId: SubcategoryId.DEVELOPER_TOOLS,
-        maxFiles: 1,
-        endpoints: ["show-javascript"],
-        synonyms: getSynonyms(t, "showJS"),
-        supportsAutomate: false,
-        automationSettings: null,
-      },
-      devApi: {
-        icon: (
-          <Icon
-            name="external-link"
-            size="1.5rem"
-            style={{ color: "var(--c-accent-fg, var(--c-primary))" }}
-          />
-        ),
-        name: t("home.devApi.title", "API"),
-        component: null,
-        description: t("home.devApi.desc", "Link to API documentation"),
-        categoryId: ToolCategoryId.ADVANCED_TOOLS,
-        subcategoryId: SubcategoryId.DEVELOPER_TOOLS,
-        link: devApiLink,
-        endpoints: ["dev-api-docs"],
-        synonyms: getSynonyms(t, "devApi"),
-        supportsAutomate: false,
-        automationSettings: null,
-      },
-      devFolderScanning: {
-        icon: (
-          <Icon
-            name="external-link"
-            size="1.5rem"
-            style={{ color: "var(--c-accent-fg, var(--c-primary))" }}
-          />
-        ),
-        name: t("home.devFolderScanning.title", "Automated Folder Scanning"),
-        component: null,
-        description: t(
-          "home.devFolderScanning.desc",
-          "Link to automated folder scanning guide",
-        ),
-        categoryId: ToolCategoryId.ADVANCED_TOOLS,
-        subcategoryId: SubcategoryId.DEVELOPER_TOOLS,
-        link: "https://docs.stirlingpdf.com/Configuration/Folder%20Scanning/",
-        endpoints: ["dev-folder-scanning-docs"],
-        synonyms: getSynonyms(t, "devFolderScanning"),
-        supportsAutomate: false,
-        automationSettings: null,
-      },
-      devSsoGuide: {
-        icon: (
-          <Icon
-            name="external-link"
-            size="1.5rem"
-            style={{ color: "var(--c-accent-fg, var(--c-primary))" }}
-          />
-        ),
-        name: t("home.devSsoGuide.title", "SSO Guide"),
-        component: null,
-        description: t("home.devSsoGuide.desc", "Link to SSO guide"),
-        categoryId: ToolCategoryId.ADVANCED_TOOLS,
-        subcategoryId: SubcategoryId.DEVELOPER_TOOLS,
-        link: "https://docs.stirlingpdf.com/Configuration/Single%20Sign-On%20Configuration/",
-        endpoints: ["dev-sso-guide-docs"],
-        synonyms: getSynonyms(t, "devSsoGuide"),
-        supportsAutomate: false,
-        automationSettings: null,
-      },
-      devAirgapped: {
-        icon: (
-          <Icon
-            name="external-link"
-            size="1.5rem"
-            style={{ color: "var(--c-accent-fg, var(--c-primary))" }}
-          />
-        ),
-        name: t("home.devAirgapped.title", "Air-gapped Setup"),
-        component: null,
-        description: t(
-          "home.devAirgapped.desc",
-          "Link to air-gapped setup guide",
-        ),
-        categoryId: ToolCategoryId.ADVANCED_TOOLS,
-        subcategoryId: SubcategoryId.DEVELOPER_TOOLS,
-        link: "https://docs.stirlingpdf.com/Paid-Offerings/#activating-your-license",
-        endpoints: ["dev-airgapped-docs"],
-        synonyms: getSynonyms(t, "devAirgapped"),
-        supportsAutomate: false,
-        automationSettings: null,
-      },
-
-      // Recommended Tools
-      compare: {
-        icon: <Icon name="image-compare" size="1.5rem" />,
-        name: t("home.compare.title", "Compare"),
-        component: null,
-        description: t(
-          "home.compare.desc",
-          "Compare two PDF documents and highlight differences",
-        ),
-        categoryId: ToolCategoryId.RECOMMENDED_TOOLS,
-        subcategoryId: SubcategoryId.GENERAL,
-        maxFiles: 2,
-        endpoints: ["compare"],
-        automationSettings: null,
-        synonyms: getSynonyms(t, "compare"),
-        supportsAutomate: false,
-      },
-      classify: {
-        icon: <Icon name="tag" size="1.5rem" />,
-        name: t("home.classify.title", "Classify"),
-        // No interactive UI: this is a pipeline step, registered so a pipeline can name it.
-        component: null,
-        description: t(
-          "home.classify.desc",
-          "Identify what kind of document this is and tag it.",
-        ),
-        categoryId: ToolCategoryId.ADVANCED_TOOLS,
-        subcategoryId: SubcategoryId.AI,
-        maxFiles: -1,
-        endpoints: ["classify-and-label"],
-        operationConfig: asRegistryConfig(classifyOperationConfig),
-        automationSettings: null,
-        // Pipeline-only: there is no interactive classify tool to open in the editor.
-        hiddenFromToolList: true,
       },
       compress: {
         icon: <Icon name="shrink" size="1.5rem" />,
@@ -1194,22 +755,6 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
         synonyms: getSynonyms(t, "convert"),
       },
 
-      ocr: {
-        icon: <Icon name="scan-text" size="1.5rem" />,
-        name: t("home.ocr.title", "OCR"),
-        component: null,
-        description: t(
-          "home.ocr.desc",
-          "Extract text from scanned PDFs using Optical Character Recognition",
-        ),
-        categoryId: ToolCategoryId.RECOMMENDED_TOOLS,
-        subcategoryId: SubcategoryId.GENERAL,
-        maxFiles: -1,
-        endpoints: ["ocr-pdf"],
-        automationSettings: null,
-        synonyms: getSynonyms(t, "ocr"),
-        supportsAutomate: false,
-      },
       redact: {
         icon: <Icon name="redact" size="1.5rem" />,
         name: t("home.redact.title", "Redact"),
@@ -1245,7 +790,7 @@ export function useTranslatedToolCatalog(): TranslatedToolCatalog {
       if (isSuperToolId(toolId)) {
         superTools[toolId] = entry;
       } else if (isLinkToolId(toolId)) {
-        linkTools[toolId] = entry;
+        (linkTools as Record<string, ToolRegistry[ToolId]>)[toolId] = entry;
       } else {
         regularTools[toolId] = entry;
       }

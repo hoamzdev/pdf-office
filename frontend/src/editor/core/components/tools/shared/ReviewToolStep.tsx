@@ -67,7 +67,7 @@ function ReviewStepContent<TParams = unknown>({
   const { actions: fileActions } = useFileActions();
   const selectors = useFileSelectors();
   const saver = useSaveStoredFile();
-  const outputStubs = selectors.getStirlingFileStubs(
+  const outputStubs = selectors.getHVHFileStubs(
     (operation.outputFileIds ?? []) as FileId[],
   );
   // Results inherit their source's home, so Save sends them back there too.
@@ -124,10 +124,10 @@ function ReviewStepContent<TParams = unknown>({
         downloadLocalPath: operation.downloadLocalPath,
         outputFileIds: operation.outputFileIds,
         getFile: (fileId) => selectors.getFile(fileId),
-        getStub: (fileId) => selectors.getStirlingFileStub(fileId),
+        getStub: (fileId) => selectors.getHVHFileStub(fileId),
         markSaved: (fileId, savedPath) => {
-          const stub = selectors.getStirlingFileStub(fileId);
-          fileActions.updateStirlingFileStub(fileId, {
+          const stub = selectors.getHVHFileStub(fileId);
+          fileActions.updateHVHFileStub(fileId, {
             localFilePath: stub?.localFilePath ?? savedPath,
             isDirty: false,
           });

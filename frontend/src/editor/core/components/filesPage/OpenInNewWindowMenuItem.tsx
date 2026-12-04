@@ -1,11 +1,11 @@
 import { Menu } from "@mantine/core";
 import { Icon } from "@editor/ui/Icon";
 import { useTranslation } from "react-i18next";
-import { StirlingFileStub } from "@editor/types/fileContext";
+import { HVHFileStub } from "@editor/types/fileContext";
 import { useOpenInNewWindow } from "@editor/extensions/openInNewWindow";
 
 interface OpenInNewWindowMenuItemProps {
-  file: StirlingFileStub;
+  file: HVHFileStub;
   disabled?: boolean;
 }
 

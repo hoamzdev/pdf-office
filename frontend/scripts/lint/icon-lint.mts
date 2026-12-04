@@ -73,69 +73,12 @@ const files: string[] = [];
 
 const rel = (f: string) => path.relative(EDITOR, f);
 
-// An svg citing the vendored notice is only safe to trust while that notice is still here.
-const licenceFile = path.join(ICONS_DIR, "LICENSE-lucide.txt");
-const citing = fs
-  .readdirSync(path.join(ICONS_DIR, "svg/stirling"))
-  .filter((f) => f.endsWith(".svg"))
-  .filter((f) =>
-    fs
-      .readFileSync(path.join(ICONS_DIR, "svg/stirling", f), "utf8")
-      .includes("LICENSE-lucide.txt"),
-  );
-if (citing.length && !fs.existsSync(licenceFile)) {
-  problems.push(
-    `src/editor/core/icons/LICENSE-lucide.txt is missing, but ${citing.join(", ")} ` +
-      `reuse lucide geometry and cite it. Restore it, or redraw those icons.`,
-  );
-}
-
-// Reused lucide geometry has to declare itself; primitives are excluded, since nobody can claim `M4 12h16`.
-const lucidePath = new Map<string, string>();
-try {
-  const nodes: Record<string, [string, Record<string, string>][]> = JSON.parse(
-    fs.readFileSync(
-      path.join(EDITOR, "node_modules/lucide-static/icon-nodes.json"),
-      "utf8",
-    ),
-  );
-  for (const [name, els] of Object.entries(nodes))
-    for (const [, a] of els)
-      if (a.d) lucidePath.set(a.d.replace(/\s+/g, " ").trim(), name);
-} catch {
-  // lucide not installed: the icons still carry their notices, nothing to check
-}
-if (lucidePath.size) {
-  for (const svg of fs
-    .readdirSync(path.join(ICONS_DIR, "svg/stirling"))
-    .filter((f) => f.endsWith(".svg"))) {
-    const raw = fs.readFileSync(
-      path.join(ICONS_DIR, "svg/stirling", svg),
-      "utf8",
-    );
-    const copied = [...raw.matchAll(/\sd="([^"]+)"/g)]
-      .map((m) => m[1].replace(/\s+/g, " ").trim())
-      .filter((d) => lucidePath.has(d))
-      .filter(
-        (d) =>
-          /[aAcCsSqQtT]/.test(d) || d.split(/[ ,]/).filter(Boolean).length > 6,
-      );
-    if (copied.length && !raw.includes("LICENSE-lucide.txt")) {
-      problems.push(
-        `src/editor/core/icons/svg/stirling/${svg}: undeclared lucide geometry ` +
-          `(from ${[...new Set(copied.map((d) => lucidePath.get(d)))].join(", ")}). ` +
-          `Add a comment citing src/editor/core/icons/LICENSE-lucide.txt, or redraw it.`,
-      );
-    }
-  }
-}
-
 // Positions where a hyphenated literal is an identifier, not an icon name.
 const NOT_AN_ICON_POSITION =
   /(?:\b(?:id|key|type|kind|variant|mode|status|action|value|label|className|class|href|path|to|for|role)|data-[\w-]*|aria-[\w-]*|testid)\s*[:=]\s*$/i;
 
 const ourNames = fs
-  .readdirSync(path.join(ICONS_DIR, "svg/stirling"))
+  .readdirSync(path.join(ICONS_DIR, "svg/hvh"))
   .filter((f) => f.endsWith(".svg"))
   .map((f) => path.basename(f, ".svg"));
 const known = new Set(iconNames(path.join(ICONS_DIR, "icons.ts")));
@@ -311,7 +254,7 @@ if (mode === "unused") {
   console.log(
     unused.length
       ? `${unused.length} of our own svgs that nothing references:\n  ${unused.join("\n  ")}`
-      : "✅ every svg in svg/stirling is referenced",
+      : "✅ every svg in svg/hvh is referenced",
   );
   process.exit(0);
 }

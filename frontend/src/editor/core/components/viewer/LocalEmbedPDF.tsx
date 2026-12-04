@@ -13,6 +13,8 @@ import { EmbedPDF, useDocumentState } from "@embedpdf/core/react";
 import { useLocalPdfiumEngine } from "@editor/hooks/useLocalPdfiumEngine";
 import { PrivateContent } from "@editor/components/shared/PrivateContent";
 import { useAppConfig } from "@editor/contexts/AppConfigContext";
+import { useAuth } from "@editor/auth/UseSession";
+import { isAuthGateActive } from "@editor/services/authPrompt";
 import {
   bindPdfViewerSource,
   withPdfViewerAccess,
@@ -109,7 +111,7 @@ import { AnnotationSelectionMenu } from "@editor/components/viewer/AnnotationSel
 import { AnnotationMenuEvents } from "@editor/components/viewer/AnnotationMenuEvents";
 import { DocumentSwapBridge } from "@editor/components/viewer/DocumentSwapBridge";
 import { PdfPasswordBridge } from "@editor/components/viewer/PdfPasswordBridge";
-import { isStirlingFile } from "@editor/types/fileContext";
+import { isHVHFile } from "@editor/types/fileContext";
 import type { FileId } from "@editor/types/file";
 import {
   pdfAllows,
@@ -145,10 +147,7 @@ import { FormFieldCreationOverlay } from "@editor/tools/formFill/FormFieldCreati
 import { FormFieldEditOverlay } from "@editor/tools/formFill/FormFieldEditOverlay";
 import { ButtonAppearanceOverlay } from "@editor/tools/formFill/ButtonAppearanceOverlay";
 import SignatureFieldOverlay from "@editor/components/viewer/SignatureFieldOverlay";
-import { CommentsSidebar } from "@editor/components/viewer/CommentsSidebar";
-import { CommentAuthorProvider } from "@editor/contexts/CommentAuthorContext";
 import { useViewer } from "@editor/contexts/ViewerContext";
-import { accountService } from "@editor/services/accountService";
 
 interface LocalEmbedPDFProps {
   file?: File | Blob;
@@ -168,9 +167,6 @@ interface LocalEmbedPDFProps {
   redactionTrackerRef?: React.RefObject<RedactionPendingTrackerAPI>;
   /** File identity passed through to FormFieldOverlay for stale-field guards */
   fileId?: string | null;
-  /** Comments sidebar visibility and offset (from EmbedPdfViewer) */
-  isCommentsSidebarVisible?: boolean;
-  commentsSidebarRightOffset?: string;
   /** When true, blocks the general ink/pen annotation tool (sign tool context). */
   isSignMode?: boolean;
   /** Controls CSS filter applied only to rendered PDF canvas tiles */
@@ -780,40 +776,6 @@ function DocumentViewport({ documentId, pageOptions }: DocumentViewportProps) {
   );
 }
 
-interface DocumentCommentsProps {
-  enabled: boolean;
-  readOnly: boolean;
-  documentId: string;
-  fileName: string;
-  authorName: string;
-  visible: boolean;
-  rightOffset: string;
-}
-
-function DocumentComments({
-  enabled,
-  readOnly,
-  documentId,
-  fileName,
-  authorName,
-  visible,
-  rightOffset,
-}: DocumentCommentsProps) {
-  if (!enabled) return null;
-  return (
-    <CommentAuthorProvider displayName={authorName}>
-      <CommentsSidebar
-        key={documentId}
-        readOnly={readOnly}
-        documentId={documentId}
-        fileName={fileName}
-        visible={visible}
-        rightOffset={rightOffset}
-      />
-    </CommentAuthorProvider>
-  );
-}
-
 function AnnotationInteractionLock({
   documentId,
   readOnly,
@@ -914,8 +876,6 @@ export function LocalEmbedPDF({
   historyApiRef,
   redactionTrackerRef,
   fileId,
-  isCommentsSidebarVisible = false,
-  commentsSidebarRightOffset = "0rem",
   isSignMode = false,
   pdfRenderMode = "normal",
   signaturePreviews,
@@ -941,6 +901,7 @@ export function LocalEmbedPDF({
 }: LocalEmbedPDFProps) {
   const { t } = useTranslation();
   const { config } = useAppConfig();
+  const { user, isAnonymous } = useAuth();
   const {
     source: urlSource,
     stage: stageUrlSource,
@@ -950,12 +911,14 @@ export function LocalEmbedPDF({
   const permissionOverride =
     pdfAccess?.ownerAuthenticated === true ||
     (pdfAccess?.honorOwnerPasswords ?? config?.honorOwnerPasswords) === false;
-  const annotationsReadOnly = pdfEditingLocked(pdfAccess) || !enableAnnotations;
+  const annotationsReadOnly =
+    pdfEditingLocked(pdfAccess) ||
+    !enableAnnotations ||
+    isAuthGateActive(config, user, isAnonymous);
   const [pdfUrl, setPdfUrl] = useState<string | null>(() => url ?? null);
   const [, setAnnotations] = useState<
     Array<{ id: string; pageIndex: number; rect: Rect }>
   >([]);
-  const [commentAuthorName, setCommentAuthorName] = useState<string>("Guest");
 
   const {
     previews: localSignaturePreviews,
@@ -1029,18 +992,6 @@ export function LocalEmbedPDF({
       signaturePreviewsReadOnly,
     ],
   );
-
-  useEffect(() => {
-    if (!config?.enableLogin) return;
-    accountService
-      .getAccountData()
-      .then((data) => {
-        if (data?.username) setCommentAuthorName(data.username);
-      })
-      .catch(() => {
-        /* not logged in or security disabled */
-      });
-  }, [config?.enableLogin]);
 
   // Stable key — avoids recreating the blob URL (and crashing ViewportPlugin) when
   // FileContext produces new File object references for the same file content.
@@ -1727,7 +1678,7 @@ export function LocalEmbedPDF({
             onDismissDeletedAnnotationMenu={dismissDeletedAnnotationMenu}
           />
           <PdfPasswordBridge
-            fileId={file && isStirlingFile(file) ? file.fileId : undefined}
+            fileId={file && isHVHFile(file) ? file.fileId : undefined}
             password={pdfAccess?.password}
             onPasswordRequired={onPasswordRequired}
           />
@@ -1761,12 +1712,12 @@ export function LocalEmbedPDF({
           />
           <DocumentReadyWrapper
             onRepair={
-              onRepair && file && isStirlingFile(file)
+              onRepair && file && isHVHFile(file)
                 ? () => onRepair(file.fileId)
                 : undefined
             }
             repairing={
-              !!file && isStirlingFile(file) && repairingFileId === file.fileId
+              !!file && isHVHFile(file) && repairingFileId === file.fileId
             }
             fallback={
               <Center style={{ height: "100%", width: "100%" }}>
@@ -1783,15 +1734,6 @@ export function LocalEmbedPDF({
                 <DocumentViewport
                   documentId={documentId}
                   pageOptions={pageOptions}
-                />
-                <DocumentComments
-                  enabled
-                  readOnly={annotationsReadOnly}
-                  documentId={documentId}
-                  fileName={exportFileName}
-                  authorName={commentAuthorName}
-                  visible={isCommentsSidebarVisible}
-                  rightOffset={commentsSidebarRightOffset}
                 />
               </>
             )}

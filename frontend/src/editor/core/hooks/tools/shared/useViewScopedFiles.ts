@@ -2,9 +2,9 @@ import { useMemo } from "react";
 import { useAllFiles } from "@editor/contexts/FileContext";
 import { useViewer } from "@editor/contexts/ViewerContext";
 import { useNavigationState } from "@editor/contexts/NavigationContext";
-import { StirlingFile, StirlingFileStub } from "@editor/types/fileContext";
+import { HVHFile, HVHFileStub } from "@editor/types/fileContext";
 
-export function useViewScopedFiles(ignoreViewerScope = false): StirlingFile[] {
+export function useViewScopedFiles(ignoreViewerScope = false): HVHFile[] {
   const { activeFileIndex } = useViewer();
   const { files: allFiles } = useAllFiles();
   const { workbench } = useNavigationState();
@@ -32,7 +32,7 @@ export function useViewScopedFiles(ignoreViewerScope = false): StirlingFile[] {
  */
 export function useViewScopedFileStubs(
   ignoreViewerScope = false,
-): StirlingFileStub[] {
+): HVHFileStub[] {
   const scopedFiles = useViewScopedFiles(ignoreViewerScope);
   const { fileStubs } = useAllFiles();
 
@@ -40,6 +40,6 @@ export function useViewScopedFileStubs(
     const stubsById = new Map(fileStubs.map((stub) => [stub.id, stub]));
     return scopedFiles
       .map((file) => stubsById.get(file.fileId))
-      .filter((stub): stub is StirlingFileStub => stub != null);
+      .filter((stub): stub is HVHFileStub => stub != null);
   }, [scopedFiles, fileStubs]);
 }

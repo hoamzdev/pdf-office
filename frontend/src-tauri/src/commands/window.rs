@@ -64,7 +64,7 @@ pub fn build_main_window(app: &AppHandle) -> Result<WebviewWindow, String> {
     builder.build().map_err(|e| e.to_string())
 }
 
-// Shared window builder: every Stirling window must use identical WebView2
+// Shared window builder: every HVH window must use identical WebView2
 // browser args so they can share one user-data folder (see the note below),
 // so all spawn paths funnel through here.
 fn build_window(app: &AppHandle, label: &str, url: &str) -> Result<WebviewWindow, String> {

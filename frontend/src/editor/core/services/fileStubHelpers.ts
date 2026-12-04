@@ -1,24 +1,24 @@
-import { StirlingFile, StirlingFileStub } from "@editor/types/fileContext";
+import { HVHFile, HVHFileStub } from "@editor/types/fileContext";
 import {
   createChildStub,
   generateProcessedFileMetadata,
 } from "@editor/contexts/file/fileActions";
-import { createStirlingFile } from "@editor/types/fileContext";
+import { createHVHFile } from "@editor/types/fileContext";
 import { ToolId } from "@editor/types/toolId";
 
 /**
- * Create StirlingFiles and StirlingFileStubs from exported files
+ * Create HVHFiles and HVHFileStubs from exported files
  * Used when saving page editor changes to create version history
  */
-export async function createStirlingFilesAndStubs(
+export async function createHVHFilesAndStubs(
   files: File[],
-  parentStub: StirlingFileStub,
+  parentStub: HVHFileStub,
   toolId: ToolId,
   /** Shown instead of the tool's name in version history (a policy passes its pipeline name). */
   label?: string,
-): Promise<{ stirlingFiles: StirlingFile[]; stubs: StirlingFileStub[] }> {
-  const stirlingFiles: StirlingFile[] = [];
-  const stubs: StirlingFileStub[] = [];
+): Promise<{ hvhFiles: HVHFile[]; stubs: HVHFileStub[] }> {
+  const hvhFiles: HVHFile[] = [];
+  const stubs: HVHFileStub[] = [];
 
   for (const file of files) {
     const processedFileMetadata = await generateProcessedFileMetadata(file);
@@ -30,10 +30,10 @@ export async function createStirlingFilesAndStubs(
       processedFileMetadata,
     );
 
-    const stirlingFile = createStirlingFile(file, childStub.id);
-    stirlingFiles.push(stirlingFile);
+    const hvhFile = createHVHFile(file, childStub.id);
+    hvhFiles.push(hvhFile);
     stubs.push(childStub);
   }
 
-  return { stirlingFiles, stubs };
+  return { hvhFiles, stubs };
 }

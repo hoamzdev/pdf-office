@@ -15,7 +15,6 @@ import { Icon, type IconName } from "@editor/ui/Icon";
 import { useTranslation } from "react-i18next";
 import { useFileState, useFileActions } from "@editor/contexts/file/fileHooks";
 import { useAppConfig } from "@editor/contexts/AppConfigContext";
-import { useGoogleDrivePicker } from "@editor/hooks/useGoogleDrivePicker";
 import {
   useNavigationState,
   useNavigationActions,
@@ -31,7 +30,7 @@ import {
   useIndexedDBRevision,
 } from "@editor/contexts/IndexedDBContext";
 import { SidebarHeader } from "@editor/components/shared/SidebarHeader";
-import type { StirlingFileStub } from "@editor/types/fileContext";
+import type { HVHFileStub } from "@editor/types/fileContext";
 import type { FileId } from "@editor/types/file";
 import { FileItem } from "@editor/components/shared/FileSidebarFileItem";
 import { useLabelName } from "@editor/data/labelDisplay";
@@ -49,7 +48,6 @@ import { ClearRecentsDialog } from "@editor/components/shared/ClearRecentsDialog
 import { RenameFileDialog } from "@editor/components/shared/RenameFileDialog";
 import { duplicateStoredFile } from "@editor/utils/duplicateFile";
 import { SidebarChecklistSlot } from "@editor/components/shared/SidebarChecklistSlot";
-import { SidebarChat } from "@editor/components/chat/SidebarChat";
 import {
   deleteServerFile,
   type DeleteScope,
@@ -90,8 +88,8 @@ export interface FileSidebarProps {
   onUploadFiles?: (files: File[]) => void | Promise<void>;
   /** Publishes the sidebar's picker so the quick navigation rail can reuse it. */
   onRegisterOpenFromComputer?: (open: (() => void) | null) => void;
-  /** Override the Google Drive handler. */
-  onPickGoogleDriveFiles?: (files: File[]) => void | Promise<void>;
+  /** Custom width in pixels when resized by the user on desktop. */
+  width?: number | null;
   /** Action rows inserted under Open-from-computer (New folder, Refresh). A
    *  control with more than one destination renders itself instead. */
   extraActions?: Array<{
@@ -222,11 +220,8 @@ function ClearRecentsButton({
 }
 
 interface LibraryHeaderProps {
-  stubs: StirlingFileStub[];
+  stubs: HVHFileStub[];
   scrolled: boolean;
-  isGoogleDriveEnabled: boolean;
-  onGoogleDrive: () => void;
-  onAddFiles: () => void;
   onOpenFilesPage: () => void;
   /** Set only for a flat list; a grouped list carries it on its Recent group. */
   onClearRecents?: () => void;
@@ -235,9 +230,6 @@ interface LibraryHeaderProps {
 function LibraryHeader({
   stubs,
   scrolled,
-  isGoogleDriveEnabled,
-  onGoogleDrive,
-  onAddFiles,
   onOpenFilesPage,
   onClearRecents,
 }: LibraryHeaderProps) {
@@ -275,28 +267,6 @@ function LibraryHeader({
         <Icon name="search" size={"1rem"} />
       </ActionIcon>
       {onClearRecents && <ClearRecentsButton onClick={onClearRecents} />}
-      {isGoogleDriveEnabled && (
-        <ActionIcon
-          variant="quiet"
-          className="file-sidebar-section-btn file-sidebar-section-btn-drive"
-          onClick={onGoogleDrive}
-          title={t("fileSidebar.googleDrive", "Open from Google Drive")}
-          aria-label={t("fileSidebar.googleDrive", "Open from Google Drive")}
-          data-testid="google-drive-button"
-        >
-          <Icon name="googledrive" size={16} />
-        </ActionIcon>
-      )}
-      <ActionIcon
-        variant="quiet"
-        className="file-sidebar-section-btn file-sidebar-section-btn-add"
-        data-testid="pdf-library-add-files"
-        onClick={onAddFiles}
-        title={t("fileSidebar.addFiles", "Add files")}
-        aria-label={t("fileSidebar.addFiles", "Add files")}
-      >
-        <Icon name="plus" size={"1rem"} />
-      </ActionIcon>
     </div>
   );
 }
@@ -331,7 +301,7 @@ function FileGroupSymbol({ icon, color, isOpen }: FileGroupSymbolProps) {
   );
 }
 
-type RenderFileRow = (stub: StirlingFileStub) => React.ReactNode;
+type RenderFileRow = (stub: HVHFileStub) => React.ReactNode;
 
 interface FileGroupProps {
   group: FileSidebarGroup;
@@ -448,7 +418,7 @@ interface LibraryFileListProps extends Omit<
   "groups" | "total" | "onViewAll"
 > {
   loaded: boolean;
-  stubs: StirlingFileStub[];
+  stubs: HVHFileStub[];
   groups: FileSidebarGroup[] | null;
   scrollRef: RefCallback<HTMLElement>;
   onOpenFilesPage: () => void;
@@ -498,30 +468,15 @@ function LibraryFileList({
   );
 }
 
-interface FileLibrarySectionProps extends Omit<
-  LibraryFileListProps,
-  "scrollRef"
-> {
-  isGoogleDriveEnabled: boolean;
-  onGoogleDrive: () => void;
-  onAddFiles: () => void;
-}
+type FileLibrarySectionProps = Omit<LibraryFileListProps, "scrollRef">;
 
-function FileLibrarySection({
-  isGoogleDriveEnabled,
-  onGoogleDrive,
-  onAddFiles,
-  ...list
-}: FileLibrarySectionProps) {
+function FileLibrarySection(list: FileLibrarySectionProps) {
   const { scrolled, scrollRef } = useIsScrolled();
   return (
     <div className="file-sidebar-files-section sidebar-content-fade">
       <LibraryHeader
         stubs={list.stubs}
         scrolled={scrolled}
-        isGoogleDriveEnabled={isGoogleDriveEnabled}
-        onGoogleDrive={onGoogleDrive}
-        onAddFiles={onAddFiles}
         onOpenFilesPage={list.onOpenFilesPage}
         onClearRecents={list.groups ? undefined : list.onClearRecents}
       />
@@ -538,8 +493,8 @@ const FileSidebar = forwardRef<HTMLDivElement, FileSidebarProps>(
       accountHoisted = false,
       onUploadFiles,
       onRegisterOpenFromComputer,
-      onPickGoogleDriveFiles,
       extraActions,
+      width,
     },
     ref,
   ) {
@@ -555,10 +510,6 @@ const FileSidebar = forwardRef<HTMLDivElement, FileSidebarProps>(
     );
 
     const { config } = useAppConfig();
-    const {
-      isEnabled: isGoogleDriveEnabled,
-      openPicker: openGoogleDrivePicker,
-    } = useGoogleDrivePicker();
     const { state } = useFileState();
     const { actions: fileActions } = useFileActions();
     const damagedRepair = useDamagedFileRepair();
@@ -575,7 +526,7 @@ const FileSidebar = forwardRef<HTMLDivElement, FileSidebarProps>(
     const { displayName, profilePictureUrl, isAnonymous } =
       useAccountIdentity();
 
-    const [allFileStubs, setAllFileStubs] = useState<StirlingFileStub[]>([]);
+    const [allFileStubs, setAllFileStubs] = useState<HVHFileStub[]>([]);
     // Keep unreadable records so a reload can retry their bytes.
     const [lostFileIds, setLostFileIds] = useState<ReadonlySet<string>>(
       () => new Set(),
@@ -598,22 +549,18 @@ const FileSidebar = forwardRef<HTMLDivElement, FileSidebarProps>(
       }
     }, []);
     const [saveToServerTarget, setSaveToServerTarget] = useState<
-      StirlingFileStub[] | null
+      HVHFileStub[] | null
     >(null);
     const [versionHistoryTarget, setVersionHistoryTarget] =
-      useState<StirlingFileStub | null>(null);
+      useState<HVHFileStub | null>(null);
     // Kebab "Delete" target when the file is on the cloud; drives the
     // local/cloud/both choice dialog. Local-only files delete immediately.
-    const [deleteTarget, setDeleteTarget] = useState<StirlingFileStub | null>(
-      null,
-    );
+    const [deleteTarget, setDeleteTarget] = useState<HVHFileStub | null>(null);
     // Fixed when the dialog opens, so files added while it is up aren't cleared.
-    const [clearTargets, setClearTargets] = useState<StirlingFileStub[] | null>(
+    const [clearTargets, setClearTargets] = useState<HVHFileStub[] | null>(
       null,
     );
-    const [renameTarget, setRenameTarget] = useState<StirlingFileStub | null>(
-      null,
-    );
+    const [renameTarget, setRenameTarget] = useState<HVHFileStub | null>(null);
     // Storage gate: only offer Save-to-cloud when the server allows it and
     // the user is signed in (guests have no cloud library).
     const storageEnabled = config?.storageEnabled === true && !isAnonymous;
@@ -626,7 +573,7 @@ const FileSidebar = forwardRef<HTMLDivElement, FileSidebarProps>(
       const gen = ++stubsGenRef.current;
       // `stubsLoaded` gates the spinner, so the `finally` below must set it on
       // every path - callers never await this, so a rejection goes nowhere.
-      let stubs: StirlingFileStub[] = [];
+      let stubs: HVHFileStub[] = [];
       try {
         stubs = await indexedDB.loadLeafMetadata();
       } catch (error) {
@@ -719,7 +666,7 @@ const FileSidebar = forwardRef<HTMLDivElement, FileSidebarProps>(
             remoteSharedViaLink: false,
             remoteHasShareLinks: undefined,
           };
-          fileActions.updateStirlingFileStub(stub.id, cleared);
+          fileActions.updateHVHFileStub(stub.id, cleared);
           await fileStorage.updateFileMetadata(stub.id, cleared);
         }
         setDeleteTarget(null);
@@ -762,7 +709,7 @@ const FileSidebar = forwardRef<HTMLDivElement, FileSidebarProps>(
     const handleDownload = useCallback(
       async (fileId: FileId) => {
         const stub = allFileStubs.find((s) => s.id === fileId);
-        const file = await fileStorage.getStirlingFile(fileId);
+        const file = await fileStorage.getHVHFile(fileId);
         if (!file) {
           warnDataUnavailable();
           return;
@@ -829,7 +776,7 @@ const FileSidebar = forwardRef<HTMLDivElement, FileSidebarProps>(
         const saved = await renameStoredFile(
           stub,
           name,
-          fileActions.updateStirlingFileStub,
+          fileActions.updateHVHFileStub,
         );
         if (!saved) {
           throw new Error(
@@ -921,29 +868,50 @@ const FileSidebar = forwardRef<HTMLDivElement, FileSidebarProps>(
       [],
     );
 
-    const handleGoogleDriveClick = useCallback(async () => {
-      if (!isGoogleDriveEnabled) return;
-      const files = await openGoogleDrivePicker({ multiple: true });
-      if (files.length === 0) return;
-      await trackIngest(async () => {
-        if (onPickGoogleDriveFiles) {
-          await onPickGoogleDriveFiles(files);
-          return;
+    // Which file is currently open in the viewer - stable ID, never index-derived.
+    const viewedWorkbenchId =
+      currentWorkbench === "viewer" ? activeFileId : null;
+
+    const openInViewer = useCallback(
+      async (stub: HVHFileStub) => {
+        // Switching to a different file while viewer is open - guard against unsaved changes.
+        const performSwitch = async () => {
+          const alreadyInWorkbench = state.files.ids.some(
+            (id) => (id as string) === (stub.id as string),
+          );
+
+          if (!alreadyInWorkbench) {
+            // Leave viewer before mutating workbench (prevents PSPDFKit crash).
+            if (state.files.ids.length > 0 && currentWorkbench === "viewer") {
+              navActions.setWorkbench("fileEditor");
+            }
+            await fileActions.addHVHFileStubs([stub], {
+              selectFiles: true,
+            });
+          }
+
+          // Route through pendingViewFileId so both setActiveFileIndex + setWorkbench fire together.
+          setPendingViewFileId(stub.id);
+        };
+
+        if (currentWorkbench === "viewer" && viewedWorkbenchId) {
+          requestNavigation(() => {
+            void performSwitch();
+          });
+        } else {
+          await performSwitch();
         }
-        await addFiles(files);
-        if (!staysOnAdd) {
-          navActions.setWorkbench(files.length === 1 ? "viewer" : "fileEditor");
-        }
-      });
-    }, [
-      isGoogleDriveEnabled,
-      openGoogleDrivePicker,
-      trackIngest,
-      addFiles,
-      navActions,
-      staysOnAdd,
-      onPickGoogleDriveFiles,
-    ]);
+      },
+      [
+        viewedWorkbenchId,
+        state.files.ids,
+        fileActions,
+        navActions,
+        currentWorkbench,
+        setPendingViewFileId,
+        requestNavigation,
+      ],
+    );
 
     const handleFileClick = useCallback(
       async (fileId: FileId) => {
@@ -966,39 +934,27 @@ const FileSidebar = forwardRef<HTMLDivElement, FileSidebarProps>(
           return;
         }
 
-        const workbenchFileId = state.files.ids.find(
+        const alreadyInWorkbench = state.files.ids.some(
           (id) => (id as string) === (stub.id as string),
         );
 
-        if (workbenchFileId) {
-          // If this is the file currently open in the viewer, route through the
-          // navigation guard so the save modal fires when there are unsaved changes.
-          const isCurrentlyViewed = workbenchFileId === viewedWorkbenchId;
-          if (isCurrentlyViewed) {
-            requestNavigation(() => {
-              void fileActions.removeFiles([workbenchFileId], false);
-            });
-            return;
+        if (staysOnAdd) {
+          if (!alreadyInWorkbench) {
+            await fileActions.addHVHFileStubs([stub], { selectFiles: true });
           }
-          await fileActions.removeFiles([workbenchFileId], false);
-        } else {
-          // Re-add by stub to preserve its ID - addFiles() would create a new UUID + IDB entry.
-          const workbenchCount = state.files.ids.length;
-
-          if (workbenchCount > 0 && currentWorkbench === "viewer") {
-            navActions.setWorkbench("fileEditor");
-          }
-
-          await fileActions.addStirlingFileStubs([stub], { selectFiles: true });
-
-          if (!staysOnAdd) {
-            if (workbenchCount === 0) {
-              navActions.setWorkbench("viewer");
-            } else {
-              navActions.setWorkbench("fileEditor");
-            }
-          }
+          return;
         }
+
+        if (currentWorkbench === "fileEditor" && !alreadyInWorkbench) {
+          await fileActions.addHVHFileStubs([stub], { selectFiles: true });
+          return;
+        }
+
+        if (viewedWorkbenchId && viewedWorkbenchId === (stub.id as string)) {
+          return;
+        }
+
+        await openInViewer(stub);
       },
       [
         allFileStubs,
@@ -1006,17 +962,12 @@ const FileSidebar = forwardRef<HTMLDivElement, FileSidebarProps>(
         t,
         state.files.ids,
         fileActions,
-        navActions,
         currentWorkbench,
-        activeFileId,
-        requestNavigation,
         staysOnAdd,
+        viewedWorkbenchId,
+        openInViewer,
       ],
     );
-
-    // Which file is currently open in the viewer - stable ID, never index-derived.
-    const viewedWorkbenchId =
-      currentWorkbench === "viewer" ? activeFileId : null;
 
     const handleEyeClick = useCallback(
       async (fileId: FileId, _e: React.MouseEvent) => {
@@ -1028,49 +979,14 @@ const FileSidebar = forwardRef<HTMLDivElement, FileSidebarProps>(
         );
 
         if (isCurrentlyViewed) {
-          // Closing the currently-viewed file - guard against unsaved changes.
+          // Closing the currently-viewed file - return to multi-file grid.
           navActions.setWorkbench("fileEditor");
           return;
         }
 
-        // Switching to a different file while viewer is open - guard against unsaved changes.
-        const performSwitch = async () => {
-          const alreadyInWorkbench = state.files.ids.some(
-            (id) => (id as string) === (stub.id as string),
-          );
-
-          if (!alreadyInWorkbench) {
-            // Leave viewer before mutating workbench (prevents PSPDFKit crash).
-            if (state.files.ids.length > 0 && currentWorkbench === "viewer") {
-              navActions.setWorkbench("fileEditor");
-            }
-            await fileActions.addStirlingFileStubs([stub], {
-              selectFiles: true,
-            });
-          }
-
-          // Route through pendingViewFileId so both setActiveFileIndex + setWorkbench fire together.
-          setPendingViewFileId(stub.id);
-        };
-
-        if (currentWorkbench === "viewer" && viewedWorkbenchId) {
-          requestNavigation(() => {
-            void performSwitch();
-          });
-        } else {
-          await performSwitch();
-        }
+        await openInViewer(stub);
       },
-      [
-        allFileStubs,
-        viewedWorkbenchId,
-        state.files.ids,
-        fileActions,
-        navActions,
-        currentWorkbench,
-        setPendingViewFileId,
-        requestNavigation,
-      ],
+      [allFileStubs, viewedWorkbenchId, navActions, openInViewer],
     );
 
     // Shared ingest path for both the native picker and drag-and-drop.
@@ -1145,7 +1061,7 @@ const FileSidebar = forwardRef<HTMLDivElement, FileSidebarProps>(
 
     const eligibleFileIds = useToolEligibleFileIds();
 
-    const renderFileRow = (stub: StirlingFileStub) => {
+    const renderFileRow = (stub: HVHFileStub) => {
       const isInWorkbench = workbenchIds.has(stub.id);
       const workbenchFileId = isInWorkbench ? stub.id : undefined;
       const isViewedInViewer = !!(
@@ -1223,32 +1139,21 @@ const FileSidebar = forwardRef<HTMLDivElement, FileSidebarProps>(
               onClick: openNativeFilePicker,
               testId: "pdf-library-add-files",
             },
-            ...(isGoogleDriveEnabled
-              ? [
-                  {
-                    icon: <Icon name="googledrive" />,
-                    label: t(
-                      "fileSidebar.googleDrive",
-                      "Open from Google Drive",
-                    ),
-                    onClick: () => void handleGoogleDriveClick(),
-                    testId: "google-drive-button",
-                  },
-                ]
-              : []),
           ]
         : []),
       ...(extraActions ?? []),
     ];
+
+    const resolvedWidth = width != null ? `${width}px` : SIDEBAR_WIDTH;
 
     return (
       <div
         ref={ref}
         className="file-sidebar"
         style={{
-          width: SIDEBAR_WIDTH,
-          minWidth: SIDEBAR_WIDTH,
-          maxWidth: SIDEBAR_WIDTH,
+          width: resolvedWidth,
+          minWidth: resolvedWidth,
+          maxWidth: resolvedWidth,
         }}
         data-sidebar="file-sidebar"
         data-tour="quick-access-bar"
@@ -1291,9 +1196,6 @@ const FileSidebar = forwardRef<HTMLDivElement, FileSidebarProps>(
                   groupOpen={groupOpen}
                   onGroupOpenChange={setGroupOpenState}
                   renderFileRow={renderFileRow}
-                  isGoogleDriveEnabled={isGoogleDriveEnabled}
-                  onGoogleDrive={handleGoogleDriveClick}
-                  onAddFiles={openNativeFilePicker}
                   onOpenFilesPage={() => navActions.setWorkbench("myFiles")}
                   onClearRecents={
                     clearableStubs.length > 0
@@ -1353,8 +1255,6 @@ const FileSidebar = forwardRef<HTMLDivElement, FileSidebarProps>(
           showAccount={!accountHoisted}
           credits={null}
         />
-
-        {currentWorkbench !== "myFiles" && <SidebarChat />}
       </div>
     );
   },

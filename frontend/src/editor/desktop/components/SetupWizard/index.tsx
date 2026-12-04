@@ -3,8 +3,6 @@ import { useTranslation } from "react-i18next";
 import { Stack, Text, Alert, Loader, Center } from "@mantine/core";
 import { Button } from "@editor/ui/Button";
 import { DesktopAuthLayout } from "@editor/components/SetupWizard/DesktopAuthLayout";
-import { SaaSLoginScreen } from "@editor/components/SetupWizard/SaaSLoginScreen";
-import { SaaSSignupScreen } from "@editor/components/SetupWizard/SaaSSignupScreen";
 import { ServerSelectionScreen } from "@editor/components/SetupWizard/ServerSelectionScreen";
 import { SelfHostedLoginScreen } from "@editor/components/SetupWizard/SelfHostedLoginScreen";
 import {
@@ -18,7 +16,6 @@ import {
   UserInfo,
 } from "@editor/services/authService";
 import { tauriBackendService } from "@editor/services/tauriBackendService";
-import { STIRLING_SAAS_URL } from "@editor/constants/connection";
 import { isTauri } from "@tauri-apps/api/core";
 import { fetch as tauriFetch } from "@tauri-apps/plugin-http";
 import { listen } from "@tauri-apps/api/event";
@@ -32,8 +29,6 @@ const desktopFetch = (input: string) =>
   isTauri() ? tauriFetch(input) : fetch(input);
 
 enum SetupStep {
-  SaaSLogin,
-  SaaSSignup,
   ServerSelection,
   SelfHostedLogin,
 }
@@ -49,84 +44,22 @@ interface SetupWizardProps {
 
 export const SetupWizard: React.FC<SetupWizardProps> = ({
   onComplete,
-  selfHostedOnly = false,
+  selfHostedOnly = true,
   noLayout = false,
-  onClose,
 }) => {
   const { t } = useTranslation();
-  const [activeStep, setActiveStep] = useState(
-    selfHostedOnly ? SetupStep.ServerSelection : SetupStep.SaaSLogin,
-  );
-  const [serverConfig, setServerConfig] = useState<ServerConfig | null>(
-    selfHostedOnly ? null : { url: STIRLING_SAAS_URL },
-  );
+  const [activeStep, setActiveStep] = useState(SetupStep.ServerSelection);
+  const [serverConfig, setServerConfig] = useState<ServerConfig | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [selfHostedMfaCode, setSelfHostedMfaCode] = useState("");
   const [selfHostedMfaRequired, setSelfHostedMfaRequired] = useState(false);
   const [lockConnectionMode, setLockConnectionMode] = useState(false);
   const [requireSignIn, setRequireSignIn] = useState(false);
-  const [cloudOnly, setCloudOnly] = useState(false);
   const [policyLoaded, setPolicyLoaded] = useState(false);
   const [policyError, setPolicyError] = useState(false);
   const [lockedServerUnreachable, setLockedServerUnreachable] = useState(false);
   const [lockedServerChecking, setLockedServerChecking] = useState(false);
-
-  const handleSaaSLogin = async (username: string, password: string) => {
-    if (!serverConfig) {
-      setError(t("setup.error.noSaasServer", "No SaaS server configured"));
-      return;
-    }
-
-    try {
-      setLoading(true);
-      setError(null);
-
-      if (password) {
-        await authService.login(serverConfig.url, username, password);
-      }
-
-      await connectionModeService.switchToSaaS(serverConfig.url);
-      tauriBackendService.startBackend().catch(console.error);
-      onComplete();
-    } catch (err) {
-      console.error("SaaS login failed:", err);
-      setError(
-        err instanceof Error
-          ? err.message
-          : t("setup.error.saasLoginFailed", "SaaS login failed"),
-      );
-      setLoading(false);
-    }
-  };
-
-  const handleSaaSLoginOAuth = async (_userInfo: UserInfo) => {
-    if (!serverConfig) {
-      setError(t("setup.error.noSaasServer", "No SaaS server configured"));
-      return;
-    }
-
-    try {
-      setLoading(true);
-      setError(null);
-
-      // OAuth already completed by authService.loginWithOAuth
-      await connectionModeService.switchToSaaS(serverConfig.url);
-      tauriBackendService.startBackend().catch(console.error);
-      onComplete();
-    } catch (err) {
-      console.error("SaaS OAuth login completion failed:", err);
-      setError(
-        err instanceof Error
-          ? err.message
-          : t(
-              "setup.error.saasLoginIncomplete",
-              "Failed to complete SaaS login",
-            ),
-      );
-      setLoading(false);
-    }
-  };
 
   const handleLocalMode = async () => {
     try {
@@ -146,22 +79,17 @@ export const SetupWizard: React.FC<SetupWizardProps> = ({
     }
   };
 
-  const handleSelfHostedClick = () => {
-    if (lockConnectionMode || cloudOnly) {
-      return;
+  const handleSelfHostedSkipLogin = async (config: ServerConfig) => {
+    try {
+      setLoading(true);
+      setError(null);
+      await connectionModeService.switchToSelfHosted(config);
+      onComplete();
+    } catch (err) {
+      console.error("[SetupWizard] Failed to connect without login:", err);
+      setError(err instanceof Error ? err.message : String(err));
+      setLoading(false);
     }
-    setError(null);
-    setActiveStep(SetupStep.ServerSelection);
-  };
-
-  const handleSwitchToSignup = () => {
-    setError(null);
-    setActiveStep(SetupStep.SaaSSignup);
-  };
-
-  const handleSwitchToLogin = () => {
-    setError(null);
-    setActiveStep(SetupStep.SaaSLogin);
   };
 
   const handleServerSelection = (config: ServerConfig) => {
@@ -172,6 +100,10 @@ export const SetupWizard: React.FC<SetupWizardProps> = ({
     setError(null);
     setSelfHostedMfaCode("");
     setSelfHostedMfaRequired(false);
+    if (config.loginEnabled === false) {
+      void handleSelfHostedSkipLogin(config);
+      return;
+    }
     setActiveStep(SetupStep.SelfHostedLogin);
   };
 
@@ -277,10 +209,8 @@ export const SetupWizard: React.FC<SetupWizardProps> = ({
       try {
         const parsed = new URL(url);
 
-        // Supabase sends tokens in the URL hash
         const hash = parsed.hash.replace(/^#/, "");
         const params = new URLSearchParams(hash);
-        const accessToken = params.get("access_token");
         const type = params.get("type") || parsed.searchParams.get("type");
         // Self-hosted SSO deep links are normally handled by authService.loginWithSelfHostedOAuth.
         // Fallback here only if no in-flight auth listener exists (e.g. renderer reload mid-flow).
@@ -289,54 +219,29 @@ export const SetupWizard: React.FC<SetupWizardProps> = ({
             return;
           }
 
-          const accessTokenFromHash = params.get("access_token");
-          const accessTokenFromQuery = parsed.searchParams.get("access_token");
+          const code = params.get("code");
+          const nonce = params.get("nonce");
           const serverFromQuery = parsed.searchParams.get("server");
-          const token = accessTokenFromHash || accessTokenFromQuery;
-          const serverUrl =
-            serverFromQuery || serverConfig?.url || STIRLING_SAAS_URL;
-          if (!token || !serverUrl) {
+          const serverUrl = serverFromQuery || serverConfig?.url;
+          if (!code || !nonce || !serverUrl) {
             console.error(
-              "[SetupWizard] Deep link missing token or server for SSO completion",
+              "[SetupWizard] Deep link missing code, nonce, or server for SSO completion",
             );
             return;
           }
 
-          await connectionModeService.assertSelfHostedAllowed(serverUrl);
-
           setLoading(true);
           setError(null);
 
-          await authService.completeSelfHostedSession(serverUrl, token);
+          await authService.completeSelfHostedOAuthCallback(
+            serverUrl,
+            code,
+            nonce,
+          );
           await connectionModeService.switchToSelfHosted({ url: serverUrl });
           onComplete();
           return;
         }
-
-        if (
-          !type ||
-          (type !== "signup" && type !== "recovery" && type !== "magiclink")
-        ) {
-          return;
-        }
-
-        if (!accessToken) {
-          console.error("[SetupWizard] Deep link missing access_token");
-          return;
-        }
-
-        setLoading(true);
-        setError(null);
-
-        await authService.completeSupabaseSession(
-          accessToken,
-          serverConfig?.url || STIRLING_SAAS_URL,
-        );
-        await connectionModeService.switchToSaaS(
-          serverConfig?.url || STIRLING_SAAS_URL,
-        );
-        tauriBackendService.startBackend().catch(console.error);
-        onComplete();
       } catch (err) {
         console.error("[SetupWizard] Failed to handle deep link", err);
         setError(
@@ -362,11 +267,6 @@ export const SetupWizard: React.FC<SetupWizardProps> = ({
       setSelfHostedMfaCode("");
       setSelfHostedMfaRequired(false);
       setActiveStep(SetupStep.ServerSelection);
-    } else if (activeStep === SetupStep.ServerSelection) {
-      setActiveStep(SetupStep.SaaSLogin);
-      setServerConfig({ url: STIRLING_SAAS_URL });
-    } else if (activeStep === SetupStep.SaaSSignup) {
-      setActiveStep(SetupStep.SaaSLogin);
     }
   };
 
@@ -380,7 +280,6 @@ export const SetupWizard: React.FC<SetupWizardProps> = ({
       return;
     }
     setRequireSignIn(currentConfig.require_sign_in ?? false);
-    setCloudOnly(currentConfig.cloud_only ?? false);
     setPolicyLoaded(true);
     const isLocked = Boolean(currentConfig.lock_connection_mode);
     const configuredUrl =
@@ -477,31 +376,7 @@ export const SetupWizard: React.FC<SetupWizardProps> = ({
   const wizardContent = (
     <>
       {/* Step Content */}
-      {!lockConnectionMode && activeStep === SetupStep.SaaSLogin && (
-        <SaaSLoginScreen
-          serverUrl={serverConfig?.url || STIRLING_SAAS_URL}
-          onLogin={handleSaaSLogin}
-          onOAuthSuccess={handleSaaSLoginOAuth}
-          onSelfHostedClick={cloudOnly ? undefined : handleSelfHostedClick}
-          onSwitchToSignup={handleSwitchToSignup}
-          onSkipSignIn={requireSignIn ? undefined : handleLocalMode}
-          onClose={requireSignIn ? undefined : onClose}
-          loading={loading}
-          error={error}
-        />
-      )}
-
-      {!lockConnectionMode && activeStep === SetupStep.SaaSSignup && (
-        <SaaSSignupScreen
-          loading={loading}
-          error={error}
-          onLogin={handleSaaSLogin}
-          onSwitchToLogin={handleSwitchToLogin}
-        />
-      )}
-
       {!lockConnectionMode &&
-        !cloudOnly &&
         !lockedServerChecking &&
         activeStep === SetupStep.ServerSelection && (
           <ServerSelectionScreen
@@ -608,8 +483,26 @@ export const SetupWizard: React.FC<SetupWizardProps> = ({
             {!requireSignIn && (
               <div
                 className="navigation-link-container"
-                style={{ marginTop: "1.5rem" }}
+                style={{
+                  marginTop: "1.5rem",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "0.5rem",
+                  alignItems: "center",
+                }}
               >
+                {serverConfig && (
+                  <Button
+                    variant="secondary"
+                    onClick={() => void handleSelfHostedSkipLogin(serverConfig)}
+                    disabled={loading}
+                  >
+                    {t(
+                      "setup.selfhosted.continueWithoutSignIn",
+                      "Continue without signing in",
+                    )}
+                  </Button>
+                )}
                 <Button
                   variant="tertiary"
                   onClick={handleLocalMode}
@@ -628,8 +521,7 @@ export const SetupWizard: React.FC<SetupWizardProps> = ({
 
       {/* Back Button */}
       {!lockConnectionMode &&
-        activeStep >
-          (selfHostedOnly ? SetupStep.ServerSelection : SetupStep.SaaSLogin) &&
+        activeStep > SetupStep.ServerSelection &&
         !loading && (
           <div
             className="navigation-link-container"

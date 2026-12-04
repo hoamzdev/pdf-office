@@ -1,8 +1,8 @@
 import type JSZipClass from "jszip";
 import type { JSZipObject } from "jszip";
 import {
-  StirlingFileStub,
-  createStirlingFile,
+  HVHFileStub,
+  createHVHFile,
 } from "@editor/types/fileContext";
 import { generateThumbnailForFile } from "@editor/utils/thumbnailUtils";
 import { fileStorage } from "@editor/services/fileStorage";
@@ -330,7 +330,7 @@ export class ZipFileService {
   }
 
   /** Stub variant of {@link isZipFile}, for UI checks without loading the bytes. */
-  public isZipFileStub(stub: StirlingFileStub): boolean {
+  public isZipFileStub(stub: HVHFileStub): boolean {
     return ZipFileService.isZipArchiveName(stub.name);
   }
 
@@ -719,20 +719,20 @@ export class ZipFileService {
    * Note: HTML files will NOT be extracted - the ZIP is kept intact when HTML is detected
    *
    * @param zipFile - The ZIP file to extract from
-   * @param zipStub - The StirlingFileStub for the ZIP (contains metadata to preserve)
+   * @param zipStub - The HVHFileStub for the ZIP (contains metadata to preserve)
    * @returns Object with success status, extracted stubs, and any errors
    */
   async extractAndStoreFilesWithHistory(
     zipFile: File,
-    zipStub: StirlingFileStub,
+    zipStub: HVHFileStub,
   ): Promise<{
     success: boolean;
-    extractedStubs: StirlingFileStub[];
+    extractedStubs: HVHFileStub[];
     errors: string[];
   }> {
     const result = {
       success: false,
-      extractedStubs: [] as StirlingFileStub[],
+      extractedStubs: [] as HVHFileStub[],
       errors: [] as string[],
     };
 
@@ -763,17 +763,17 @@ export class ZipFileService {
           // Generate thumbnail (works for PDFs and images)
           const thumbnail = await generateThumbnailForFile(extractedFile);
 
-          // Create StirlingFile
-          const newStirlingFile = createStirlingFile(extractedFile);
+          // Create HVHFile
+          const newHVHFile = createHVHFile(extractedFile);
 
-          // Create StirlingFileStub with ZIP's history metadata
-          const stub: StirlingFileStub = {
-            id: newStirlingFile.fileId,
+          // Create HVHFileStub with ZIP's history metadata
+          const stub: HVHFileStub = {
+            id: newHVHFile.fileId,
             name: extractedFile.name,
             size: extractedFile.size,
             type: extractedFile.type,
             lastModified: extractedFile.lastModified,
-            quickKey: newStirlingFile.quickKey,
+            quickKey: newHVHFile.quickKey,
             createdAt: Date.now(),
             isLeaf: true,
             // Preserve ZIP's history - unzipping is NOT a tool operation
@@ -785,7 +785,7 @@ export class ZipFileService {
           };
 
           // Store in IndexedDB
-          await fileStorage.storeStirlingFile(newStirlingFile, stub);
+          await fileStorage.storeHVHFile(newHVHFile, stub);
 
           result.extractedStubs.push(stub);
         } catch (error) {

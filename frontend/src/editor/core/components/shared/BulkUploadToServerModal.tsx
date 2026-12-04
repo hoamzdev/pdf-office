@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 
 import { alert } from "@editor/components/toast";
 import { Z_INDEX_OVER_FILE_MANAGER_MODAL } from "@editor/styles/zIndex";
-import type { StirlingFileStub } from "@editor/types/fileContext";
+import type { HVHFileStub } from "@editor/types/fileContext";
 import { uploadHistoryChains } from "@editor/services/serverStorageUpload";
 import { fileStorage } from "@editor/services/fileStorage";
 import { useFileActions } from "@editor/contexts/FileContext";
@@ -16,7 +16,7 @@ import { privateContentClassName } from "@editor/components/shared/privateConten
 interface BulkUploadToServerModalProps {
   opened: boolean;
   onClose: () => void;
-  files: StirlingFileStub[];
+  files: HVHFileStub[];
   onUploaded?: () => Promise<void> | void;
 }
 
@@ -65,7 +65,7 @@ const BulkUploadToServerModal: React.FC<BulkUploadToServerModalProps> = ({
       );
 
       for (const stub of chain) {
-        actions.updateStirlingFileStub(stub.id, {
+        actions.updateHVHFileStub(stub.id, {
           remoteStorageId: remoteId,
           remoteStorageUpdatedAt: updatedAt,
           remoteOwnedByCurrentUser: true,

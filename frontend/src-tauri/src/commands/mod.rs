@@ -6,6 +6,8 @@ pub mod file_drop;
 pub mod file_lock;
 pub mod files;
 pub mod fonts;
+pub mod google_drive;
+mod google_drive_oauth;
 pub mod local_proxy;
 pub mod platform;
 pub mod print;

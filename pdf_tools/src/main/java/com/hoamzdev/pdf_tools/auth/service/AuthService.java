@@ -1,5 +1,6 @@
 package com.hoamzdev.pdf_tools.auth.service;
 
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 import java.util.UUID;
@@ -72,6 +73,8 @@ public class AuthService {
             throw new AuthException(HttpStatus.UNAUTHORIZED, "google_identity_invalid",
                     "Google did not provide a verified identity.");
         }
+        String displayName = extractGoogleDisplayName(google);
+        String avatarUrl = extractGoogleAvatarUrl(google);
         User user = identities.findByProviderAndProviderSubject("GOOGLE", subject)
                 .map(identity -> users.lockById(identity.getUser().getId()).orElseThrow(AuthException::unauthorized))
                 .orElse(null);
@@ -81,8 +84,12 @@ public class AuthService {
                 throw new AuthException(HttpStatus.CONFLICT, "account_link_required",
                         "This email already has an account. Sign in using its existing method.");
             }
-            user = users.saveAndFlush(new User("google_" + UUID.randomUUID().toString().replace("-", ""), email, null));
+            user = new User("google_" + UUID.randomUUID().toString().replace("-", ""), email, null);
+            user.updateGoogleProfile(displayName, avatarUrl);
+            user = users.saveAndFlush(user);
             identities.saveAndFlush(new OAuthIdentity(user, subject));
+        } else {
+            user.updateGoogleProfile(displayName, avatarUrl);
         }
         if (!user.isEnabled()) throw AuthException.unauthorized();
         return sessions.create(user, AuthenticationType.OAUTH2);
@@ -96,7 +103,8 @@ public class AuthService {
     @Transactional(readOnly = true)
     public AccountResponse account(AuthPrincipal principal) {
         User user = currentUser(principal);
-        return new AccountResponse(user.getUsername(), "ROLE_" + user.getRole().name(), "{}", false,
+        return new AccountResponse(user.getUsername(), user.getDisplayName(), user.getAvatarUrl(),
+                "ROLE_" + user.getRole().name(), "{}", false,
                 identities.existsByUserIdAndProvider(user.getId(), "GOOGLE"), false, false, false);
     }
 
@@ -146,6 +154,53 @@ public class AuthService {
     private static void validateNewPassword(String password) {
         if (password == null || password.length() < 8 || password.getBytes(StandardCharsets.UTF_8).length > 72) {
             throw new AuthException(HttpStatus.BAD_REQUEST, "invalid_password", "Password must have at least 8 characters and at most 72 UTF-8 bytes.");
+        }
+    }
+
+    private static String extractGoogleDisplayName(OidcUser google) {
+        String fullName = google.getFullName();
+        if ((fullName == null || fullName.isBlank()) && google.getUserInfo() != null) {
+            fullName = google.getUserInfo().getFullName();
+        }
+        if (fullName == null || fullName.isBlank()) {
+            String given = google.getGivenName();
+            String family = google.getFamilyName();
+            if ((given == null || given.isBlank()) && google.getUserInfo() != null) {
+                given = google.getUserInfo().getGivenName();
+            }
+            if ((family == null || family.isBlank()) && google.getUserInfo() != null) {
+                family = google.getUserInfo().getFamilyName();
+            }
+            String combined = ((given != null ? given.trim() : "") + " " + (family != null ? family.trim() : "")).trim();
+            fullName = combined;
+        }
+        if (fullName == null || fullName.isBlank()) {
+            return null;
+        }
+        String trimmed = fullName.trim();
+        return trimmed.length() > 120 ? trimmed.substring(0, 120) : trimmed;
+    }
+
+    private static String extractGoogleAvatarUrl(OidcUser google) {
+        String picture = google.getPicture();
+        if ((picture == null || picture.isBlank()) && google.getUserInfo() != null) {
+            picture = google.getUserInfo().getPicture();
+        }
+        if (picture == null || picture.isBlank()) {
+            return null;
+        }
+        String trimmed = picture.trim();
+        if (trimmed.length() > 512) {
+            return null;
+        }
+        try {
+            URI uri = URI.create(trimmed);
+            if (!"https".equalsIgnoreCase(uri.getScheme()) || uri.getHost() == null) {
+                return null;
+            }
+            return trimmed;
+        } catch (IllegalArgumentException ex) {
+            return null;
         }
     }
 }

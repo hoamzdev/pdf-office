@@ -28,7 +28,7 @@ import { absoluteWithBasePath } from "@editor/constants/app";
 import { alert } from "@editor/components/toast";
 import { Z_INDEX_OVER_FILE_MANAGER_MODAL } from "@editor/styles/zIndex";
 import { useAppConfig } from "@editor/contexts/AppConfigContext";
-import type { StirlingFileStub } from "@editor/types/fileContext";
+import type { HVHFileStub } from "@editor/types/fileContext";
 import { fileStorage } from "@editor/services/fileStorage";
 import { useFileActions } from "@editor/contexts/FileContext";
 import { privateContentClassName } from "@editor/components/shared/privateContentClassName";
@@ -64,7 +64,7 @@ const SHARE_ROLES: ShareRole[] = ["editor", "commenter", "viewer"];
 interface ShareManagementModalProps {
   opened: boolean;
   onClose: () => void;
-  file: StirlingFileStub;
+  file: HVHFileStub;
 }
 
 function roleLabel(t: TFunction, role: string): string {
@@ -915,7 +915,7 @@ const ShareManagementModal: React.FC<ShareManagementModalProps> = ({
             createdAt: new Date().toISOString(),
           },
         ]);
-        actions.updateStirlingFileStub(file.id, { remoteHasShareLinks: true });
+        actions.updateHVHFileStub(file.id, { remoteHasShareLinks: true });
         await fileStorage.updateFileMetadata(file.id, {
           remoteHasShareLinks: true,
         });
@@ -981,7 +981,7 @@ const ShareManagementModal: React.FC<ShareManagementModalProps> = ({
           return updated;
         });
         setSelectedActivityToken((prev) => (prev === token ? null : prev));
-        actions.updateStirlingFileStub(file.id, {
+        actions.updateHVHFileStub(file.id, {
           remoteHasShareLinks: nextHasLinks,
         });
         await fileStorage.updateFileMetadata(file.id, {

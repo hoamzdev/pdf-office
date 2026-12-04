@@ -55,11 +55,10 @@ export const useConfigNavSections = (
     return unsubscribe;
   }, []);
 
-  const isSaasMode = connectionMode === "saas";
   const isLocalMode = connectionMode === "local";
 
   // Account cards and the server-setup banner concern a self-hosted server, so
-  // local and cloud mode drop them; desktop adds file defaults and update controls.
+  // local mode drops them; desktop adds file defaults and update controls.
   const isSelfHostedMode = connectionMode === "selfhosted";
   const sections = extendPreferences(
     useProprietaryConfigNavSections(
@@ -94,27 +93,14 @@ export const useConfigNavSections = (
     ],
   };
 
-  // In local mode only show Preferences + Connection Mode + About — everything
+  // In local mode only show Preferences + Connection Mode — everything
   // else requires a server and will 500 or show irrelevant admin UI.
   if (isLocalMode) {
     const result: ConfigNavSection[] = [];
     if (sections.length > 0) result.push(sections[0]);
     result.push(connectionModeSection);
-    // Matched on the group id: its items were four rows and are now one, and a
-    // miss here drops the group silently.
-    const aboutSection = sections.find((section) => section.id === "about");
-    if (aboutSection) result.push(aboutSection);
     return result;
   }
-
-  // Identifies self-hosted admin sections by their first item's stable key.
-  // Using item keys avoids dependency on translated section titles (#17).
-  const SELF_HOSTED_SECTION_FIRST_KEYS = new Set([
-    "users", // Workspace section, once the roster supersedes People/Teams
-    "people", // Workspace section, before it does
-    "adminGeneral", // Server section
-    "adminUsage", // Monitoring section
-  ]);
 
   // Build the result array explicitly instead of splice with hardcoded indices (#18).
   const result: ConfigNavSection[] = [];
@@ -125,16 +111,8 @@ export const useConfigNavSections = (
   // Connection Mode always sits immediately after Preferences
   result.push(connectionModeSection);
 
-  // Append remaining proprietary sections, skipping self-hosted admin sections in SaaS mode.
+  // Append remaining proprietary sections.
   for (const section of sections.slice(1)) {
-    const firstItemKey = section.items[0]?.key;
-    if (
-      isSaasMode &&
-      firstItemKey &&
-      SELF_HOSTED_SECTION_FIRST_KEYS.has(firstItemKey)
-    ) {
-      continue;
-    }
     if (section.items.length === 0) continue;
     result.push(section);
   }

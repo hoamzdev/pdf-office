@@ -103,7 +103,7 @@ mod windows {
                     };
                     if !matches!(
                         request.kind.as_str(),
-                        "stirling-folder-drop" | "stirling-file-drop"
+                        "hvh-folder-drop" | "hvh-file-drop"
                     ) || request.request_id.len() > 64
                     {
                         return Ok(());
@@ -120,15 +120,15 @@ mod windows {
                     if !allowed {
                         return Ok(());
                     }
-                    let response = if request.kind == "stirling-file-drop" {
+                    let response = if request.kind == "hvh-file-drop" {
                         serde_json::json!({
-                            "type": "stirling-file-drop-result",
+                            "type": "hvh-file-drop-result",
                             "requestId": request.request_id,
                             "paths": file_paths(&args),
                         })
                     } else {
                         serde_json::json!({
-                            "type": "stirling-folder-drop-result",
+                            "type": "hvh-folder-drop-result",
                             "requestId": request.request_id,
                             "path": directory_path(&args),
                         })

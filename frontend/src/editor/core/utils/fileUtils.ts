@@ -3,7 +3,7 @@ import {
   TOOL_FORMAT_EXTENSIONS,
   type ToolFormat,
 } from "@editor/types/toolIO";
-import type { StirlingFileStub } from "@editor/types/fileContext";
+import type { HVHFileStub } from "@editor/types/fileContext";
 
 /**
  * Consolidated file size formatting utility
@@ -134,7 +134,7 @@ export function isPdfFile(
  * Multiple categories can match (for example DOCX is both WORD and EBOOK); unknown files match none.
  */
 export function getFileFormats(
-  file: Pick<StirlingFileStub, "name" | "type" | "processedFile">,
+  file: Pick<HVHFileStub, "name" | "type" | "processedFile">,
 ): ToolFormat[] {
   if (file.processedFile?.isEncrypted) return ["PDF_ENCRYPTED"];
   if (isPdfFile(file)) return ["PDF"];

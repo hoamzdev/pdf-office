@@ -7,8 +7,8 @@ export function useLogoPath(): { dark: string; light: string } {
 
   return useMemo(
     () => ({
-      dark: `${folderPath}/StirlingPDFLogoNoTextDark.svg`,
-      light: `${folderPath}/StirlingPDFLogoNoTextLight.svg`,
+      dark: `${folderPath}/HVHPDFLogoNoTextDark.svg`,
+      light: `${folderPath}/HVHPDFLogoNoTextLight.svg`,
     }),
     [folderPath],
   );

@@ -9,7 +9,7 @@ import apiClient from "@editor/services/apiClient";
 import { fileStorage } from "@editor/services/fileStorage";
 import { alert } from "@editor/components/toast";
 import i18n from "i18next";
-import { StirlingFileStub, StirlingFile } from "@editor/types/fileContext";
+import { HVHFileStub, HVHFile } from "@editor/types/fileContext";
 import { FileId } from "@editor/types/fileContext";
 import { FolderId, parseFolderId } from "@editor/types/folder";
 import { virtualFolderStorage } from "@editor/services/virtualFolderStorage";
@@ -114,14 +114,14 @@ function normalizeServerFileName(fileName: string | undefined | null): string {
 
 /** Pull the server file list (and share-links) and reconcile with local stubs. */
 export async function reconcileServerFiles(
-  localStubs: StirlingFileStub[],
+  localStubs: HVHFileStub[],
   opts: ReconcileOptions,
-): Promise<StirlingFileStub[]> {
+): Promise<HVHFileStub[]> {
   if (!opts.storageEnabled || opts.isAnonymous) {
     return localStubs;
   }
 
-  let combinedStubs: StirlingFileStub[];
+  let combinedStubs: HVHFileStub[];
   // Virtual folders are browser-owned, so a stub sitting in one must keep its
   // membership through the reconcile — the server's folderId (always null for them) is
   // not an opinion about it.
@@ -225,7 +225,7 @@ export async function reconcileServerFiles(
 
     // Server files that this browser hasn't cached yet become ephemeral
     // stubs (id="server-{N}", no IDB row). Bytes get fetched on demand.
-    const serverStubs: StirlingFileStub[] = [];
+    const serverStubs: HVHFileStub[] = [];
     for (const file of serverFiles) {
       if (!file || typeof file.id !== "number") continue;
       if (localRemoteIds.has(file.id)) continue;
@@ -358,7 +358,7 @@ export async function reconcileServerFiles(
         .map((stub) => stub.remoteShareToken)
         .filter((token): token is string => Boolean(token)),
     );
-    const sharedStubs: StirlingFileStub[] = [];
+    const sharedStubs: HVHFileStub[] = [];
     for (const link of sharedLinks) {
       if (!link || !link.shareToken) continue;
       if (existingShareTokens.has(link.shareToken)) continue;
@@ -408,16 +408,16 @@ export async function reconcileServerFiles(
  * stubs are passed through untouched.
  *
  * Pass `addFiles` (from FileContext.addFilesWithOptions) and
- * `updateStub` (from FileContext.updateStirlingFileStub) so this util
+ * `updateStub` (from FileContext.updateHVHFileStub) so this util
  * stays React-free; the caller provides the wiring.
  */
 export interface MaterializedServerStubsResult {
-  stubs: StirlingFileStub[];
+  stubs: HVHFileStub[];
   successfulSourceCount: number;
 }
 
 export async function materializeServerStubs(
-  stubs: StirlingFileStub[],
+  stubs: HVHFileStub[],
   helpers: {
     addFiles: (
       files: File[],
@@ -428,11 +428,11 @@ export async function materializeServerStubs(
         allowDuplicates: boolean;
         skipUploadTracking?: boolean;
       },
-    ) => Promise<StirlingFile[]>;
-    updateStub: (id: FileId, updates: Partial<StirlingFileStub>) => void;
+    ) => Promise<HVHFile[]>;
+    updateStub: (id: FileId, updates: Partial<HVHFileStub>) => void;
   },
 ): Promise<MaterializedServerStubsResult> {
-  const out: StirlingFileStub[] = [];
+  const out: HVHFileStub[] = [];
   let successfulSourceCount = 0;
   // Collect per-stub failures so we can surface ONE summarized toast at the
   // end instead of N popups (or worse, silently dropping files from the grid

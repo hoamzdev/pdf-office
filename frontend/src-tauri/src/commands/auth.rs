@@ -14,7 +14,7 @@ const USER_INFO_KEY: &str = "user_info";
 const TOKENS_STORE_FILE: &str = "tokens.json";
 const REFRESH_TOKEN_STORE_KEY: &str = "refresh_token";
 const AUTH_TOKEN_STORE_KEY: &str = "auth_token";
-const KEYRING_SERVICE: &str = "stirling-pdf-client";
+const KEYRING_SERVICE: &str = "hvh-pdf-client";
 const KEYRING_TOKEN_KEY: &str = "auth-token";
 const KEYRING_REFRESH_TOKEN_KEY: &str = "refresh-token";
 
@@ -28,7 +28,7 @@ pub struct UserInfo {
 }
 
 fn get_keyring_entry() -> Result<Entry, String> {
-    if std::env::var("STIRLING_PDF_TEST_FORCE_AUTH_KEYRING_FAIL").is_ok() {
+    if std::env::var("HVH_PDF_TEST_FORCE_AUTH_KEYRING_FAIL").is_ok() {
         return Err("Forced keyring failure for tests".to_string());
     }
     log::debug!(
@@ -45,7 +45,7 @@ fn get_keyring_entry() -> Result<Entry, String> {
 }
 
 pub fn get_refresh_token_keyring_entry() -> Result<Entry, String> {
-    if std::env::var("STIRLING_PDF_TEST_FORCE_REFRESH_KEYRING_FAIL").is_ok() {
+    if std::env::var("HVH_PDF_TEST_FORCE_REFRESH_KEYRING_FAIL").is_ok() {
         return Err("Forced keyring failure for tests".to_string());
     }
     Entry::new(KEYRING_SERVICE, KEYRING_REFRESH_TOKEN_KEY)
@@ -461,7 +461,7 @@ pub async fn login(
     let client = reqwest::Client::builder()
         .danger_accept_invalid_certs(!is_supabase)
         .timeout(std::time::Duration::from_secs(30))
-        .user_agent("StirlingPDF-Desktop/1.0 Tauri")
+        .user_agent("HVHPDF-Desktop/1.0 Tauri")
         .build()
         .map_err(|e| {
             log::error!("Failed to create HTTP client: {}", e);
@@ -894,7 +894,7 @@ async fn exchange_code_for_token(
     // Note: Rustls only supports TLS 1.2 and TLS 1.3
     let client = reqwest::Client::builder()
         .timeout(std::time::Duration::from_secs(30))
-        .user_agent("StirlingPDF-Desktop/1.0 Tauri")
+        .user_agent("HVHPDF-Desktop/1.0 Tauri")
         .build()
         .map_err(|e| {
             log::error!("Failed to create HTTP client: {}", e);

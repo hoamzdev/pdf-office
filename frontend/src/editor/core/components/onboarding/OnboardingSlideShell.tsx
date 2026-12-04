@@ -5,7 +5,7 @@ import { ActionIcon } from "@editor/ui/ActionIcon";
 import { Button, type ButtonAccent } from "@editor/ui/Button";
 import { Icon } from "@editor/ui/Icon";
 import { Z_INDEX_ONBOARDING_CARD } from "@editor/styles/zIndex";
-import stirlingMark from "@editor/assets/brand/modern-logo/logo512.png";
+import hvhMark from "@editor/assets/brand/modern-logo/logo512.png";
 import styles from "@editor/components/onboarding/InitialOnboardingModal/InitialOnboardingModal.module.css";
 
 /** A footer button. `action` is an opaque string handled by the caller. */
@@ -60,7 +60,7 @@ export function ShellHero({
 }) {
   if (appIcon) {
     return (
-      <img src={stirlingMark} alt="HVH PDF" className={styles.heroAppIcon} />
+      <img src={hvhMark} alt="HVH PDF" className={styles.heroAppIcon} />
     );
   }
   return <div className={styles.heroTile}>{children}</div>;
@@ -192,7 +192,7 @@ function ShellHeader({
     <header className={styles.header}>
       <div className={styles.brand}>
         <img
-          src={stirlingMark}
+          src={hvhMark}
           alt=""
           aria-hidden="true"
           className={styles.brandLogo}

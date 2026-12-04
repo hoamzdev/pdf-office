@@ -13,6 +13,7 @@ export function LibraryTabs({
   sharingEnabled,
   breadcrumbs,
   libraryOnly = false,
+  actions,
 }: {
   currentTab: FilesPageTab;
   onChange: (tab: FilesPageTab) => void;
@@ -22,6 +23,7 @@ export function LibraryTabs({
   sharingEnabled: boolean;
   breadcrumbs?: ReactNode;
   libraryOnly?: boolean;
+  actions?: ReactNode;
 }) {
   const { t } = useTranslation();
   const localOnly = useLocalProcessingOnly();
@@ -70,6 +72,7 @@ export function LibraryTabs({
             </Fragment>
           ))}
       </nav>
+      {actions}
     </div>
   );
 }

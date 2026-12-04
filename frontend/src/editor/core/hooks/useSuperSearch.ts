@@ -28,7 +28,7 @@ import {
   idToWords,
   FUZZY_MIN_SCORE,
 } from "@editor/utils/fuzzySearch";
-import type { StirlingFileStub } from "@editor/types/fileContext";
+import type { HVHFileStub } from "@editor/types/fileContext";
 import type { ToolId } from "@editor/types/toolId";
 import {
   isComingSoonTool,
@@ -209,10 +209,10 @@ export function useSearchScopeFilter(options?: SuperSearchQueryOptions): {
 
 /** Loads the My Files stubs whenever the search surface is open. */
 export function useMyFilesStubs(active: boolean): {
-  stubs: StirlingFileStub[];
+  stubs: HVHFileStub[];
   loadingFiles: boolean;
 } {
-  const [stubs, setStubs] = useState<StirlingFileStub[]>([]);
+  const [stubs, setStubs] = useState<HVHFileStub[]>([]);
   const [loadingFiles, setLoadingFiles] = useState(false);
   const loadedOnceRef = useRef(false);
 
@@ -222,7 +222,7 @@ export function useMyFilesStubs(active: boolean): {
     let cancelled = false;
     if (!loadedOnceRef.current) setLoadingFiles(true);
     fileStorage
-      .getLeafStirlingFileStubs()
+      .getLeafHVHFileStubs()
       .then((all) => {
         if (cancelled) return;
         setStubs(all);
@@ -243,9 +243,9 @@ export function useMyFilesStubs(active: boolean): {
 }
 
 export function rankFileResults(
-  stubs: StirlingFileStub[],
+  stubs: HVHFileStub[],
   trimmed: string,
-  openFile: (stub: StirlingFileStub) => void | Promise<void>,
+  openFile: (stub: HVHFileStub) => void | Promise<void>,
   limit = GROUP_RESULT_CEILING,
 ): SuperSearchResult[] {
   if (!trimmed) return [];
@@ -515,11 +515,11 @@ export function useSuperSearch(
 
   // --- Actions -----------------------------------------------------------
   const openFile = useCallback(
-    async (stub: StirlingFileStub) => {
+    async (stub: HVHFileStub) => {
       try {
         // The file already lives in storage — load it as a stub so its id and
         // metadata are preserved (addFiles would persist a duplicate record).
-        await fileActions.addStirlingFileStubs([stub], { selectFiles: true });
+        await fileActions.addHVHFileStubs([stub], { selectFiles: true });
         // Leaving the library is the view changing; HomePage takes the path with it.
         navActions.setWorkbench("viewer");
         viewerRef.current?.setActiveFileId?.(stub.id);

@@ -7,10 +7,10 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 
-const SITE_NAME = "Stirling PDF";
+const SITE_NAME = "HVH PDF";
 const APP_SUFFIX = ` - ${SITE_NAME}`;
 // Public project home - a safe, verifiable sameAs signal for structured data.
-const GITHUB_URL = "https://github.com/Stirling-Tools/Stirling-PDF";
+const GITHUB_URL = "https://github.com/hvh-pdf/hvh-pdf";
 const LOGO_PATH = "/modern-logo/logo512.png";
 
 export const escapeHtml = (value) =>
@@ -66,36 +66,36 @@ export function resolveDeployBases({
  * `ogBase` is the absolute URL of the deploy root, so every root-relative path
  * (`entry.image`, `pageUrlPath`) is appended to it verbatim. Callers must not
  * fold a sub-path in twice.
- * @param {{image:string,title:string,description:string,ogTitle?:string}} entry
+ * @param {{image?:string,title:string,description:string,ogTitle?:string}} entry
  * @param {{ogBase?:string, pageUrlPath?:string|null}} opts
  */
 export function buildOgTags(entry, { ogBase = "", pageUrlPath = null } = {}) {
   const title = escapeHtml(entry.ogTitle ?? entry.title);
   const description = escapeHtml(entry.description);
-  const imageUrl = absolute(entry.image, ogBase);
-  const image = escapeHtml(imageUrl);
+  const imageUrl = entry.image ? absolute(entry.image, ogBase) : "";
+  const image = imageUrl ? escapeHtml(imageUrl) : "";
   const pageUrl = pageUrlPath
     ? escapeHtml(absolute(pageUrlPath, ogBase))
     : null;
   const lines = [
     "<!-- og:start -->",
     '<meta property="og:type" content="website" />',
-    '<meta property="og:site_name" content="Stirling PDF" />',
+    '<meta property="og:site_name" content="HVH PDF" />',
     `<meta property="og:title" content="${title}" />`,
     `<meta property="og:description" content="${description}" />`,
     pageUrl ? `<meta property="og:url" content="${pageUrl}" />` : null,
-    `<meta property="og:image" content="${image}" />`,
-    imageUrl.startsWith("https")
+    image ? `<meta property="og:image" content="${image}" />` : null,
+    image && imageUrl.startsWith("https")
       ? `<meta property="og:image:secure_url" content="${image}" />`
       : null,
-    '<meta property="og:image:type" content="image/png" />',
-    '<meta property="og:image:width" content="1200" />',
-    '<meta property="og:image:height" content="630" />',
-    `<meta property="og:image:alt" content="${title}" />`,
-    '<meta name="twitter:card" content="summary_large_image" />',
+    image ? '<meta property="og:image:type" content="image/png" />' : null,
+    image ? '<meta property="og:image:width" content="1200" />' : null,
+    image ? '<meta property="og:image:height" content="630" />' : null,
+    image ? `<meta property="og:image:alt" content="${title}" />` : null,
+    `<meta name="twitter:card" content="${image ? "summary_large_image" : "summary"}" />`,
     `<meta name="twitter:title" content="${title}" />`,
     `<meta name="twitter:description" content="${description}" />`,
-    `<meta name="twitter:image" content="${image}" />`,
+    image ? `<meta name="twitter:image" content="${image}" />` : null,
     "<!-- og:end -->",
   ].filter(Boolean);
   return lines.join("\n    ");

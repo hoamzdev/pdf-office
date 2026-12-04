@@ -1,5 +1,5 @@
 import { lazy, type ComponentType } from "react";
-import { StirlingFile } from "@editor/types/fileContext";
+import { HVHFile } from "@editor/types/fileContext";
 import type { ResponseHandler } from "@editor/utils/toolResponseProcessor";
 import { ToolId } from "@editor/types/toolId";
 import type { ProcessingProgress } from "@editor/hooks/tools/shared/useToolState";
@@ -388,11 +388,11 @@ export interface ToolOperationHook<TParams = void> {
    * Operations with their own execution path can omit this to retain their own selection rules. */
   getEligibleFiles?: (
     params: TParams,
-    selectedFiles: StirlingFile[],
-  ) => StirlingFile[];
+    selectedFiles: HVHFile[],
+  ) => HVHFile[];
   executeOperation: (
     params: TParams,
-    selectedFiles: StirlingFile[],
+    selectedFiles: HVHFile[],
   ) => Promise<void>;
   resetResults: () => void;
   clearError: () => void;

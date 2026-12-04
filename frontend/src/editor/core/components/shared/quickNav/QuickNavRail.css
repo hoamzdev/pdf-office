@@ -47,7 +47,7 @@
   color: inherit;
 }
 
-/* Taller than wide (71x79), so height drives the width. */
+/* Square viewBox (24x24), height drives the width. */
 .quick-nav-rail-item .sui-brandmark {
   width: auto;
   height: 1.125rem;

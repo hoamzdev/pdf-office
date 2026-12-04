@@ -7,9 +7,9 @@ import {
   generateProcessedFileMetadata,
 } from "@editor/contexts/file/fileActions";
 import {
-  createStirlingFile,
-  StirlingFile,
-  StirlingFileStub,
+  createHVHFile,
+  HVHFile,
+  HVHFileStub,
 } from "@editor/types/fileContext";
 import { FileId } from "@editor/types/file";
 import {
@@ -69,8 +69,8 @@ export interface TrackSaveHook {
 }
 
 export interface SavedVersion {
-  file: StirlingFile;
-  stub?: StirlingFileStub;
+  file: HVHFile;
+  stub?: HVHFileStub;
 }
 
 interface BuiltTrack {
@@ -78,7 +78,7 @@ interface BuiltTrack {
   trackId: FileId;
   /** The file to version, or null for a split that becomes a brand-new file. */
   inputFileId: FileId | null;
-  parentStub: StirlingFileStub;
+  parentStub: HVHFileStub;
   file: File;
 }
 
@@ -120,7 +120,7 @@ export function useTrackSave(
       const policyIds = policyIdsForTracks(
         workspace,
         rebuilt,
-        selectors.getStirlingFileStub,
+        selectors.getHVHFileStub,
       );
 
       const cancellation = new AbortController();
@@ -135,7 +135,7 @@ export function useTrackSave(
           const track = workspace.tracks[id];
           if (!track) continue;
           const output = await buildTrackFile(track, {
-            getStub: selectors.getStirlingFileStub,
+            getStub: selectors.getHVHFileStub,
             getFile: selectors.getFile,
             signal: cancellation.signal,
           });
@@ -165,7 +165,7 @@ export function useTrackSave(
             processedFile?.thumbnailUrl,
             processedFile,
           );
-          const file = createStirlingFile(entry.file, outputStub.id);
+          const file = createHVHFile(entry.file, outputStub.id);
           await actions.consumeFiles(
             [entry.inputFileId],
             [file],

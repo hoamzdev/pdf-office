@@ -28,7 +28,7 @@ function resolveWindowsPaths(
     const onMessage = (event: MessageEvent) => {
       const response = event.data;
       if (
-        response?.type !== "stirling-file-drop-result" ||
+        response?.type !== "hvh-file-drop-result" ||
         response.requestId !== requestId
       )
         return;
@@ -38,7 +38,7 @@ function resolveWindowsPaths(
     bridge.addEventListener("message", onMessage);
     try {
       bridge.postMessageWithAdditionalObjects(
-        JSON.stringify({ type: "stirling-file-drop", requestId }),
+        JSON.stringify({ type: "hvh-file-drop", requestId }),
         files,
       );
     } catch {

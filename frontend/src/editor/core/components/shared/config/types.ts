@@ -17,7 +17,6 @@ export const VALID_NAV_KEYS = [
   "requests",
   "developer",
   "api-keys",
-  "connectedAccounts",
   "hotkeys",
   "adminGeneral",
   "adminSecurity",
@@ -44,9 +43,7 @@ export const VALID_NAV_KEYS = [
   "help",
   "feedback",
   "legal",
-  "backendThirdPartyLicenses",
-  "frontendThirdPartyLicenses",
-  // Holds all four of the rows above; they stay listed so their deep links alias.
+  // Holds the rows above; they stay listed so their deep links alias.
   "about",
   "payg",
   "account-link",

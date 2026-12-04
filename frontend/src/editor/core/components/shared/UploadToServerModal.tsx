@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 
 import { alert } from "@editor/components/toast";
 import { Z_INDEX_OVER_FILE_MANAGER_MODAL } from "@editor/styles/zIndex";
-import type { StirlingFileStub } from "@editor/types/fileContext";
+import type { HVHFileStub } from "@editor/types/fileContext";
 import { uploadHistoryChain } from "@editor/services/serverStorageUpload";
 import { fileStorage } from "@editor/services/fileStorage";
 import { useFileActions } from "@editor/contexts/FileContext";
@@ -16,7 +16,7 @@ import { PrivateContent } from "@editor/components/shared/PrivateContent";
 interface UploadToServerModalProps {
   opened: boolean;
   onClose: () => void;
-  file: StirlingFileStub;
+  file: HVHFileStub;
   onUploaded?: () => Promise<void> | void;
 }
 
@@ -52,7 +52,7 @@ const UploadToServerModal: React.FC<UploadToServerModalProps> = ({
       } = await uploadHistoryChain(originalFileId, remoteId);
 
       for (const stub of chain) {
-        actions.updateStirlingFileStub(stub.id, {
+        actions.updateHVHFileStub(stub.id, {
           remoteStorageId: storedId,
           remoteStorageUpdatedAt: updatedAt,
           remoteOwnedByCurrentUser: true,

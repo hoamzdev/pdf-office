@@ -15,7 +15,7 @@ import {
   type ToolIOTable,
 } from "@editor/types/toolIO";
 import { detectFileExtension, getFileFormats } from "@editor/utils/fileUtils";
-import type { StirlingFileStub } from "@editor/types/fileContext";
+import type { HVHFileStub } from "@editor/types/fileContext";
 import { getPdfAccess } from "@editor/services/pdfAccessService";
 import {
   signedPdfEditRefused,
@@ -272,7 +272,7 @@ export function toolAcceptsFormat(
  */
 export function toolAcceptsFile(
   operation: string | undefined,
-  file: Pick<StirlingFileStub, "name" | "type" | "processedFile"> & {
+  file: Pick<HVHFileStub, "name" | "type" | "processedFile"> & {
     id?: string;
   },
 ): boolean {

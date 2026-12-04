@@ -4,7 +4,7 @@ import { fetch } from "@tauri-apps/plugin-http";
 import { endpointAvailabilityService } from "@editor/services/endpointAvailabilityService";
 import { selfHostedServerMonitor } from "@editor/services/selfHostedServerMonitor";
 
-export type ConnectionMode = "saas" | "selfhosted" | "local";
+export type ConnectionMode = "selfhosted" | "local";
 
 export interface SSOProviderConfig {
   id: string;
@@ -16,6 +16,8 @@ export interface ServerConfig {
   url: string;
   enabledOAuthProviders?: SSOProviderConfig[];
   loginMethod?: string;
+  /** False when the server disables login or permits anonymous use directly. */
+  loginEnabled?: boolean;
 }
 
 export interface ConnectionConfig {
@@ -44,8 +46,8 @@ export interface ConnectionTestResult {
   diagnostics?: DiagnosticResult[];
 }
 
-export const LOCAL_MODE_STORAGE_KEY = "stirling-local-mode";
-export const JWT_EXPIRED_PROMPTED_KEY = "stirling-jwt-expired-prompted";
+export const LOCAL_MODE_STORAGE_KEY = "hvh-local-mode";
+export const JWT_EXPIRED_PROMPTED_KEY = "hvh-jwt-expired-prompted";
 
 export class ConnectionModeService {
   private static instance: ConnectionModeService;
@@ -66,7 +68,7 @@ export class ConnectionModeService {
     }
     return (
       this.currentConfig || {
-        mode: "saas",
+        mode: "local",
         server_config: null,
         lock_connection_mode: false,
       }
@@ -122,28 +124,20 @@ export class ConnectionModeService {
 
       const localFlag = localStorage.getItem(LOCAL_MODE_STORAGE_KEY);
 
+      if ((config.mode as string) === "saas") {
+        config.mode = "local";
+      }
+
       if (config.require_sign_in) {
         localStorage.removeItem(LOCAL_MODE_STORAGE_KEY);
-        if (config.mode === "local") config.mode = "saas";
+        if (config.mode === "local") config.mode = "selfhosted";
       } else if (localFlag === "true") {
-        // User previously chose local-only mode (signed out or explicitly went offline).
-        // Applies to both 'saas' and 'selfhosted' store modes — the Rust guard on locked
-        // deployments can't change 'selfhosted' to 'saas' in the store, so we check the
-        // flag regardless of what the store says.
         config.mode = "local";
       } else if (
-        config.mode === "saas" &&
         config.server_config === null &&
         !config.lock_connection_mode &&
         localFlag === null
       ) {
-        // Fresh install: Rust has never been given a server URL, the connection
-        // mode has never been explicitly set (no localStorage flag either direction),
-        // and there is no provisioning lock. Default to local so the user sees
-        // the bundled backend instead of a broken SaaS-mode UI.
-        // MSI installs with STIRLING_SERVER_URL are excluded because they have a
-        // non-null server_config; locked provisioned installs are excluded by the
-        // lock_connection_mode guard.
         config.mode = "local";
       }
 
@@ -156,64 +150,6 @@ export class ConnectionModeService {
     }
   }
 
-  async switchToSaaS(saasServerUrl: string): Promise<void> {
-    const currentConfig = await this.getCurrentConfig();
-    if (currentConfig.lock_connection_mode && currentConfig.mode !== "saas") {
-      throw new Error("Connection mode is locked by provisioning");
-    }
-
-    // Clear local-only flag and expiry-prompted flag when signing in
-    localStorage.removeItem(LOCAL_MODE_STORAGE_KEY);
-    localStorage.removeItem(JWT_EXPIRED_PROMPTED_KEY);
-
-    console.log("Switching to SaaS mode");
-
-    const previousMode = this.currentConfig?.mode ?? null;
-    const serverConfig: ServerConfig = { url: saasServerUrl };
-
-    await invoke("set_connection_mode", {
-      mode: "saas",
-      serverConfig,
-    });
-
-    this.currentConfig = {
-      ...currentConfig,
-      mode: "saas",
-      server_config: serverConfig,
-      lock_connection_mode: this.currentConfig?.lock_connection_mode ?? false,
-    };
-
-    // Clear endpoint availability cache when mode changes
-    endpointAvailabilityService.clearCache();
-    console.log(
-      "Cleared endpoint availability cache due to connection mode change",
-    );
-
-    this.notifyListeners();
-
-    // Re-dispatch `jwt-available` so the proprietary AuthProvider re-runs
-    // getSession() now that the mode is "saas". During OAuth login,
-    // authService.saveTokenEverywhere fires the initial `jwt-available`
-    // BEFORE switchToSaaS runs - at that point getSession sees mode="local"
-    // and takes the standard Spring path, which fails for Supabase JWTs.
-    // Without re-firing here the AuthProvider's session state stays null
-    // until a manual reload.
-    //
-    // Only fire when the mode actually changed AND there's a token to
-    // validate - otherwise a stay-in-mode call (e.g. updating the SaaS
-    // server URL while already signed in) would cause every `jwt-available`
-    // consumer to refetch unnecessarily.
-    if (
-      previousMode !== "saas" &&
-      typeof window !== "undefined" &&
-      localStorage.getItem("stirling_jwt")
-    ) {
-      window.dispatchEvent(new CustomEvent("jwt-available"));
-    }
-
-    console.log("Switched to SaaS mode successfully");
-  }
-
   async switchToLocal(): Promise<void> {
     const currentConfig = await this.getCurrentConfig();
     if (currentConfig.require_sign_in) {
@@ -223,13 +159,10 @@ export class ConnectionModeService {
     }
     console.log("Switching to local-only mode");
 
-    // Persist local mode preference via localStorage so no Rust enum change is needed.
-    // The Rust store records this as 'saas' (same bundled-backend behaviour); we overlay
-    // the 'local' distinction purely on the TypeScript side.
     await invoke("set_connection_mode", {
-      mode: "saas",
+      mode: "local",
       serverConfig: null,
-    });
+    }).catch(() => {});
     localStorage.setItem(LOCAL_MODE_STORAGE_KEY, "true");
 
     // For locked deployments, preserve server_config so the sign-in form can still
@@ -291,7 +224,7 @@ export class ConnectionModeService {
       (currentConfig.mode !== "selfhosted" ||
         currentConfig.server_config?.url !== serverConfig.url) &&
       typeof window !== "undefined" &&
-      localStorage.getItem("stirling_jwt")
+      localStorage.getItem("hvh_jwt")
     ) {
       window.dispatchEvent(new CustomEvent("jwt-available"));
     }
@@ -307,9 +240,9 @@ export class ConnectionModeService {
     }
     if (
       config.lock_connection_mode &&
-      (config.mode === "saas" ||
-        config.server_config?.url.replace(/\/+$/, "") !==
-          serverUrl.replace(/\/+$/, ""))
+      config.server_config?.url &&
+      config.server_config.url.replace(/\/+$/, "") !==
+        serverUrl.replace(/\/+$/, "")
     ) {
       throw new Error("Connection mode is locked by provisioning");
     }

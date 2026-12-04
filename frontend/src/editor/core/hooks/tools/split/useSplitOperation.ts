@@ -33,7 +33,6 @@ const SPLIT_ENDPOINTS = {
   [SPLIT_METHODS.BY_PAGE_COUNT]: "/api/v1/general/split-by-size-or-count",
   [SPLIT_METHODS.BY_DOC_COUNT]: "/api/v1/general/split-by-size-or-count",
   [SPLIT_METHODS.BY_CHAPTERS]: "/api/v1/general/split-pdf-by-chapters",
-  [SPLIT_METHODS.BY_PAGE_DIVIDER]: "/api/v1/misc/auto-split-pdf",
   [SPLIT_METHODS.BY_POSTER]: "/api/v1/general/split-for-poster-print",
 } as const satisfies Record<SplitMethod, ToolEndpoint>;
 
@@ -79,8 +78,6 @@ export const splitToApiParams = (
         includeMetadata: parameters.includeMetadata ?? false,
         allowDuplicates: parameters.allowDuplicates ?? false,
       };
-    case SPLIT_METHODS.BY_PAGE_DIVIDER:
-      return { duplexMode: parameters.duplexMode ?? false };
     case SPLIT_METHODS.BY_POSTER:
       return {
         pageSize: (parameters.pageSize || "A4") as PosterApiParams["pageSize"],
@@ -148,12 +145,6 @@ export const splitFromApiParams = (
     return {
       method: methodBySplitType[apiParams.splitType as 0 | 1 | 2],
       splitValue: apiParams.splitValue ?? "",
-    };
-  }
-  if ("duplexMode" in apiParams) {
-    return {
-      method: SPLIT_METHODS.BY_PAGE_DIVIDER,
-      duplexMode: apiParams.duplexMode ?? false,
     };
   }
   const pages = "pageNumbers" in apiParams ? apiParams.pageNumbers : undefined;

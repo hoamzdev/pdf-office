@@ -25,11 +25,12 @@ public final class AuthDtos {
         @Override public String toString() { return "RegisterRequest[REDACTED]"; }
     }
 
-    public record UserResponse(String id, String email, String username, String role,
-            boolean enabled, boolean isFirstLogin, String authenticationType, boolean portalAccess) {
+    public record UserResponse(String id, String email, String username, String displayName, String avatarUrl,
+            String role, boolean enabled, boolean isFirstLogin, String authenticationType, boolean portalAccess) {
         public static UserResponse from(User user, AuthenticationType type) {
             return new UserResponse(user.getId().toString(), user.getEmail(), user.getUsername(),
-                    "ROLE_" + user.getRole().name(), user.isEnabled(), false, type.name(), false);
+                    user.getDisplayName(), user.getAvatarUrl(), "ROLE_" + user.getRole().name(),
+                    user.isEnabled(), false, type.name(), false);
         }
     }
 
@@ -41,7 +42,13 @@ public final class AuthDtos {
     public record AuthResponse(UserResponse user, SessionResponse session) {}
     public record MeResponse(UserResponse user) {}
 
-    public record AccountResponse(String username, String role, String settings,
+    public record AccountResponse(String username, String displayName, String avatarUrl, String role, String settings,
             boolean changeCredsFlag, @JsonProperty("oAuth2Login") boolean oauth2Login,
             boolean saml2Login, boolean mfaEnabled, boolean mfaRequired) {}
+
+    public record TauriOAuthExchangeRequest(
+            @NotBlank @Size(max = 128) String code,
+            @NotBlank @Size(max = 128) String nonce) {
+        @Override public String toString() { return "TauriOAuthExchangeRequest[REDACTED]"; }
+    }
 }

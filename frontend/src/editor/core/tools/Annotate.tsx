@@ -112,7 +112,6 @@ const Annotate = (_props: BaseToolProps) => {
     applyChanges,
     activeFileIndex,
     panActions,
-    setCommentsSidebarVisible,
   } = useViewer();
 
   const [activeTool, setActiveTool] = useState<AnnotationToolId>("select");
@@ -153,15 +152,13 @@ const Annotate = (_props: BaseToolProps) => {
   useEffect(() => {
     activeToolRef.current = activeTool;
     // Mirror the panel's armed tool to AnnotationContext so callers
-    // outside the panel (CommentsSidebar's Add Comment hint) can react
-    // without coupling to this component's internals. "select" means
-    // nothing is armed - publish null so consumers can branch cheaply.
+    // outside the panel can react without coupling to this component's internals.
+    // "select" means nothing is armed - publish null so consumers can branch cheaply.
     setActiveAnnotationToolId(activeTool === "select" ? null : activeTool);
   }, [activeTool, setActiveAnnotationToolId]);
 
   // Make sure we clear the published tool when the annotation panel
-  // unmounts (user navigated away from /annotate). Otherwise the
-  // sidebar would think textComment is still armed.
+  // unmounts (user navigated away from /annotate).
   useEffect(() => {
     return () => {
       setActiveAnnotationToolId(null);
@@ -395,18 +392,13 @@ const Annotate = (_props: BaseToolProps) => {
       options,
     );
 
-    // Auto-open comments sidebar when a comment tool is selected
-    if (["textComment", "insertText", "replaceText"].includes(toolId)) {
-      setCommentsSidebarVisible(true);
-    }
-
     // Reset flag after a short delay
     setTimeout(() => {
       manualToolSwitch.current = false;
     }, 300);
   };
 
-  // Keep ref in sync so external callers (e.g. CommentsSidebar) get the latest closure
+  // Keep ref in sync so external callers get the latest closure
   activateAnnotationToolRef.current = activateAnnotationTool;
 
   useEffect(() => {

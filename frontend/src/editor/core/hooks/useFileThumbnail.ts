@@ -1,9 +1,9 @@
-import { StirlingFileStub } from "@editor/types/fileContext";
+import { HVHFileStub } from "@editor/types/fileContext";
 import { useIndexedDBThumbnail } from "@editor/hooks/useIndexedDBThumbnail";
 import { usePdfAccess } from "@editor/hooks/usePdfAccess";
 
 export function useFileThumbnail(
-  fileStub: StirlingFileStub | null | undefined,
+  fileStub: HVHFileStub | null | undefined,
 ): {
   isEncrypted: boolean;
   thumbnail: string | null;

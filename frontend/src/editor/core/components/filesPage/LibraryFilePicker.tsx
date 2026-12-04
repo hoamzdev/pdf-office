@@ -13,7 +13,6 @@ import { useFolders } from "@editor/contexts/FolderContext";
 import { useAllFiles } from "@editor/contexts/FileContext";
 import { useAppConfig } from "@editor/contexts/AppConfigContext";
 import { useSharingEnabled } from "@editor/hooks/useSharingEnabled";
-import { useGoogleDrivePicker } from "@editor/hooks/useGoogleDrivePicker";
 import { useProcessingFolders } from "@editor/hooks/useProcessingFolders";
 import { useFolderFileStates } from "@editor/components/filesPage/useFolderFileStates";
 import { pendingFilePathMappings } from "@editor/services/pendingFilePathMappings";
@@ -43,8 +42,8 @@ import { openFilesFromDisk } from "@editor/services/openFilesFromDisk";
 import { readDiskFile } from "@editor/services/localFolderContents";
 import { zipFileService } from "@editor/services/zipFileService";
 import {
-  createNewStirlingFileStub,
-  type StirlingFileStub,
+  createNewHVHFileStub,
+  type HVHFileStub,
 } from "@editor/types/fileContext";
 import type { FileId } from "@editor/types/file";
 import { folderKind, type FolderId } from "@editor/types/folder";
@@ -90,7 +89,6 @@ export function LibraryFilePicker({
   );
   const { config } = useAppConfig();
   const { sharingEnabled } = useSharingEnabled();
-  const drive = useGoogleDrivePicker();
   const isPhone = useIsMobile();
   const compact = useMediaQuery("(max-width: 1000px)") ?? false;
   const {
@@ -387,7 +385,7 @@ export function LibraryFilePicker({
       }
       // Deferred native paths stay attached to the File until editor ingestion.
       const localFilePath = pendingFilePathMappings.get(file);
-      const stub = createNewStirlingFileStub(file);
+      const stub = createNewHVHFileStub(file);
       if (typeof localFilePath === "string") stub.localFilePath = localFilePath;
       const item = { kind: "upload" as const, file, stub };
       uploadsByKey.set(key, item);
@@ -440,7 +438,7 @@ export function LibraryFilePicker({
     closeFilesModal();
     const errors: string[] = [];
     try {
-      const stored: StirlingFileStub[] = [];
+      const stored: HVHFileStub[] = [];
       const incoming: File[] = [];
       for (const item of eligible) {
         if (item.kind === "stored")
@@ -486,7 +484,7 @@ export function LibraryFilePicker({
     }
   };
 
-  const unzip = (stub: StirlingFileStub) =>
+  const unzip = (stub: HVHFileStub) =>
     run(async () => {
       const upload = uploads.get(stub.id);
       const [file] = upload ? [upload.file] : await loadFiles([stub]);
@@ -508,7 +506,7 @@ export function LibraryFilePicker({
       const extracted = result.extractedFiles.map((file) => ({
         kind: "upload" as const,
         file,
-        stub: createNewStirlingFileStub(file),
+        stub: createNewHVHFileStub(file),
       }));
       setUploads(
         (previous) =>
@@ -593,24 +591,6 @@ export function LibraryFilePicker({
           >
             {t("filePicker.fromComputer", "From your computer")}
           </Button>
-          {drive.isEnabled && (
-            <Button
-              variant="tertiary"
-              disabled={busy}
-              loading={drive.isLoading}
-              leftSection={<Icon name="googledrive" />}
-              onClick={() => {
-                onExternalPickerChange(true);
-                void drive
-                  .openPicker({ multiple: maxSelectable !== 1 })
-                  .then(stageFiles)
-                  .catch(reportError)
-                  .finally(() => onExternalPickerChange(false));
-              }}
-            >
-              Google Drive
-            </Button>
-          )}
           {config?.enableMobileScanner && !isPhone && (
             <Button
               variant="tertiary"
@@ -636,17 +616,14 @@ export function LibraryFilePicker({
           />
         </div>
       )}
-      {(error || (!destination && drive.error)) && (
+      {error && (
         <Alert
           title={t("filePicker.errorTitle", "Couldn't add files")}
           withCloseButton
-          onClose={() => {
-            setError(null);
-            drive.clearError();
-          }}
+          onClose={() => setError(null)}
           role="alert"
         >
-          <PrivateContent>{error ?? drive.error}</PrivateContent>
+          <PrivateContent>{error}</PrivateContent>
         </Alert>
       )}
       <LibraryTabs

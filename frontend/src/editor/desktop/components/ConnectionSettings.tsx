@@ -24,10 +24,7 @@ export const ConnectionSettings: React.FC = () => {
       const currentConfig = await connectionModeService.getCurrentConfig();
       setConfig(currentConfig);
 
-      if (
-        currentConfig.mode === "saas" ||
-        currentConfig.mode === "selfhosted"
-      ) {
+      if (currentConfig.mode === "selfhosted") {
         const user = await authService.getUserInfo();
         setUserInfo(user);
       }
@@ -98,20 +95,12 @@ export const ConnectionSettings: React.FC = () => {
               {t("settings.connection.title", "Connection Mode")}
             </Text>
             <Badge
-              color={
-                config.mode === "saas"
-                  ? "blue"
-                  : config.mode === "local"
-                    ? "white"
-                    : "green"
-              }
+              color={config.mode === "local" ? "white" : "green"}
               variant="light"
             >
-              {config.mode === "saas"
-                ? t("settings.connection.mode.saas", "HVH PDF Cloud")
-                : config.mode === "local"
-                  ? t("settings.connection.mode.local", "Local Only")
-                  : t("settings.connection.mode.selfhosted", "Self-Hosted")}
+              {config.mode === "local"
+                ? t("settings.connection.mode.local", "Local Only")
+                : t("settings.connection.mode.selfhosted", "Self-Hosted")}
             </Badge>
           </Group>
 
@@ -119,32 +108,21 @@ export const ConnectionSettings: React.FC = () => {
             <Text size="sm" c="dimmed">
               {t(
                 "settings.connection.localDescription",
-                "You are using the local backend without an account. Some tools requiring cloud processing or a self-hosted server are unavailable.",
+                "You are using the local backend without an account. Some tools requiring a self-hosted server are unavailable.",
               )}
             </Text>
           )}
 
-          {(config.mode === "saas" || config.mode === "selfhosted") &&
-            config.server_config && (
-              <>
-                <div>
-                  <Text size="sm" fw={500}>
-                    {t("settings.connection.server", "Server")}
-                  </Text>
-                  <Text
-                    size="sm"
-                    c="dimmed"
-                    className={
-                      config.mode === "saas"
-                        ? undefined
-                        : privateContentClassName
-                    }
-                  >
-                    {config.mode === "saas"
-                      ? "stirling.com"
-                      : config.server_config.url}
-                  </Text>
-                </div>
+          {config.mode === "selfhosted" && config.server_config && (
+            <>
+              <div>
+                <Text size="sm" fw={500}>
+                  {t("settings.connection.server", "Server")}
+                </Text>
+                <Text size="sm" c="dimmed" className={privateContentClassName}>
+                  {config.server_config.url}
+                </Text>
+              </div>
 
                 {userInfo && (
                   <div>

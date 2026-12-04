@@ -816,7 +816,7 @@ export default function PageTracks() {
         commitEdits && changedSet.size > 0 ? await save() : undefined;
       if (committed === null) return null;
       const lookup = {
-        getStub: fileSelectors.getStirlingFileStub,
+        getStub: fileSelectors.getHVHFileStub,
         getFile: fileSelectors.getFile,
         signal: inspectionLifetime.current.signal,
       };
@@ -866,7 +866,7 @@ export default function PageTracks() {
   const downloadSelection = useCallback(
     async (layout: SelectedPagesLayout) => {
       const lookup = {
-        getStub: fileSelectors.getStirlingFileStub,
+        getStub: fileSelectors.getHVHFileStub,
         getFile: fileSelectors.getFile,
         signal: inspectionLifetime.current.signal,
       };
@@ -960,12 +960,12 @@ export default function PageTracks() {
   const renameTrack = useCallback(
     async (track: Track, name: string) => {
       if (!track.isNew) {
-        const stub = fileSelectors.getStirlingFileStub(track.fileId);
+        const stub = fileSelectors.getHVHFileStub(track.fileId);
         const saved = stub
           ? await renameStoredFile(
               stub,
               name,
-              fileActions.updateStirlingFileStub,
+              fileActions.updateHVHFileStub,
             )
           : false;
         if (!saved) {

@@ -1,4 +1,4 @@
-import { FileId, StirlingFileStub } from "@editor/types/fileContext";
+import { FileId, HVHFileStub } from "@editor/types/fileContext";
 import type {
   OpenDecision,
   ReconcilePort,
@@ -37,7 +37,7 @@ export type { OpenDecision, ReconcilePort };
 /** Take the disk version of a conflicted file, discarding the unsaved in-app
  *  edits shadowing it. Only reachable from the conflict modal's action. */
 async function useDiskVersion(
-  stub: StirlingFileStub,
+  stub: HVHFileStub,
   port: ReconcilePort,
 ): Promise<void> {
   const loaded = await loadDiskVersion(stub);
@@ -58,7 +58,7 @@ function pickedUpFields(
   file: File,
   state: PresentDiskFileState,
   reloadedAt: number,
-): Partial<StirlingFileStub> {
+): Partial<HVHFileStub> {
   return {
     size: file.size,
     lastModified: file.lastModified,
@@ -83,12 +83,12 @@ const DISK_LINK_FIELDS = [
   "orphanedFilePath",
   "diskConflictAt",
   "diskReloadedAt",
-] as const satisfies readonly (keyof StirlingFileStub)[];
+] as const satisfies readonly (keyof HVHFileStub)[];
 
 export function persistedSourceFields(
-  updates: Partial<StirlingFileStub>,
-): Partial<StirlingFileStub> | null {
-  const persisted: Partial<StirlingFileStub> = {};
+  updates: Partial<HVHFileStub>,
+): Partial<HVHFileStub> | null {
+  const persisted: Partial<HVHFileStub> = {};
   let found = false;
   for (const field of DISK_LINK_FIELDS) {
     if (field in updates) {
@@ -101,8 +101,8 @@ export function persistedSourceFields(
 }
 
 export function inheritedSourceLink(
-  sourceStub: StirlingFileStub,
-): Partial<StirlingFileStub> {
+  sourceStub: HVHFileStub,
+): Partial<HVHFileStub> {
   if (!sourceStub.localFilePath) return {};
   return {
     localFilePath: sourceStub.localFilePath,
@@ -116,7 +116,7 @@ export function inheritedSourceLink(
 
 export async function sourceLinkForNewFile(
   file: File,
-): Promise<Partial<StirlingFileStub>> {
+): Promise<Partial<HVHFileStub>> {
   const localFilePath = await sourcePathForFile(file);
   if (!localFilePath) return {};
   // Baseline what disk held at read time; without it the next open has nothing
@@ -129,7 +129,7 @@ export async function sourceLinkForNewFile(
 }
 
 export async function reconcileBeforeOpen(
-  stub: StirlingFileStub,
+  stub: HVHFileStub,
   port: ReconcilePort,
 ): Promise<OpenDecision> {
   const fileId = stub.id;
@@ -175,7 +175,7 @@ export async function reconcileBeforeOpen(
   }
 
   const conflictAt = outcome.status === "conflict" ? Date.now() : undefined;
-  const updates: Partial<StirlingFileStub> = {
+  const updates: Partial<HVHFileStub> = {
     ...(conflictAt ? { diskConflictAt: conflictAt } : {}),
     diskUnavailableReason:
       outcome.status === "unavailable" ? outcome.reason : undefined,
@@ -210,9 +210,9 @@ export async function reconcileBeforeOpen(
 /** Re-check one open record against disk. Returns it when its original is gone,
  *  so the caller can report a whole batch's losses in one toast. */
 async function resyncRecord(
-  stub: StirlingFileStub,
+  stub: HVHFileStub,
   port: ReconcilePort,
-): Promise<StirlingFileStub | null> {
+): Promise<HVHFileStub | null> {
   const fileId = stub.id;
   const outcome = await syncLinkedFileFromDisk(stub, hasUnsavedWork());
 
@@ -283,7 +283,7 @@ export async function reconcileOpenFiles(
   port: ReconcilePort,
 ): Promise<void> {
   const wanted = new Set(locations);
-  const byPath = new Map<string, StirlingFileStub[]>();
+  const byPath = new Map<string, HVHFileStub[]>();
   for (const stub of port.listStubs()) {
     if (!stub.localFilePath || !wanted.has(stub.localFilePath)) continue;
     const held = byPath.get(stub.localFilePath);
@@ -291,7 +291,7 @@ export async function reconcileOpenFiles(
     else byPath.set(stub.localFilePath, [stub]);
   }
 
-  const detached: StirlingFileStub[] = [];
+  const detached: HVHFileStub[] = [];
   for (const stubs of byPath.values()) {
     for (const stub of stubs) {
       const lost = await resyncRecord(stub, port);
@@ -315,8 +315,8 @@ export async function reconcileOpenFiles(
 
 export function noteFileSaved(
   fileId: FileId,
-  updates: Partial<StirlingFileStub>,
-  applyUpdates: (updates: Partial<StirlingFileStub>) => void,
+  updates: Partial<HVHFileStub>,
+  applyUpdates: (updates: Partial<HVHFileStub>) => void,
 ): void {
   // A save just made disk and app agree, so re-baseline against the file we
   // wrote. Without this the next open reads it back as an external change.

@@ -4,7 +4,7 @@ import {
   type ThumbnailResult,
 } from "@editor/services/thumbnailGenerationService";
 import { getDocumentBytes } from "@editor/services/documentBytesCache";
-import { createQuickKey, isStirlingFile } from "@editor/types/fileContext";
+import { createQuickKey, isHVHFile } from "@editor/types/fileContext";
 import { FileId } from "@editor/types/file";
 
 // Request queue to handle concurrent thumbnail requests
@@ -79,7 +79,7 @@ async function processRequestQueue() {
           const arrayBuffer = await getDocumentBytes(file);
 
           // Use quickKey for PDF document caching (same metadata, consistent format)
-          const fileId = isStirlingFile(file)
+          const fileId = isHVHFile(file)
             ? file.fileId
             : (createQuickKey(file) as FileId);
 

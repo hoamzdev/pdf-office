@@ -4,13 +4,8 @@ import { Modal, Stack, Text } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@editor/auth/UseSession";
 import { useAppConfig } from "@editor/contexts/AppConfigContext";
-import { useServerExperience } from "@editor/hooks/useServerExperience";
 import { useAccountLogout } from "@editor/extensions/accountLogout";
-import {
-  accountService,
-  type AccountData,
-} from "@editor/services/accountService";
-import apiClient from "@editor/services/apiClient";
+import { accountService } from "@editor/services/accountService";
 import { withBasePath } from "@editor/constants/app";
 import { DEFAULT_RUNTIME_STATE } from "@editor/components/onboarding/orchestrator/onboardingConfig";
 import StaticOnboardingSlide from "@editor/components/onboarding/StaticOnboardingSlide";
@@ -22,33 +17,12 @@ import {
   useServerSetupPending,
 } from "@editor/components/startup/ServerSetupGate";
 
-function requiresMfaSetup(account: AccountData): boolean {
-  if (account.mfaEnabled) return false;
-  if (account.mfaRequired !== undefined) return account.mfaRequired;
-  try {
-    const settings: unknown = JSON.parse(account.settings);
-    return (
-      typeof settings === "object" &&
-      settings !== null &&
-      "mfaRequired" in settings &&
-      String(settings.mfaRequired).toLowerCase() === "true"
-    );
-  } catch {
-    return false;
-  }
-}
-
 /** Rechecks setup on app entry. */
 export function StartupSetup({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
-  const { config, refetch } = useAppConfig();
+  const { config } = useAppConfig();
   const { user, signOut, isAnonymous } = useAuth();
-  const { effectiveIsAdmin } = useServerExperience();
   const accountLogout = useAccountLogout();
-  const [analyticsError, setAnalyticsError] = useState<string | null>(null);
-  const [analyticsLoading, setAnalyticsLoading] = useState(false);
-  const [analyticsConfigured, setAnalyticsConfigured] = useState(false);
-  const [mfaCompleted, setMfaCompleted] = useState(false);
   const [passwordChangedInSetup, setPasswordChangedInSetup] = useState(false);
   const serverSetupPending = useServerSetupPending();
   const loginEnabled = config?.enableLogin === true;
@@ -69,26 +43,6 @@ export function StartupSetup({ children }: { children: ReactNode }) {
     refetchOnReconnect: false,
     retry: false,
   });
-
-  const handleAnalyticsChoice = async (enabled: boolean) => {
-    if (analyticsLoading) return;
-    setAnalyticsLoading(true);
-    setAnalyticsError(null);
-    const formData = new FormData();
-    formData.append("enabled", String(enabled));
-    try {
-      await apiClient.post(
-        "/api/v1/settings/update-enable-analytics",
-        formData,
-      );
-      await refetch();
-      setAnalyticsConfigured(true);
-    } catch (error) {
-      setAnalyticsError(error instanceof Error ? error.message : String(error));
-    } finally {
-      setAnalyticsLoading(false);
-    }
-  };
 
   const handlePasswordChanged = async () => {
     await accountLogout({
@@ -124,34 +78,9 @@ export function StartupSetup({ children }: { children: ReactNode }) {
   }
 
   const runtimeState = DEFAULT_RUNTIME_STATE;
-  // Server setup asks the analytics question itself, after the password change.
-  if (
-    !serverSetupPending &&
-    !analyticsConfigured &&
-    effectiveIsAdmin &&
-    config?.enableAnalytics == null
-  ) {
-    return (
-      <StaticOnboardingSlide
-        key="analytics-choice"
-        slideId="analytics-choice"
-        runtimeState={runtimeState}
-        params={{ analyticsError, analyticsLoading }}
-        onSkip={() => {}}
-        allowDismiss={false}
-        onAction={(action) => {
-          if (action === "enable-analytics" || action === "disable-analytics") {
-            void handleAnalyticsChoice(action === "enable-analytics");
-          }
-        }}
-      />
-    );
-  }
-
   const { account, login } = requirements.data ?? {};
   const mustChangePassword =
     account?.changeCredsFlag === true && !passwordChangedInSetup;
-  // Server setup ends by setting the password, so it replaces this screen.
   if (mustChangePassword && !serverSetupPending) {
     return (
       <StaticOnboardingSlide
@@ -163,20 +92,6 @@ export function StartupSetup({ children }: { children: ReactNode }) {
           onPasswordChanged: handlePasswordChanged,
           usingDefaultCredentials: login?.showDefaultCredentials,
         }}
-        onSkip={() => {}}
-        allowDismiss={false}
-        onAction={() => {}}
-      />
-    );
-  }
-
-  if (account && requiresMfaSetup(account) && !mfaCompleted) {
-    return (
-      <StaticOnboardingSlide
-        key="mfa-setup"
-        slideId="mfa-setup"
-        runtimeState={runtimeState}
-        params={{ onMfaSetupComplete: () => setMfaCompleted(true) }}
         onSkip={() => {}}
         allowDismiss={false}
         onAction={() => {}}

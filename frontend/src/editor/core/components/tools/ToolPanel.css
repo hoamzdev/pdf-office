@@ -1,6 +1,7 @@
 /* ---- Viewer mode mini-toolbar (top of ToolPanel) ---- */
 .tool-panel-viewer-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 2px;
   padding: 4px 8px;
@@ -16,6 +17,10 @@
     width 0.3s ease,
     max-width 0.3s ease;
   user-select: none;
+}
+
+.tool-panel--resizing {
+  transition: none !important;
 }
 
 /* Off the trailing edge and back, mirroring the file sidebar. Out of flow while
@@ -69,6 +74,7 @@
 .tool-panel--floating {
   /* Tracks the frame, which is dvh; vh would cut the bottom off on mobile. */
   height: 100%;
+  flex-shrink: 0;
   background: var(--c-surface);
   border-inline-start: 1px solid var(--c-border-subtle);
 }

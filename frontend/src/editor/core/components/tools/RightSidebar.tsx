@@ -23,12 +23,22 @@ import { useToolPanelGeometry } from "@editor/hooks/tools/useToolPanelGeometry";
 import { useToolPanelWidth } from "@editor/hooks/useToolPanelSize";
 import "@editor/components/tools/ToolPanel.css";
 
+export interface RightSidebarProps {
+  /** Custom width in pixels when resized by the user on desktop. */
+  customWidth?: number | null;
+  /** Disables width transitions while actively dragging the resize handle. */
+  isResizing?: boolean;
+}
+
 /**
  * Right-side rail wrapping the tool panel, which is fixed open: what the rail
  * owns is the panel's own chrome (the header and its back/close control).
  * Fullscreen takeover lives in FullscreenToolPanel.
  */
-export default function RightSidebar() {
+export default function RightSidebar({
+  customWidth = null,
+  isResizing = false,
+}: RightSidebarProps = {}) {
   const { t } = useTranslation();
   const { sidebarRefs } = useSidebarContext();
   const { toolPanelRef, quickAccessRef } = sidebarRefs;
@@ -106,15 +116,21 @@ export default function RightSidebar() {
   };
 
   const expandedWidth = useToolPanelWidth();
+  const resolvedWidth = isMobile
+    ? "100%"
+    : customWidth != null
+      ? `${customWidth}px`
+      : expandedWidth;
 
   return (
     <div
       ref={toolPanelRef}
       data-sidebar="tool-panel"
       data-tour={fullscreenExpanded ? undefined : "tool-panel"}
-      className={`tool-panel flex flex-col ${fullscreenExpanded ? "tool-panel--fullscreen-active" : "overflow-hidden"} ${isMobile || fullscreenExpanded ? "border-l border-[var(--c-border-subtle)]" : "tool-panel--floating"} transition-all duration-300 ease-out ${isMobile ? "h-full border-r-0" : fullscreenExpanded ? "h-screen" : ""} ${fullscreenExpanded ? "tool-panel--fullscreen" : ""}`}
+      className={`tool-panel flex flex-col ${fullscreenExpanded ? "tool-panel--fullscreen-active" : "overflow-hidden"} ${isMobile || fullscreenExpanded ? "border-l border-[var(--c-border-subtle)]" : "tool-panel--floating"} ${isResizing ? "tool-panel--resizing" : "transition-all duration-300 ease-out"} ${isMobile ? "h-full border-r-0" : fullscreenExpanded ? "h-screen" : ""} ${fullscreenExpanded ? "tool-panel--fullscreen" : ""}`}
       style={{
-        width: isMobile ? "100%" : expandedWidth,
+        width: resolvedWidth,
+        flexShrink: isMobile ? undefined : 0,
         padding: "0",
       }}
     >
@@ -127,6 +143,7 @@ export default function RightSidebar() {
             // Fills the panel rather than matching its width, so content reflows as the
             // panel animates between sizes instead of snapping to the target first.
             width: "100%",
+            minWidth: 0,
             maxWidth: isMobile ? "44rem" : undefined,
             marginInline: isMobile ? "auto" : undefined,
             flexShrink: 0,

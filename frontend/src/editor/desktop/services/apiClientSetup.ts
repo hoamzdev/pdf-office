@@ -1,18 +1,10 @@
 import type { AxiosInstance, InternalAxiosRequestConfig } from "axios";
-import { alert } from "@editor/components/toast";
 import { setupApiInterceptors as coreSetup } from "@editor-core/services/apiClientSetup";
-import { tauriBackendService } from "@editor/services/tauriBackendService";
-import { createBackendNotReadyError } from "@editor/constants/backendErrors";
 import { operationRouter } from "@editor/services/operationRouter";
 import { authService } from "@editor/services/authService";
 import { getAccessToken } from "@editor/auth/session";
 import { connectionModeService } from "@editor/services/connectionModeService";
-import {
-  STIRLING_SAAS_URL,
-  STIRLING_SAAS_BACKEND_API_URL,
-} from "@editor/constants/connection";
 import { OPEN_SIGN_IN_EVENT } from "@editor/constants/signInEvents";
-import i18n from "@editor/i18n";
 import { requireAutomationSession } from "@editor/services/serverAutomationSession";
 
 /**
@@ -30,9 +22,6 @@ export async function getAuthHeaders(): Promise<Record<string, string>> {
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
-const BACKEND_TOAST_COOLDOWN_MS = 4000;
-let lastBackendToast = 0;
-
 // Extended config for custom properties
 interface ExtendedRequestConfig extends InternalAxiosRequestConfig {
   automationSession?: string;
@@ -42,7 +31,6 @@ interface ExtendedRequestConfig extends InternalAxiosRequestConfig {
   /** Caller reports its own failures; the shared error toasts stay quiet. */
   suppressErrorToast?: boolean;
   _retry?: boolean;
-  _isSaaSRequest?: boolean;
 }
 
 /**
@@ -68,13 +56,6 @@ export function setupApiInterceptors(client: AxiosInstance): void {
       // Pattern matching in shouldSkipBackendReadyCheck() needs original relative URL
       const originalUrl = extendedConfig.url;
 
-      const skipCheck = extendedConfig.skipBackendReadyCheck === true;
-      const skipForSaaSBackend =
-        await operationRouter.shouldSkipBackendReadyCheck(
-          originalUrl,
-          extendedConfig.endpointName,
-        );
-
       try {
         // Get the appropriate base URL for this request
         const baseUrl = await operationRouter.getBaseUrl(
@@ -92,30 +73,14 @@ export function setupApiInterceptors(client: AxiosInstance): void {
 
         // Determine if this request needs authentication
         // - Local bundled backend: No auth (security disabled)
-        // - SaaS backend: Needs auth token
         // - Self-hosted backend: Needs auth token
         const isRemote = await operationRouter.isSelfHostedMode();
-        // A request targets the SaaS backend either because operationRouter
-        // routed a relative path there, OR because the caller passed an absolute
-        // SaaS URL. The latter matters for the AI result-file download: it hits
-        // ${getAiBaseUrl()}/api/v1/general/files/..., and /api/v1/general/*
-        // normally routes local-first — so without this it would reach the cloud
-        // engine with no token and 401. Check the FINAL url (post-prefixing).
-        const saasBase = STIRLING_SAAS_BACKEND_API_URL ?? "";
-        const finalUrl = extendedConfig.url ?? "";
-        const isSaaSBackendRequest =
-          baseUrl === STIRLING_SAAS_BACKEND_API_URL ||
-          (saasBase !== "" && finalUrl.startsWith(saasBase));
-        const needsAuth = isRemote || isSaaSBackendRequest;
-
-        // Tag request so error handler can identify SaaS backend errors without URL matching
-        extendedConfig._isSaaSRequest = isSaaSBackendRequest;
 
         console.debug(
-          `[apiClientSetup] Auth check: isRemote=${isRemote}, isSaaSBackendRequest=${isSaaSBackendRequest}, needsAuth=${needsAuth}, baseUrl=${baseUrl}`,
+          `[apiClientSetup] Auth check: isRemote=${isRemote}, baseUrl=${baseUrl}`,
         );
 
-        if (needsAuth) {
+        if (isRemote) {
           // Enable credentials for session management
           extendedConfig.withCredentials = true;
 
@@ -139,36 +104,6 @@ export function setupApiInterceptors(client: AxiosInstance): void {
         }
       } catch (error) {
         return Promise.reject(error);
-      }
-
-      // Backend readiness check (for local backend)
-      const isSaaS = await operationRouter.isSaaSMode();
-      const backendHealthy = tauriBackendService.isOnline;
-      const backendStatus = tauriBackendService.getBackendStatus();
-      const backendPort = tauriBackendService.getBackendPort();
-
-      console.debug(
-        `[apiClientSetup] Backend readiness check for ${extendedConfig.url}: isSaaS=${isSaaS}, skipCheck=${skipCheck}, skipForSaaSBackend=${skipForSaaSBackend}, backendHealthy=${backendHealthy}, backendStatus=${backendStatus}, backendPort=${backendPort}`,
-      );
-
-      if (isSaaS && !skipCheck && !skipForSaaSBackend && !backendHealthy) {
-        const method = (extendedConfig.method || "get").toLowerCase();
-        if (method !== "get") {
-          const now = Date.now();
-          if (now - lastBackendToast > BACKEND_TOAST_COOLDOWN_MS) {
-            lastBackendToast = now;
-            alert({
-              alertType: "error",
-              title: i18n.t("backendHealth.offline", "Backend Offline"),
-              body: i18n.t(
-                "backendHealth.wait",
-                "Please wait for the backend to finish launching and try again.",
-              ),
-              isPersistentPopup: false,
-            });
-          }
-        }
-        return Promise.reject(createBackendNotReadyError());
       }
 
       return extendedConfig;
@@ -250,9 +185,6 @@ export function setupApiInterceptors(client: AxiosInstance): void {
           if (serverConfig) {
             refreshed = await authService.refreshToken(serverConfig.url);
           }
-        } else {
-          // SaaS mode: use Supabase refresh endpoint
-          refreshed = await authService.refreshSupabaseToken(STIRLING_SAAS_URL);
         }
 
         if (refreshed) {

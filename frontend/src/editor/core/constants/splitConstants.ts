@@ -5,7 +5,6 @@ export const SPLIT_METHODS = {
   BY_PAGE_COUNT: "byPageCount",
   BY_DOC_COUNT: "byDocCount",
   BY_CHAPTERS: "byChapters",
-  BY_PAGE_DIVIDER: "byPageDivider",
   BY_POSTER: "byPoster",
 } as const;
 
@@ -16,7 +15,6 @@ export const ENDPOINTS = {
   [SPLIT_METHODS.BY_PAGE_COUNT]: "split-by-size-or-count",
   [SPLIT_METHODS.BY_DOC_COUNT]: "split-by-size-or-count",
   [SPLIT_METHODS.BY_CHAPTERS]: "split-pdf-by-chapters",
-  [SPLIT_METHODS.BY_PAGE_DIVIDER]: "auto-split-pdf",
   [SPLIT_METHODS.BY_POSTER]: "split-for-poster-print",
 } as const;
 

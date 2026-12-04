@@ -76,6 +76,7 @@ export function Avatar({
       src={src}
       alt={ariaLabel ?? name}
       className="sui-avatar__img"
+      referrerPolicy="no-referrer"
       onError={() => setSrcFailed(true)}
     />
   ) : (

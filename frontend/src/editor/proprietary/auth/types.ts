@@ -10,6 +10,8 @@ export interface AuthUser {
   id: string;
   email: string;
   username: string;
+  displayName?: string | null;
+  avatarUrl?: string | null;
   /** Backend role string, e.g. "ROLE_ADMIN" / "USER". */
   role: string;
   enabled?: boolean;

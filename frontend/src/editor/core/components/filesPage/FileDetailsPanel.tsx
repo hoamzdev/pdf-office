@@ -6,7 +6,7 @@ import { ActionIcon } from "@editor/ui/ActionIcon";
 import { Icon } from "@editor/ui/Icon";
 import { FileId } from "@editor/types/file";
 import type { FolderId, FolderRecord } from "@editor/types/folder";
-import { StirlingFileStub } from "@editor/types/fileContext";
+import { HVHFileStub } from "@editor/types/fileContext";
 import { formatFileSize, getFileDate } from "@editor/utils/fileUtils";
 import {
   downloadFileFromStorage,
@@ -31,16 +31,16 @@ import { privateContentClassName } from "@editor/components/shared/privateConten
 
 interface FileDetailsPanelProps {
   /** Picker hosts choose a version without exposing workspace or library mutations. */
-  onPickVersion?: (file: StirlingFileStub) => void;
+  onPickVersion?: (file: HVHFileStub) => void;
   selectedFileIds: FileId[];
-  fileMap: Map<FileId, StirlingFileStub>;
+  fileMap: Map<FileId, HVHFileStub>;
   foldersById: ReadonlyMap<FolderId, FolderRecord>;
   onClose: () => void;
   onAddToWorkspace?: (fileIds: FileId[]) => void;
   onMove?: (fileIds: FileId[]) => void;
   onRemove?: (fileIds: FileId[]) => void;
   /** Receives selected files without a server copy; omitting it hides Add to library. */
-  onSaveToServer?: (files: StirlingFileStub[]) => void;
+  onSaveToServer?: (files: HVHFileStub[]) => void;
   /** Keeps Add to library visible but disabled, with this explanation as a tooltip. */
   saveToServerDisabledReason?: string | null;
   /** Replaces the inline version timeline with a button that invokes onOpenVersionHistory. */
@@ -68,7 +68,7 @@ export function FileDetailsPanel({
     () =>
       selectedFileIds
         .map((id) => fileMap.get(id))
-        .filter((f): f is StirlingFileStub => Boolean(f)),
+        .filter((f): f is HVHFileStub => Boolean(f)),
     [selectedFileIds, fileMap],
   );
 
@@ -82,7 +82,7 @@ export function FileDetailsPanel({
   const classificationEnabled = useClassificationEnabled();
   // Stored classification values are IDs; display names depend on the active locale.
   const labelName = useLabelName();
-  const [versionChain, setVersionChain] = useState<StirlingFileStub[]>([]);
+  const [versionChain, setVersionChain] = useState<HVHFileStub[]>([]);
   const singleFileForChain = files.length === 1 ? files[0] : null;
   const access = usePdfAccess(singleFileForChain?.id);
   const thumbnail =

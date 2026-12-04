@@ -18,7 +18,7 @@ import { absoluteWithBasePath } from "@editor/constants/app";
 import { alert } from "@editor/components/toast";
 import { Z_INDEX_OVER_FILE_MANAGER_MODAL } from "@editor/styles/zIndex";
 import { useAppConfig } from "@editor/contexts/AppConfigContext";
-import type { StirlingFileStub } from "@editor/types/fileContext";
+import type { HVHFileStub } from "@editor/types/fileContext";
 import { uploadHistoryChain } from "@editor/services/serverStorageUpload";
 import { fileStorage } from "@editor/services/fileStorage";
 import { useFileActions } from "@editor/contexts/FileContext";
@@ -28,7 +28,7 @@ import { PrivateContent } from "@editor/components/shared/PrivateContent";
 interface ShareFileModalProps {
   opened: boolean;
   onClose: () => void;
-  file: StirlingFileStub;
+  file: HVHFileStub;
   onUploaded?: () => Promise<void> | void;
 }
 
@@ -129,7 +129,7 @@ const ShareFileModal: React.FC<ShareFileModalProps> = ({
         storedId = newStoredId;
 
         for (const stub of chain) {
-          actions.updateStirlingFileStub(stub.id, {
+          actions.updateHVHFileStub(stub.id, {
             remoteStorageId: newStoredId,
             remoteStorageUpdatedAt: updatedAt,
             remoteOwnedByCurrentUser: true,
@@ -157,7 +157,7 @@ const ShareFileModal: React.FC<ShareFileModalProps> = ({
         durationMs: 3000,
       });
       if (storedId) {
-        actions.updateStirlingFileStub(file.id, { remoteHasShareLinks: true });
+        actions.updateHVHFileStub(file.id, { remoteHasShareLinks: true });
         await fileStorage.updateFileMetadata(file.id, {
           remoteHasShareLinks: true,
         });

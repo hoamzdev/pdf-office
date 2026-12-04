@@ -47,7 +47,7 @@ fn parse_policy_bool(value: Option<&str>) -> Result<Option<bool>, String> {
 
 /// Normalise the `--update-mode` argument into the lowercase tokens the app
 /// understands. Empty / whitespace values are treated as "not supplied" so
-/// MSI installs that don't pass STIRLING_UPDATE_MODE behave identically to
+/// MSI installs that don't pass HVH_UPDATE_MODE behave identically to
 /// earlier builds.
 fn parse_update_mode(value: &str) -> Result<Option<&'static str>, String> {
     match value.trim().to_lowercase().as_str() {
@@ -137,7 +137,7 @@ fn main() -> Result<(), String> {
         .map(|value| value.trim().to_string())
         .filter(|value| !value.is_empty());
     // Treat an empty/whitespace value as "not supplied" (None), matching url and
-    // update-mode. The MSI always passes --login-agreement "[STIRLING_LOGIN_AGREEMENT]",
+    // update-mode. The MSI always passes --login-agreement "[HVH_LOGIN_AGREEMENT]",
     // which expands to "" when the property is unset; that must NOT write
     // loginAgreementEnabled:false and clobber a previously-provisioned true.
     let login_agreement = login_agreement_value
@@ -159,7 +159,7 @@ fn main() -> Result<(), String> {
 
     // Nothing to write — avoid clobbering an existing provisioning file when the
     // MSI is invoked without any provisioning directives
-    // (STIRLING_SERVER_URL / STIRLING_LOGIN_AGREEMENT / STIRLING_UPDATE_MODE).
+    // (HVH_SERVER_URL / HVH_LOGIN_AGREEMENT / HVH_UPDATE_MODE).
     if url.is_none()
         && login_agreement.is_none()
         && update_mode.is_none()

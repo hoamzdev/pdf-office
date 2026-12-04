@@ -1480,7 +1480,7 @@ export interface SignPDFWithCertRequest {
    */
   password?: string;
   /**
-   * Absolute path to the PKCS#11 driver library (required for PKCS11 type). Must be an allowed driver - a detected one or configured via STIRLING_PKCS11_LIBRARIES.
+   * Absolute path to the PKCS#11 driver library (required for PKCS11 type). Must be an allowed driver - a detected one or configured via HVH_PKCS11_LIBRARIES.
    */
   pkcs11LibraryPath?: string;
   /**

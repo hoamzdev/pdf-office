@@ -88,27 +88,13 @@ export function formatFileDate(lastModifiedTs: number): string {
   });
 }
 
-function CheckIcon({
-  className,
-  style,
-}: {
-  className?: string;
-  style?: React.CSSProperties;
-}) {
+function getSidebarFileIcon(ext: string): React.ReactElement {
   return (
-    <Icon
-      name="check"
-      size={14}
-      strokeWidth={3}
-      className={className}
-      style={style}
+    <FileDocIcon
+      className="file-sidebar-file-icon"
+      variant={getFileDocVariant(ext)}
     />
   );
-}
-
-function getSidebarFileIcon(ext: string): React.ReactElement {
-  const cls = "file-sidebar-file-icon file-sidebar-file-icon-hover-hide";
-  return <FileDocIcon className={cls} variant={getFileDocVariant(ext)} />;
 }
 
 export interface FileItemProps {
@@ -324,16 +310,7 @@ export const FileItem = React.memo(function FileItem({
         onMouseLeave={handleMouseLeave}
       >
         <div className="file-sidebar-file-icon-wrapper">
-          {isSelected ? (
-            <div className="file-sidebar-file-check">
-              <CheckIcon className="file-sidebar-check-svg" />
-            </div>
-          ) : (
-            <>
-              <div className="file-sidebar-file-checkbox-hover" />
-              {getSidebarFileIcon(ext)}
-            </>
-          )}
+          {getSidebarFileIcon(ext)}
         </div>
         <div className="file-sidebar-file-info">
           <span

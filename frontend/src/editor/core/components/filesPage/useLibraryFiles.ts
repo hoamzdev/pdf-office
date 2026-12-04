@@ -5,7 +5,7 @@ import type {
   FilesPageSortMode,
   FilesPageTab,
 } from "@editor/contexts/FilesPageContext";
-import type { StirlingFileStub } from "@editor/types/fileContext";
+import type { HVHFileStub } from "@editor/types/fileContext";
 import { FolderId, folderKind } from "@editor/types/folder";
 import type { DiskFileEntry } from "@editor/services/localFolderContents";
 import { libraryFileDate } from "@editor/components/filesPage/libraryFileDate";
@@ -35,10 +35,10 @@ export function useLibraryFiles({
   diskEntries,
   stagedFiles,
 }: LibraryFilters & {
-  allFiles: StirlingFileStub[];
+  allFiles: HVHFileStub[];
   diskEntries?: DiskFileEntry[];
   /** Uncommitted imports follow library and Recents filters without belonging to a stored folder. */
-  stagedFiles?: StirlingFileStub[];
+  stagedFiles?: HVHFileStub[];
 }) {
   const { folders: folderRecords, foldersById } = useFolders();
   const subtreeFolderIds = useMemo(() => {

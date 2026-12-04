@@ -13,8 +13,8 @@ import { ActionIcon } from "@editor/ui/ActionIcon";
 import { useViewer } from "@editor/contexts/ViewerContext";
 import { useToolWorkflow } from "@editor/contexts/ToolWorkflowContext";
 import { useFileContext } from "@editor/contexts/FileContext";
-import { isStirlingFile } from "@editor/types/fileContext";
-import { createStirlingFilesAndStubs } from "@editor/services/fileStubHelpers";
+import { isHVHFile } from "@editor/types/fileContext";
+import { createHVHFilesAndStubs } from "@editor/services/fileStubHelpers";
 import apiClient from "@editor/services/apiClient";
 import { assertSignedPdfsEditable } from "@editor/services/pdfSessionUnlock";
 import { openExternalTab } from "@editor/platform/openExternalTab";
@@ -22,7 +22,14 @@ import { getExternalHref } from "@editor/utils/externalUrl";
 import { PdfBookmarkObject, PdfActionType } from "@embedpdf/models";
 import { useTranslation } from "react-i18next";
 import { Icon } from "@editor/ui/Icon";
+import { useEndpointEnabled } from "@editor/hooks/useEndpointConfig";
 import { SidebarBase } from "@editor/components/viewer/SidebarBase";
+import { useAppConfig } from "@editor/contexts/AppConfigContext";
+import { useAuth } from "@editor/auth/UseSession";
+import {
+  isAuthGateActive,
+  promptSignInToast,
+} from "@editor/services/authPrompt";
 import "@editor/components/viewer/BookmarkSidebar.css";
 import { privateContentClassName } from "@editor/components/shared/privateContentClassName";
 
@@ -111,6 +118,12 @@ export const BookmarkSidebar = ({
     toggleBookmarkSidebar,
   } = useViewer();
   const { t } = useTranslation();
+  const { config: appConfig } = useAppConfig();
+  const { user, isAnonymous } = useAuth();
+  const mustSignIn = isAuthGateActive(appConfig, user, isAnonymous);
+  const { enabled: canEditBookmarks } = useEndpointEnabled(
+    "edit-table-of-contents",
+  );
   const { handleToolSelectForced, readerMode } = useToolWorkflow();
   const { selectors, actions: fileActions } = useFileContext();
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
@@ -320,6 +333,12 @@ export const BookmarkSidebar = ({
   }, [documentCacheKey, bookmarkActions]);
 
   const handleOpenAddBookmark = useCallback(() => {
+    if (mustSignIn) {
+      promptSignInToast(
+        t("auth.signInToSave", "Please sign in to save changes."),
+      );
+      return;
+    }
     setAddBookmarkError(null);
     setNewBookmarkTitle("");
     // Default the new bookmark's target page to whatever page the user is
@@ -327,7 +346,7 @@ export const BookmarkSidebar = ({
     const currentPage = getScrollState?.()?.currentPage ?? 1;
     setNewBookmarkPage(currentPage);
     setIsAddingBookmark(true);
-  }, [getScrollState]);
+  }, [getScrollState, mustSignIn, t]);
 
   const handleCancelAddBookmark = useCallback(() => {
     setIsAddingBookmark(false);
@@ -357,6 +376,12 @@ export const BookmarkSidebar = ({
   }, [handleToolSelectForced, readerMode, t]);
 
   const handleSubmitAddBookmark = useCallback(async () => {
+    if (mustSignIn) {
+      promptSignInToast(
+        t("auth.signInToSave", "Please sign in to save changes."),
+      );
+      return;
+    }
     const title = newBookmarkTitle.trim();
     if (!title) {
       setAddBookmarkError(
@@ -375,17 +400,17 @@ export const BookmarkSidebar = ({
     // upload.
     const allFiles = selectors.getFiles();
     const resolvedFile = activeFileId
-      ? allFiles.find((f) => isStirlingFile(f) && f.fileId === activeFileId)
+      ? allFiles.find((f) => isHVHFile(f) && f.fileId === activeFileId)
       : (allFiles[activeFileIndex] ?? allFiles[0]);
     const resolvedFileId =
-      resolvedFile && isStirlingFile(resolvedFile) ? resolvedFile.fileId : null;
+      resolvedFile && isHVHFile(resolvedFile) ? resolvedFile.fileId : null;
     if (!resolvedFileId) {
       handleFallbackToTool();
       return;
     }
     const fileId = resolvedFileId;
     const file = selectors.getFile(fileId);
-    const parentStub = selectors.getStirlingFileStub(fileId);
+    const parentStub = selectors.getHVHFileStub(fileId);
     if (!file || !parentStub) {
       handleFallbackToTool();
       return;
@@ -426,14 +451,14 @@ export const BookmarkSidebar = ({
       const newFile = new File([response.data as Blob], file.name, {
         type: "application/pdf",
       });
-      const { stirlingFiles, stubs } = await createStirlingFilesAndStubs(
+      const { hvhFiles, stubs } = await createHVHFilesAndStubs(
         [newFile],
         parentStub,
         "editTableOfContents",
       );
       const outputFileIds = await fileActions.consumeFiles(
         [fileId],
-        stirlingFiles,
+        hvhFiles,
         stubs,
       );
 
@@ -472,6 +497,8 @@ export const BookmarkSidebar = ({
     setActiveFileId,
     activeEntry.bookmarks,
     handleFallbackToTool,
+    mustSignIn,
+    t,
   ]);
 
   const bookmarksWithIds = useMemo(() => {
@@ -796,14 +823,16 @@ export const BookmarkSidebar = ({
           <Text size="sm" c="dimmed" ta="center">
             {t("viewer.bookmarks.empty", "No bookmarks in this document")}
           </Text>
-          <Button
-            variant="tertiary"
-            size="sm"
-            onClick={handleOpenAddBookmark}
-            leftSection={<Icon name="plus" size="1rem" />}
-          >
-            {t("viewer.bookmarks.addBookmark", "Add bookmark")}
-          </Button>
+          {canEditBookmarks === true && (
+            <Button
+              variant="tertiary"
+              size="sm"
+              onClick={handleOpenAddBookmark}
+              leftSection={<Icon name="plus" size="1rem" />}
+            >
+              {t("viewer.bookmarks.addBookmark", "Add bookmark")}
+            </Button>
+          )}
         </Stack>
       )}
 
@@ -875,7 +904,7 @@ export const BookmarkSidebar = ({
       )}
       {showBookmarkList && (
         <>
-          {!isAddingBookmark && (
+          {canEditBookmarks === true && !isAddingBookmark && (
             <Button
               variant="tertiary"
               size="sm"

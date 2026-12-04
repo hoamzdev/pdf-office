@@ -17,17 +17,17 @@ import {
   createProcessedFile,
 } from "@editor/contexts/file/fileActions";
 import {
-  createStirlingFile,
+  createHVHFile,
   FileId,
-  StirlingFile,
-  StirlingFileStub,
+  HVHFile,
+  HVHFileStub,
 } from "@editor/types/fileContext";
 import type { SignatureAPI } from "@editor/components/viewer/viewerTypes";
 
 interface MinimalFileContextSelectors {
   getAllFileIds: () => FileId[];
-  getStirlingFileStub: (id: FileId) => StirlingFileStub | undefined;
-  getFile: (id: FileId) => StirlingFile | undefined;
+  getHVHFileStub: (id: FileId) => HVHFileStub | undefined;
+  getFile: (id: FileId) => HVHFile | undefined;
 }
 
 /**
@@ -69,15 +69,15 @@ interface SignatureFlatteningOptions {
     saveAsCopy: () => Promise<ArrayBuffer | null>;
   };
   selectors: MinimalFileContextSelectors;
-  originalFile?: StirlingFile;
+  originalFile?: HVHFile;
   getScrollState: () => { currentPage: number; totalPages: number };
   activeFileIndex?: number;
 }
 
 export interface SignatureFlatteningResult {
   inputFileIds: FileId[];
-  outputStirlingFile: StirlingFile;
-  outputStub: StirlingFileStub;
+  outputHVHFile: HVHFile;
+  outputStub: HVHFileStub;
 }
 
 export async function flattenSignatures(
@@ -152,10 +152,10 @@ export async function flattenSignatures(
             activeFileIndex !== undefined && activeFileIndex < allFileIds.length
               ? activeFileIndex
               : 0;
-          const fileStub = selectors.getStirlingFileStub(allFileIds[fileIndex]);
+          const fileStub = selectors.getHVHFileStub(allFileIds[fileIndex]);
           const fileObject = selectors.getFile(allFileIds[fileIndex]);
           if (fileStub && fileObject) {
-            currentFile = createStirlingFile(fileObject, allFileIds[fileIndex]);
+            currentFile = createHVHFile(fileObject, allFileIds[fileIndex]);
           }
         }
       }
@@ -188,7 +188,7 @@ export async function flattenSignatures(
 
       const inputFileIds: FileId[] = [currentFile.fileId];
 
-      const record = selectors.getStirlingFileStub(currentFile.fileId);
+      const record = selectors.getHVHFileStub(currentFile.fileId);
       if (!record) {
         console.error("No file record found for:", currentFile.fileId);
         return null;
@@ -201,11 +201,11 @@ export async function flattenSignatures(
         thumbnailResult.thumbnail,
         processedFileMetadata,
       );
-      const outputStirlingFile = createStirlingFile(signedFile, outputStub.id);
+      const outputHVHFile = createHVHFile(signedFile, outputStub.id);
 
       return {
         inputFileIds,
-        outputStirlingFile,
+        outputHVHFile,
         outputStub,
       };
     }

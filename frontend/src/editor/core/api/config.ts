@@ -1,10 +1,9 @@
 import apiClient from "@editor/services/apiClient";
-import { getSimulatedAppConfig } from "@editor/testing/serverExperienceSimulations";
 import type { AppConfig } from "@editor/types/appConfig";
 import type { EndpointAvailabilityDetails } from "@editor/types/endpointAvailability";
 
-/** Unauthenticated and unreachable both mean "assume login is on". */
-export const DEFAULT_APP_CONFIG: AppConfig = { enableLogin: true };
+/** Fallback config when /app-config has not loaded or returns 401: allow entering without login. */
+export const DEFAULT_APP_CONFIG: AppConfig = { enableLogin: false };
 
 /**
  * Static capability catalog for the local `pdf_tools` backend.
@@ -134,16 +133,15 @@ const LOCAL_ENDPOINT_CATALOG: EndpointAvailabilityMap = {
 const ENABLED_GROUPS = new Set<string>(["ImageMagick", "LibreOffice"]);
 
 export async function fetchAppConfig(): Promise<AppConfig> {
-  const simulated = getSimulatedAppConfig();
-  if (simulated) return simulated;
-
   try {
     const response = await apiClient.get<AppConfig>(
       "/api/v1/config/app-config",
       { suppressErrorToast: true, skipAuthRedirect: true },
     );
-    // pdf_tools always enforces login and intentionally omits enableLogin.
-    return { ...response.data, enableLogin: true };
+    // Respect backend config (enableLogin / activeSecurity); default false so unauthenticated entry works.
+    const enableLogin =
+      response.data.enableLogin ?? response.data.activeSecurity ?? false;
+    return { ...response.data, enableLogin };
   } catch (error) {
     // 401 is an answer, not a failure: the app runs unauthenticated.
     if ((error as { response?: { status?: number } })?.response?.status === 401)

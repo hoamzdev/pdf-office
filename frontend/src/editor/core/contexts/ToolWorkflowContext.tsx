@@ -41,6 +41,10 @@ import {
 } from "@editor/contexts/toolWorkflow/toolWorkflowState";
 import type { ToolPanelMode } from "@editor/constants/toolPanel";
 import { useAppConfig } from "@editor/contexts/AppConfigContext";
+import { useAuth } from "@editor/auth/UseSession";
+import { isAuthGateActive, redirectToLogin } from "@editor/services/authPrompt";
+import { READER_PATH } from "@editor/routes/readerRoute";
+import { stripBasePath } from "@editor/constants/app";
 import { usePreferences } from "@editor/contexts/PreferencesContext";
 import { preferencesService } from "@editor/services/preferencesService";
 import { useToolRegistry } from "@editor/contexts/ToolRegistryContext";
@@ -213,7 +217,10 @@ export function ToolWorkflowProvider({ children }: ToolWorkflowProviderProps) {
   );
   const { preferences, updatePreference } = usePreferences();
   const { pathname } = useLocation();
-  const { configFromServer } = useAppConfig();
+  const { config, configFromServer, loading: configLoading } = useAppConfig();
+  const { user, isAnonymous, loading: authLoading } = useAuth();
+  const mustSignIn =
+    !authLoading && !configLoading && isAuthGateActive(config, user, isAnonymous);
 
   // Store reset functions for tools
   const [toolResetFunctions, setToolResetFunctions] = React.useState<
@@ -422,6 +429,7 @@ export function ToolWorkflowProvider({ children }: ToolWorkflowProviderProps) {
   // selection came from a preference and must not be written to the address.
   const startupSelectedToolRef = React.useRef<ToolId | null>(null);
   useEffect(() => {
+    if (authLoading || configLoading) return;
     if (hasAppliedStartupView.current) return;
     if (defersStartupView(pathname)) {
       deferredStartupForAuth.current = true;
@@ -432,8 +440,14 @@ export function ToolWorkflowProvider({ children }: ToolWorkflowProviderProps) {
       | undefined;
     const reloaded =
       !deferredStartupForAuth.current && navigation?.type === "reload";
-    if (reloaded || !isEditorHome(pathname)) {
+    if (reloaded || !isEditorHome(stripBasePath(pathname))) {
       hasAppliedStartupView.current = true;
+      return;
+    }
+    if (mustSignIn) {
+      hasAppliedStartupView.current = true;
+      markReaderModeFromPreference();
+      setReaderMode(true);
       return;
     }
     if (
@@ -466,12 +480,53 @@ export function ToolWorkflowProvider({ children }: ToolWorkflowProviderProps) {
       hasAppliedStartupView.current = true;
     }
   }, [
+    authLoading,
+    configLoading,
+    mustSignIn,
     pathname,
     preferences,
     configFromServer,
     actions,
     setReaderMode,
     setLeftPanelView,
+  ]);
+
+  // View-only guest gate: unauthenticated users can stay on Reader/Settings;
+  // direct tool, library, or signing routes redirect to login/signup.
+  useEffect(() => {
+    if (!mustSignIn) return;
+    const path = stripBasePath(pathname);
+    if (defersStartupView(path)) return;
+    const isFreePath =
+      path === READER_PATH ||
+      path.startsWith(`${READER_PATH}/`) ||
+      path.startsWith("/settings");
+    if (isFreePath) return;
+
+    if (isEditorHome(path)) {
+      if (
+        (navigationState.selectedTool && navigationState.selectedTool !== "read") ||
+        navigationState.workbench === "pageEditor" ||
+        navigationState.workbench === "signing"
+      ) {
+        redirectToLogin();
+        return;
+      }
+      if (!state.readerMode) {
+        markReaderModeFromPreference();
+        setReaderMode(true);
+      }
+      return;
+    }
+
+    redirectToLogin();
+  }, [
+    mustSignIn,
+    pathname,
+    navigationState.selectedTool,
+    navigationState.workbench,
+    state.readerMode,
+    setReaderMode,
   ]);
 
   // Tool reset methods
@@ -496,6 +551,10 @@ export function ToolWorkflowProvider({ children }: ToolWorkflowProviderProps) {
   // Workflow actions (compound actions that coordinate multiple state changes)
   const handleToolSelect = useCallback(
     (toolId: ToolId) => {
+      if (toolId !== "read" && mustSignIn) {
+        redirectToLogin(getSelectedTool(toolId)?.link ?? undefined);
+        return;
+      }
       const availabilityInfo = toolAvailability[toolId];
       const isExplicitlyDisabled = availabilityInfo
         ? availabilityInfo.available === false
@@ -580,11 +639,16 @@ export function ToolWorkflowProvider({ children }: ToolWorkflowProviderProps) {
       setReaderMode,
       setSearchQuery,
       toolAvailability,
+      mustSignIn,
     ],
   );
 
   const handleToolSelectForced = useCallback(
     (toolId: ToolId) => {
+      if (toolId !== "read" && mustSignIn) {
+        redirectToLogin(getSelectedTool(toolId)?.link ?? undefined);
+        return;
+      }
       const validToolId = isValidToolId(toolId) ? toolId : null;
       actions.setSelectedTool(validToolId);
       const tool = getSelectedTool(toolId);
@@ -605,6 +669,7 @@ export function ToolWorkflowProvider({ children }: ToolWorkflowProviderProps) {
       setLeftPanelView,
       setReaderMode,
       setSearchQuery,
+      mustSignIn,
     ],
   );
 

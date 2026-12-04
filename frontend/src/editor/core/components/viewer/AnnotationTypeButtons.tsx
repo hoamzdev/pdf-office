@@ -8,8 +8,6 @@ import { ColorControl } from "@editor/components/annotation/shared/ColorControl"
 import {
   DeleteButton,
   EditTextButton,
-  AttachCommentButton,
-  CommentButton,
   LinkButton,
 } from "@editor/components/viewer/AnnotationMenuButtons";
 import type {
@@ -36,8 +34,6 @@ export function AnnotationTypeButtons(props: AnnotationTypeButtonsProps) {
     textColor,
     currentOpacity,
     currentWidth,
-    hasCommentContent,
-    isInSidebar,
     firstLinkTarget,
     obj,
     annotation,
@@ -49,28 +45,13 @@ export function AnnotationTypeButtons(props: AnnotationTypeButtonsProps) {
     onPropertiesUpdate,
     onGoToLink,
     onAddLink,
-    onAddToSidebar,
-    onViewComment,
     onCommentColorChange,
   } = props;
-
-  // When a comment is attached, show the same chat-bubble "View comment" button used by
-  // standalone comment annotations. When no comment, show the "Add comment" attach button.
-  const attachCommentButton = isInSidebar ? (
-    <CommentButton hasContent={hasCommentContent} onClick={onViewComment} />
-  ) : (
-    <AttachCommentButton
-      isInSidebar={false}
-      onView={onViewComment}
-      onAdd={onAddToSidebar}
-    />
-  );
 
   switch (annotationType) {
     case "textMarkup":
       return (
         <>
-          {attachCommentButton}
           <ColorControl
             value={currentColor}
             onChange={(color) => onColorChange(color, "main")}
@@ -84,7 +65,6 @@ export function AnnotationTypeButtons(props: AnnotationTypeButtonsProps) {
     case "ink":
       return (
         <>
-          {attachCommentButton}
           <ColorControl
             value={currentColor}
             onChange={(color) => onColorChange(color, "main")}
@@ -103,7 +83,6 @@ export function AnnotationTypeButtons(props: AnnotationTypeButtonsProps) {
     case "inkHighlighter":
       return (
         <>
-          {attachCommentButton}
           <ColorControl
             value={currentColor}
             onChange={(color) => onColorChange(color, "main")}
@@ -124,7 +103,6 @@ export function AnnotationTypeButtons(props: AnnotationTypeButtonsProps) {
     case "note":
       return (
         <>
-          {attachCommentButton}
           <ColorControl
             value={textColor}
             onChange={(color) => onColorChange(color, "text")}
@@ -148,10 +126,6 @@ export function AnnotationTypeButtons(props: AnnotationTypeButtonsProps) {
     case "comment":
       return (
         <>
-          <CommentButton
-            hasContent={hasCommentContent}
-            onClick={onViewComment}
-          />
           <EditTextButton onEdit={onEdit} />
           <ColorControl
             value={obj?.strokeColor || obj?.color || "#ffa000"}
@@ -170,7 +144,6 @@ export function AnnotationTypeButtons(props: AnnotationTypeButtonsProps) {
     case "shape":
       return (
         <>
-          {attachCommentButton}
           <ColorControl
             value={strokeColor}
             onChange={(color) => onColorChange(color, "stroke")}
@@ -193,7 +166,6 @@ export function AnnotationTypeButtons(props: AnnotationTypeButtonsProps) {
     case "line":
       return (
         <>
-          {attachCommentButton}
           <ColorControl
             value={currentColor}
             onChange={(color) => onColorChange(color, "main")}
@@ -212,7 +184,6 @@ export function AnnotationTypeButtons(props: AnnotationTypeButtonsProps) {
     case "stamp":
       return (
         <>
-          {attachCommentButton}
           <DeleteButton onDelete={onDelete} />
         </>
       );
@@ -220,7 +191,6 @@ export function AnnotationTypeButtons(props: AnnotationTypeButtonsProps) {
     default:
       return (
         <>
-          {attachCommentButton}
           <LinkButton
             firstLinkTarget={firstLinkTarget}
             onGoToLink={onGoToLink}

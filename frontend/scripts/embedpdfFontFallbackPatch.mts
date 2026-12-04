@@ -39,7 +39,7 @@ const MATCH_ANCHOR =
 // (FXFONT_FF_FIXEDPITCH = 1, FXFONT_FF_ROMAN = 16). The inserted code uses no
 // single quotes or backslashes, so the same text is valid inside the worker
 // engine's single-quoted source string.
-const FAMILY_METHOD = `stirlingFamilyEntry(charset, pitchFamily, face) {
+const FAMILY_METHOD = `hvhFamilyEntry(charset, pitchFamily, face) {
     const { fonts, fontFamilies: families } = this.fontConfig;
     if (!families || fonts[charset] === void 0 || JSON.stringify(fonts[charset]) !== JSON.stringify(fonts[0])) return void 0;
     const raw = (face || "").toLowerCase();
@@ -59,7 +59,7 @@ const FAMILY_METHOD = `stirlingFamilyEntry(charset, pitchFamily, face) {
 const EDITS: { from: string | RegExp; to: string }[] = [
   {
     from: "const result = this.findBestFontMatch(charset, weight, italic);",
-    to: "const result = this.findBestFontMatch(charset, weight, italic, this.stirlingFamilyEntry(charset, pitchFamily, face));",
+    to: "const result = this.findBestFontMatch(charset, weight, italic, this.hvhFamilyEntry(charset, pitchFamily, face));",
   },
   {
     from: MATCH_ANCHOR,

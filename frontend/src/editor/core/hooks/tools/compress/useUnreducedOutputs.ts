@@ -2,8 +2,8 @@ import { useCallback, useRef } from "react";
 import { useFileSelector } from "@editor/contexts/FileContext";
 import type {
   FileId,
-  StirlingFile,
-  StirlingFileStub,
+  HVHFile,
+  HVHFileStub,
 } from "@editor/types/fileContext";
 
 export interface UnreducedOutputs {
@@ -17,7 +17,7 @@ export interface UnreducedOutputs {
  */
 export function countUnreducedOutputs(
   inputSizes: ReadonlyMap<FileId, number>,
-  outputs: ReadonlyArray<StirlingFileStub | undefined>,
+  outputs: ReadonlyArray<HVHFileStub | undefined>,
 ): UnreducedOutputs {
   let unreduced = 0;
   let total = 0;
@@ -42,7 +42,7 @@ export function useUnreducedOutputs(
 ) {
   const inputSizesRef = useRef<ReadonlyMap<FileId, number>>(new Map());
 
-  const recordInputs = useCallback((files: readonly StirlingFile[]) => {
+  const recordInputs = useCallback((files: readonly HVHFile[]) => {
     inputSizesRef.current = new Map(files.map((f) => [f.fileId, f.size]));
   }, []);
 

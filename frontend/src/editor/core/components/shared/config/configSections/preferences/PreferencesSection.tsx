@@ -4,8 +4,6 @@ import { SettingsCard } from "@editor/components/shared/config/SettingsCard";
 import { useAppConfig } from "@editor/contexts/AppConfigContext";
 import { AdminSetupBanner } from "@editor/components/shared/config/configSections/preferences/AdminSetupBanner";
 import { AppearanceCard } from "@editor/components/shared/config/configSections/preferences/AppearanceCard";
-import { EditorDefaultsCard } from "@editor/components/shared/config/configSections/preferences/EditorDefaultsCard";
-import { DownloadsCard } from "@editor/components/shared/config/configSections/preferences/DownloadsCard";
 import { SoftwareUpdatesCard } from "@editor/components/shared/config/configSections/preferences/SoftwareUpdatesCard";
 import { HotkeysCard } from "@editor/components/shared/config/configSections/preferences/HotkeysCard";
 import type {
@@ -27,8 +25,6 @@ export interface PreferencesSectionProps {
    * The slot supplies its own `<section>` wrappers and anchors.
    */
   accountSlot?: ReactNode;
-  /** Extra rows under Editor defaults: login landing, desktop file defaults. */
-  editorDefaultsSlot?: ReactNode;
 }
 
 /** True when the URL deep-links at the shortcuts card, which starts collapsed. */
@@ -53,7 +49,6 @@ export default function PreferencesSection({
   desktopInstall,
   desktopUpdateMode,
   accountSlot,
-  editorDefaultsSlot,
 }: PreferencesSectionProps) {
   const { t } = useTranslation();
   const { config } = useAppConfig();
@@ -76,21 +71,6 @@ export default function PreferencesSection({
           title={t("settings.preferences.appearance", "Appearance")}
         >
           <AppearanceCard />
-        </SettingsCard>
-
-        <SettingsCard
-          id="editorDefaults"
-          title={t("settings.preferences.editorDefaults", "Editor defaults")}
-        >
-          <EditorDefaultsCard />
-          {editorDefaultsSlot}
-        </SettingsCard>
-
-        <SettingsCard
-          id="downloads"
-          title={t("settings.preferences.downloads", "Downloads")}
-        >
-          <DownloadsCard />
         </SettingsCard>
 
         {showUpdates && (

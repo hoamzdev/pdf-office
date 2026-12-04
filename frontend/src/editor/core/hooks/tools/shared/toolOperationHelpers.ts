@@ -1,42 +1,42 @@
 import {
-  StirlingFile,
+  HVHFile,
   FileId,
-  StirlingFileStub,
-  createStirlingFile,
+  HVHFileStub,
+  createHVHFile,
   ProcessedFileMetadata,
-  createNewStirlingFileStub,
+  createNewHVHFileStub,
 } from "@editor/types/fileContext";
 
 /**
- * Builds parallel inputFileIds and inputStirlingFileStubs arrays from the valid input files.
+ * Builds parallel inputFileIds and inputHVHFileStubs arrays from the valid input files.
  * Falls back to a fresh stub when the file is not found in the current context state
  * (e.g. it was removed between operation start and this point).
  */
 export function buildInputTracking(
-  validFiles: StirlingFile[],
+  validFiles: HVHFile[],
   selectors: {
-    getStirlingFileStub: (id: FileId) => StirlingFileStub | undefined;
+    getHVHFileStub: (id: FileId) => HVHFileStub | undefined;
   },
-): { inputFileIds: FileId[]; inputStirlingFileStubs: StirlingFileStub[] } {
+): { inputFileIds: FileId[]; inputHVHFileStubs: HVHFileStub[] } {
   const inputFileIds: FileId[] = [];
-  const inputStirlingFileStubs: StirlingFileStub[] = [];
+  const inputHVHFileStubs: HVHFileStub[] = [];
   for (const file of validFiles) {
     const fileId = file.fileId;
-    const record = selectors.getStirlingFileStub(fileId);
+    const record = selectors.getHVHFileStub(fileId);
     if (record) {
       inputFileIds.push(fileId);
-      inputStirlingFileStubs.push(record);
+      inputHVHFileStubs.push(record);
     } else {
       console.debug(`No file stub found for file: ${file.name}`);
       inputFileIds.push(fileId);
-      inputStirlingFileStubs.push(createNewStirlingFileStub(file, fileId));
+      inputHVHFileStubs.push(createNewHVHFileStub(file, fileId));
     }
   }
-  return { inputFileIds, inputStirlingFileStubs };
+  return { inputFileIds, inputHVHFileStubs };
 }
 
 /**
- * Creates parallel outputStirlingFileStubs and outputStirlingFiles arrays from processed files.
+ * Creates parallel outputHVHFileStubs and outputHVHFiles arrays from processed files.
  * The stubFactory determines how each stub is constructed (child version vs fresh root).
  */
 export function buildOutputPairs(
@@ -48,16 +48,16 @@ export function buildOutputPairs(
     thumbnail: string,
     metadata: ProcessedFileMetadata | undefined,
     index: number,
-  ) => StirlingFileStub,
+  ) => HVHFileStub,
 ): {
-  outputStirlingFileStubs: StirlingFileStub[];
-  outputStirlingFiles: StirlingFile[];
+  outputHVHFileStubs: HVHFileStub[];
+  outputHVHFiles: HVHFile[];
 } {
-  const outputStirlingFileStubs = processedFiles.map((file, index) =>
+  const outputHVHFileStubs = processedFiles.map((file, index) =>
     stubFactory(file, thumbnails[index], metadataArray[index], index),
   );
-  const outputStirlingFiles = processedFiles.map((file, index) =>
-    createStirlingFile(file, outputStirlingFileStubs[index].id),
+  const outputHVHFiles = processedFiles.map((file, index) =>
+    createHVHFile(file, outputHVHFileStubs[index].id),
   );
-  return { outputStirlingFileStubs, outputStirlingFiles };
+  return { outputHVHFileStubs, outputHVHFiles };
 }

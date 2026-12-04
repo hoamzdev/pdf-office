@@ -62,15 +62,8 @@ export type FirstLinkTarget =
 interface UseAnnotationMenuHandlersParams {
   annotation: TrackedAnnotation<PdfAnnotationObject> | undefined;
   pageIndex: number | undefined;
-  documentId: string;
   provides: AnnotationScope | null;
   scrollActions: ScrollActions;
-  requestCommentFocus: (
-    documentId: string,
-    pageIndex: number,
-    annotationId: string,
-    hasContent: boolean,
-  ) => void;
   wrapperRef: RefObject<HTMLDivElement | null>;
 }
 
@@ -79,8 +72,6 @@ export interface AnnotationMenuState {
   obj: AnnotationObject | undefined;
   annotationId: string | undefined;
   firstLinkTarget: FirstLinkTarget | null;
-  hasCommentContent: boolean;
-  isInSidebar: boolean;
   currentColor: string;
   strokeColor: string;
   fillColor: string;
@@ -102,18 +93,14 @@ export interface AnnotationMenuHandlers {
   onPropertiesUpdate: (patch: AnnotationPatch) => void;
   onGoToLink: () => void;
   onAddLink: (url: string) => void;
-  onAddToSidebar: () => void;
-  onViewComment: () => void;
   onCommentColorChange: (color: string) => void;
 }
 
 export function useAnnotationMenuHandlers({
   annotation,
   pageIndex,
-  documentId,
   provides,
   scrollActions,
-  requestCommentFocus,
   wrapperRef,
 }: UseAnnotationMenuHandlersParams): AnnotationMenuState &
   AnnotationMenuHandlers {
@@ -182,11 +169,6 @@ export function useAnnotationMenuHandlers({
     if (type === PdfAnnotationSubtype.STAMP) return "stamp";
     return "unknown";
   }, [annotation]);
-
-  const hasCommentContent = (obj?.contents ?? "").trim().length > 0;
-  const isInSidebar =
-    (obj?.customData as Record<string, unknown> | undefined)?.isComment ===
-    true;
 
   // Derived style values
   const currentColor = (() => {
@@ -372,34 +354,6 @@ export function useAnnotationMenuHandlers({
     [provides, pageIndex, annotationId, obj?.rect],
   );
 
-  const onAddToSidebar = useCallback(() => {
-    if (!provides?.updateAnnotation || !annotationId || pageIndex === undefined)
-      return;
-    const existingCustomData = (obj?.customData ?? {}) as Record<
-      string,
-      unknown
-    >;
-    provides.updateAnnotation(pageIndex, annotationId, {
-      customData: { ...existingCustomData, isComment: true },
-    } as AnnotationPatch);
-    requestCommentFocus(documentId, pageIndex, annotationId, false);
-  }, [provides, annotationId, pageIndex, obj, documentId, requestCommentFocus]);
-
-  const onViewComment = useCallback(() => {
-    requestCommentFocus(
-      documentId,
-      pageIndex ?? 0,
-      annotationId ?? "",
-      hasCommentContent,
-    );
-  }, [
-    requestCommentFocus,
-    documentId,
-    pageIndex,
-    annotationId,
-    hasCommentContent,
-  ]);
-
   const onCommentColorChange = useCallback(
     (color: string) => {
       if (
@@ -421,8 +375,6 @@ export function useAnnotationMenuHandlers({
     obj,
     annotationId,
     firstLinkTarget,
-    hasCommentContent,
-    isInSidebar,
     currentColor,
     strokeColor,
     fillColor,
@@ -438,8 +390,6 @@ export function useAnnotationMenuHandlers({
     onPropertiesUpdate,
     onGoToLink,
     onAddLink,
-    onAddToSidebar,
-    onViewComment,
     onCommentColorChange,
   };
 }

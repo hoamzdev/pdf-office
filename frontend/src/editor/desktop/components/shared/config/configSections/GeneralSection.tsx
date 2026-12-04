@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import PreferencesSection, {
   type PreferencesSectionProps,
 } from "@editor-core/components/shared/config/configSections/preferences/PreferencesSection";
-import { DefaultAppSettings } from "@editor/components/shared/config/configSections/DefaultAppSettings";
 import { useDesktopInstall } from "@editor/hooks/useDesktopInstall";
 import {
   desktopUpdateService,
@@ -17,7 +16,6 @@ import {
  * updater and the update-mode control (shown disabled when provisioning locks it).
  */
 const GeneralSection: React.FC<PreferencesSectionProps> = ({
-  editorDefaultsSlot,
   hideUpdateSection = false,
   ...props
 }) => {
@@ -93,12 +91,6 @@ const GeneralSection: React.FC<PreferencesSectionProps> = ({
       )}
       <PreferencesSection
         {...props}
-        editorDefaultsSlot={
-          <>
-            {editorDefaultsSlot}
-            <DefaultAppSettings />
-          </>
-        }
         // Mounting the card starts its summary request, so policy must be known first.
         hideUpdateSection={hideUpdateSection || !updateModeInfo}
         desktopInstall={{

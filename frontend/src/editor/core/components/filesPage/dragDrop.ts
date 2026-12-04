@@ -6,7 +6,7 @@ import { FolderId } from "@editor/types/folder";
  * file manager page. Using a custom type avoids clashing with native
  * file/text drags from the OS.
  */
-export const FILES_PAGE_DRAG_TYPE = "application/x-stirling-files-page";
+export const FILES_PAGE_DRAG_TYPE = "application/x-hvh-files-page";
 
 export type FilesPageDragPayload =
   | { kind: "files"; fileIds: FileId[] }

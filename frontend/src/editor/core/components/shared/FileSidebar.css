@@ -24,6 +24,8 @@
   display: flex;
   flex-direction: column;
   flex: 1;
+  min-width: 0;
+  min-height: 0;
   gap: 0.5rem;
 }
 
@@ -105,11 +107,13 @@
 .file-sidebar-controls {
   padding: 0.25rem 0;
   flex-shrink: 0;
+  min-width: 0;
 }
 .file-sidebar-files-box {
   /* A length basis, not flex: 1's 0%, which intrinsic sizing reads as the
      content height and would put the whole list into the column's minimum. */
   flex: 1 1 0;
+  min-width: 0;
   min-height: 0;
   display: flex;
   flex-direction: column;
@@ -181,6 +185,9 @@
   font-size: 14px;
   color: var(--c-text);
   white-space: nowrap;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* ---- Cloud storage rows ---- */
@@ -440,16 +447,8 @@
 .file-sidebar-group-items .file-sidebar-file-item:hover:not(.selected) {
   background-color: var(--c-hover);
 }
-/* A plain circle where the selected check sits — on hover, and blue when selected. */
-.file-sidebar-group-items .file-sidebar-file-checkbox-hover,
-.file-sidebar-group-items .file-sidebar-file-check {
-  border-radius: 50%;
-}
-
 /* Smaller, tighter icon column in grouped rows (colour left as-is for now). */
-.file-sidebar-group-items .file-sidebar-file-icon-wrapper,
-.file-sidebar-group-items .file-sidebar-file-check,
-.file-sidebar-group-items .file-sidebar-file-checkbox-hover {
+.file-sidebar-group-items .file-sidebar-file-icon-wrapper {
   width: 16px;
   height: 16px;
 }

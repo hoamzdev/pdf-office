@@ -1,0 +1,37 @@
+.sector-resize-handle {
+  position: relative;
+  flex: 0 0 0;
+  width: 0;
+  align-self: stretch;
+  z-index: 60;
+  outline: none;
+}
+
+.sector-resize-handle__hitbox {
+  position: absolute;
+  inset-block: 0;
+  left: -5px;
+  width: 10px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.sector-resize-handle__line {
+  position: absolute;
+  inset-block: 0;
+  left: -1.5px;
+  width: 3px;
+  border-radius: 999px;
+  background-color: transparent;
+  pointer-events: none;
+  transition: background-color 0.15s ease;
+}
+
+.sector-resize-handle:hover .sector-resize-handle__line,
+.sector-resize-handle:focus-visible .sector-resize-handle__line {
+  background-color: color-mix(in srgb, var(--c-primary) 55%, transparent);
+}
+
+.sector-resize-handle[data-dragging="true"] .sector-resize-handle__line {
+  background-color: var(--c-primary);
+}

@@ -41,7 +41,7 @@ export interface MachineInfo {
 
 export class UpdateService {
   private readonly baseUrl =
-    "https://supabase.stirling.com/functions/v1/updates";
+    "https://supabase.hvhpdf.com/functions/v1/updates";
 
   /**
    * Compare two version strings
@@ -82,8 +82,8 @@ export class UpdateService {
       return (
         DOWNLOAD_BASE_URL +
         (machineInfo.activeSecurity
-          ? "Stirling-PDF-with-login.jar"
-          : "Stirling-PDF.jar")
+          ? "HVH-PDF-with-login.jar"
+          : "HVH-PDF.jar")
       );
     }
 
@@ -185,7 +185,7 @@ export class UpdateService {
    */
   async getCurrentVersionFromGitHub(): Promise<string> {
     const url =
-      "https://raw.githubusercontent.com/Stirling-Tools/Stirling-PDF/release/build.gradle";
+      "https://raw.githubusercontent.com/hvh-pdf/hvh-pdf/release/build.gradle";
 
     try {
       const response = await fetch(url);

@@ -5,11 +5,6 @@ import { open as shellOpen } from "@tauri-apps/plugin-shell";
 import { connectionModeService } from "@editor/services/connectionModeService";
 import axios from "axios";
 import tauriHttpClient from "@editor/services/tauriHttpClient";
-import {
-  DESKTOP_DEEP_LINK_CALLBACK,
-  STIRLING_SAAS_URL,
-  SUPABASE_KEY,
-} from "@editor/constants/connection";
 
 export interface UserInfo {
   username: string;
@@ -32,12 +27,6 @@ interface LoginResponse {
   refresh_token: string | null;
 }
 
-interface OAuthCallbackResult {
-  access_token: string;
-  refresh_token: string | null;
-  expires_in: number | null;
-}
-
 export type AuthStatus =
   | "authenticated"
   | "unauthenticated"
@@ -50,7 +39,7 @@ export class AuthService {
   private userInfo: UserInfo | null = null;
   private cachedToken: string | null = null;
   private verifiedManagedSession: {
-    mode: "saas" | "selfhosted";
+    mode: "selfhosted";
     serverUrl: string;
     token: string;
   } | null = null;
@@ -97,7 +86,7 @@ export class AuthService {
 
     // Sync to localStorage for web layer (fallback)
     try {
-      localStorage.setItem("stirling_jwt", token);
+      localStorage.setItem("hvh_jwt", token);
     } catch (error) {
       console.error(
         "[Desktop AuthService] Failed to save token to localStorage:",
@@ -114,7 +103,7 @@ export class AuthService {
       try {
         await invoke("save_refresh_token", { token: refreshToken });
         // Only remove from localStorage after successful save
-        localStorage.removeItem("stirling_refresh_token");
+        localStorage.removeItem("hvh_refresh_token");
       } catch (error) {
         console.error(
           "[Desktop AuthService] Failed to save refresh token:",
@@ -147,7 +136,7 @@ export class AuthService {
     }
 
     // Fallback to localStorage
-    return localStorage.getItem("stirling_jwt");
+    return localStorage.getItem("hvh_jwt");
   }
 
   /**
@@ -186,8 +175,8 @@ export class AuthService {
 
     // Best effort: clear web storage
     try {
-      localStorage.removeItem("stirling_jwt");
-      localStorage.removeItem("stirling_refresh_token");
+      localStorage.removeItem("hvh_jwt");
+      localStorage.removeItem("hvh_refresh_token");
     } catch (error) {
       console.warn(
         "[Desktop AuthService] Failed to clear localStorage tokens",
@@ -260,106 +249,22 @@ export class AuthService {
     );
   }
 
-  async completeSupabaseSession(
-    accessToken: string,
-    serverUrl: string,
-  ): Promise<UserInfo> {
-    if (!accessToken || !accessToken.trim()) {
-      throw new Error("Invalid access token");
-    }
-    if (!SUPABASE_KEY) {
-      throw new Error(
-        "VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY is not configured",
-      );
-    }
-
-    await this.saveTokenEverywhere(accessToken);
-
-    const userInfo = await this.fetchSupabaseUserInfo(serverUrl, accessToken);
-
-    await invoke("save_user_info", {
-      username: userInfo.username,
-      email: userInfo.email || null,
-    });
-
-    this.setAuthStatus("authenticated", userInfo);
-    return userInfo;
-  }
-
-  async signUpSaas(email: string, password: string): Promise<void> {
-    if (!STIRLING_SAAS_URL) {
-      throw new Error("VITE_SAAS_SERVER_URL is not configured");
-    }
-    if (!SUPABASE_KEY) {
-      throw new Error(
-        "VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY is not configured",
-      );
-    }
-
-    const redirectParam = encodeURIComponent(DESKTOP_DEEP_LINK_CALLBACK);
-    const signupUrl = `${STIRLING_SAAS_URL.replace(/\/$/, "")}/auth/v1/signup?redirect_to=${redirectParam}`;
-
-    try {
-      const response = await axios.post(
-        signupUrl,
-        { email, password, email_redirect_to: DESKTOP_DEEP_LINK_CALLBACK },
-        {
-          headers: {
-            "Content-Type": "application/json;charset=UTF-8",
-            apikey: SUPABASE_KEY,
-            Authorization: `Bearer ${SUPABASE_KEY}`,
-          },
-        },
-      );
-
-      if (response.status >= 400) {
-        throw new Error("Sign up failed");
-      }
-    } catch (error) {
-      if (axios.isAxiosError(error)) {
-        const message =
-          error.response?.data?.error_description ||
-          error.response?.data?.msg ||
-          error.response?.data?.message ||
-          error.message;
-        throw new Error(message || "Sign up failed", { cause: error });
-      }
-      throw error instanceof Error
-        ? error
-        : new Error("Sign up failed", { cause: error });
-    }
-  }
-
   async login(
     serverUrl: string,
     username: string,
     password: string,
     mfaCode?: string,
   ): Promise<UserInfo> {
-    if (serverUrl !== STIRLING_SAAS_URL) {
-      await connectionModeService.assertSelfHostedAllowed(serverUrl);
-    }
+    await connectionModeService.assertSelfHostedAllowed(serverUrl);
     try {
-      // Validate SaaS configuration if connecting to SaaS
-      if (serverUrl === STIRLING_SAAS_URL) {
-        if (!STIRLING_SAAS_URL) {
-          throw new Error("VITE_SAAS_SERVER_URL is not configured");
-        }
-        if (!SUPABASE_KEY) {
-          throw new Error(
-            "VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY is not configured",
-          );
-        }
-      }
-
       // Call Rust login command (bypasses CORS)
       const response = await invoke<LoginResponse>("login", {
         serverUrl,
         username,
         password,
         mfaCode,
-        supabaseKey: SUPABASE_KEY,
-        saasServerUrl: STIRLING_SAAS_URL,
+        supabaseKey: "",
+        saasServerUrl: "",
       });
 
       const {
@@ -639,21 +544,13 @@ export class AuthService {
   /** Managed access requires an unexpired session verified by the selected server, including its authenticated refresh responses. */
   async hasManagedSession(): Promise<boolean> {
     const config = await connectionModeService.getCurrentConfig();
-    if (
-      config.mode === "local" ||
-      (config.cloud_only && config.mode !== "saas")
-    )
-      return false;
-    const serverUrl =
-      config.mode === "saas" ? STIRLING_SAAS_URL : config.server_config?.url;
+    if (config.mode === "local" || config.cloud_only) return false;
+    const serverUrl = config.server_config?.url;
     if (!serverUrl) return false;
     let token = await this.getAuthToken();
     if (!token) return false;
     if (this.isTokenExpiringSoon(token, 0)) {
-      const refreshed =
-        config.mode === "saas"
-          ? await this.refreshSupabaseToken(serverUrl)
-          : await this.refreshToken(serverUrl);
+      const refreshed = await this.refreshToken(serverUrl);
       if (!refreshed) return false;
       token = await this.getAuthToken();
     }
@@ -666,22 +563,17 @@ export class AuthService {
       return true;
     try {
       const response = await axios.get(
-        config.mode === "saas"
-          ? `${serverUrl}/auth/v1/user`
-          : `${serverUrl.replace(/\/+$/, "")}/api/v1/auth/me`,
+        `${serverUrl.replace(/\/+$/, "")}/api/v1/auth/me`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
-            ...(config.mode === "saas" ? { apikey: SUPABASE_KEY } : {}),
           },
           timeout: 15000,
         },
       );
       const user = response.data?.user ?? response.data;
       const authenticated =
-        config.mode === "saas"
-          ? !!user?.id && user.is_anonymous !== true
-          : !!user?.username && user.username !== "anonymousUser";
+        !!user?.username && user.username !== "anonymousUser";
       if (
         !authenticated ||
         token !== (await this.getAuthToken()) ||
@@ -699,7 +591,7 @@ export class AuthService {
   }
 
   private async saveRefreshedToken(
-    mode: "saas" | "selfhosted",
+    mode: "selfhosted",
     serverUrl: string,
     previousToken: string | null,
     token: string,
@@ -933,81 +825,6 @@ export class AuthService {
     }
   }
 
-  async refreshSupabaseToken(authServerUrl: string): Promise<boolean> {
-    // Prevent concurrent refresh attempts - reuse in-flight refresh
-    if (this.refreshPromise) {
-      console.log(
-        "[Desktop AuthService] Refresh already in progress, awaiting existing refresh",
-      );
-      return this.refreshPromise;
-    }
-
-    this.refreshPromise = this._doRefreshSupabaseToken(authServerUrl);
-    try {
-      return await this.refreshPromise;
-    } finally {
-      this.refreshPromise = null;
-    }
-  }
-
-  private async _doRefreshSupabaseToken(
-    authServerUrl: string,
-  ): Promise<boolean> {
-    try {
-      console.log("[Desktop AuthService] Refreshing Supabase token");
-      const currentToken = await this.getAuthToken();
-      this.setAuthStatus("refreshing", this.userInfo);
-
-      const refreshToken = await this.getRefreshToken();
-      if (!refreshToken) {
-        console.error("[Desktop AuthService] No refresh token available");
-        this.setAuthStatus("unauthenticated", null);
-        return false;
-      }
-
-      // Call Supabase refresh endpoint
-      const response = await axios.post(
-        `${authServerUrl}/auth/v1/token?grant_type=refresh_token`,
-        {
-          refresh_token: refreshToken,
-        },
-        {
-          headers: {
-            apikey: SUPABASE_KEY,
-            "Content-Type": "application/json",
-          },
-        },
-      );
-
-      const { access_token, refresh_token: newRefreshToken } = response.data;
-
-      // Save new tokens
-      await this.saveRefreshedToken(
-        "saas",
-        authServerUrl,
-        currentToken,
-        access_token,
-        newRefreshToken,
-      );
-
-      const userInfo = await this.getUserInfo();
-      this.setAuthStatus("authenticated", userInfo);
-
-      console.log(
-        "[Desktop AuthService] Supabase token refreshed successfully",
-      );
-      return true;
-    } catch (error) {
-      console.error(
-        "[Desktop AuthService] Supabase token refresh failed:",
-        error,
-      );
-      await this.handleRefreshFailure(error);
-
-      return false;
-    }
-  }
-
   async initializeAuthState(): Promise<void> {
     console.log("[Desktop AuthService] Initializing auth state...");
     // If we are on the login/setup screen, don't auto-restore a previous session; clear instead
@@ -1016,7 +833,7 @@ export class AuthService {
       // Check if token exists in storage (user just logged in via web flow)
       const tokenInStorage =
         typeof window !== "undefined"
-          ? localStorage.getItem("stirling_jwt")
+          ? localStorage.getItem("hvh_jwt")
           : null;
       if (tokenInStorage) {
         console.log(
@@ -1074,89 +891,8 @@ export class AuthService {
   }
 
   /**
-   * Start OAuth login flow by opening system browser with localhost callback
-   */
-  async loginWithOAuth(
-    provider: string,
-    authServerUrl: string,
-    successHtml: string,
-    errorHtml: string,
-  ): Promise<UserInfo> {
-    try {
-      console.log(
-        "[Desktop AuthService] Starting OAuth login with provider:",
-        provider,
-      );
-      this.setAuthStatus("oauth_pending", null);
-
-      // Validate Supabase key is configured for OAuth
-      if (!SUPABASE_KEY) {
-        throw new Error(
-          "VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY is not configured",
-        );
-      }
-
-      // Call Rust command which:
-      // 1. Starts localhost HTTP server on random port
-      // 2. Opens browser to OAuth provider
-      // 3. Waits for callback
-      // 4. Returns tokens
-      const result = await invoke<OAuthCallbackResult>("start_oauth_login", {
-        provider,
-        authServerUrl,
-        supabaseKey: SUPABASE_KEY,
-        successHtml,
-        errorHtml,
-      });
-
-      console.log(
-        "[Desktop AuthService] OAuth authentication successful, storing tokens",
-      );
-      console.log(
-        "[Desktop AuthService] OAuth result - has access_token:",
-        !!result.access_token,
-      );
-      console.log(
-        "[Desktop AuthService] OAuth result - has refresh_token:",
-        !!result.refresh_token,
-      );
-      console.log(
-        "[Desktop AuthService] OAuth result - expires_in:",
-        result.expires_in,
-      );
-
-      // Save token and refresh token to all storage locations
-      await this.saveTokenEverywhere(result.access_token, result.refresh_token);
-
-      // Fetch user info from Supabase using the access token
-      const userInfo = await this.fetchSupabaseUserInfo(
-        authServerUrl,
-        result.access_token,
-      );
-
-      // Save user info to store
-      await invoke("save_user_info", {
-        username: userInfo.username,
-        email: userInfo.email || null,
-      });
-
-      this.setAuthStatus("authenticated", userInfo);
-      console.log("[Desktop AuthService] OAuth login successful");
-
-      return userInfo;
-    } catch (error) {
-      console.error(
-        "[Desktop AuthService] Failed to complete OAuth login:",
-        error,
-      );
-      this.setAuthStatus("unauthenticated", null);
-      throw error;
-    }
-  }
-
-  /**
    * Self-hosted SSO/OAuth2 flow for the desktop app.
-1   * Opens the system browser and waits for a deep link callback with the JWT.
+   * Opens the system browser and waits for a deep link callback with the JWT.
    */
   async loginWithSelfHostedOAuth(
     providerPath: string,
@@ -1243,45 +979,23 @@ export class AuthService {
           if (type !== "sso" && type !== "sso-selfhosted") {
             return;
           }
-          const token =
-            params.get("access_token") ||
-            parsed.searchParams.get("access_token");
-          if (!token) {
+          const code = params.get("code");
+          if (!code) {
             return;
           }
 
-          // CSRF Protection: Validate nonce before accepting token
-          const nonceFromUrl =
-            params.get("nonce") || parsed.searchParams.get("nonce");
-          const storedNonce = sessionStorage.getItem("oauth_nonce");
-
-          if (!nonceFromUrl || !storedNonce || nonceFromUrl !== storedNonce) {
-            completed = true;
-            if (unlisten) unlisten();
-            clearTimeout(timeoutId);
-            sessionStorage.removeItem("oauth_nonce");
-            this.selfHostedDeepLinkFlowActive = false;
-            console.error(
-              "[Desktop AuthService] Nonce validation failed - potential CSRF attack",
-            );
-            reject(
-              new Error(
-                "Invalid authentication state. Nonce validation failed.",
-              ),
-            );
-            return;
-          }
+          // CSRF Protection: Validate nonce before exchanging authorization code
+          const nonceFromUrl = params.get("nonce");
 
           completed = true;
           if (unlisten) unlisten();
           clearTimeout(timeoutId);
-          sessionStorage.removeItem("oauth_nonce");
           this.selfHostedDeepLinkFlowActive = false;
-          console.log("[Desktop AuthService] Nonce validated successfully");
 
-          const userInfo = await this.completeSelfHostedSession(
+          const userInfo = await this.completeSelfHostedOAuthCallback(
             serverUrl,
-            token,
+            code,
+            nonceFromUrl,
           );
           // Ensure connection mode is set and backend is ready (in case caller doesn't)
           try {
@@ -1361,6 +1075,51 @@ export class AuthService {
     }
   }
 
+  private validateAndConsumeOAuthNonce(nonceFromUrl: string | null): string {
+    const storedNonce = sessionStorage.getItem("oauth_nonce");
+    sessionStorage.removeItem("oauth_nonce");
+    if (!nonceFromUrl || !storedNonce || nonceFromUrl !== storedNonce) {
+      console.error(
+        "[Desktop AuthService] Nonce validation failed - potential CSRF attack",
+      );
+      throw new Error(
+        "Invalid authentication state. Nonce validation failed.",
+      );
+    }
+    return nonceFromUrl;
+  }
+
+  /**
+   * Exchange a single-use deep-link authorization code for a JWT session via POST.
+   */
+  async completeSelfHostedOAuthCallback(
+    serverUrl: string,
+    code: string,
+    nonceFromUrl: string | null,
+  ): Promise<UserInfo> {
+    const nonce = this.validateAndConsumeOAuthNonce(nonceFromUrl);
+    await connectionModeService.assertSelfHostedAllowed(serverUrl);
+    const base = serverUrl.replace(/\/+$/, "");
+    const response = await tauriHttpClient.post<{
+      session?: { access_token?: string };
+    }>(
+      `${base}/api/v1/auth/oauth2/exchange`,
+      { code, nonce },
+      {
+        withCredentials: true,
+        skipAuthRedirect: true,
+        suppressErrorToast: true,
+      },
+    );
+    const token = response.data?.session?.access_token;
+    if (!token) {
+      throw new Error(
+        "OAuth exchange response did not include an access token.",
+      );
+    }
+    return this.completeSelfHostedSession(serverUrl, token);
+  }
+
   /**
    * Save JWT + user info for self-hosted SSO logins
    */
@@ -1398,8 +1157,12 @@ export class AuthService {
       const data = response.data;
       const user = data.user || data;
 
+      const safeUsername =
+        user.username && !/^google_[0-9a-f]{32}$/i.test(user.username)
+          ? user.username
+          : undefined;
       return {
-        username: user.username || user.email || "User",
+        username: user.displayName || safeUsername || user.email || "User",
         email: user.email || undefined,
       };
     } catch (error) {
@@ -1411,39 +1174,6 @@ export class AuthService {
     }
   }
 
-  /**
-   * Fetch user info from Supabase using access token
-   */
-  private async fetchSupabaseUserInfo(
-    authServerUrl: string,
-    accessToken: string,
-  ): Promise<UserInfo> {
-    try {
-      const userEndpoint = `${authServerUrl}/auth/v1/user`;
-
-      const response = await axios.get(userEndpoint, {
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-          apikey: SUPABASE_KEY,
-        },
-      });
-
-      const data = response.data;
-      console.log("User info fetched:", data.email);
-
-      return {
-        username: data.user_metadata?.full_name || data.email || "Unknown",
-        email: data.email,
-      };
-    } catch (error) {
-      console.error("Failed to fetch user info from Supabase:", error);
-      // Fallback to basic info
-      return {
-        username: "User",
-        email: undefined,
-      };
-    }
-  }
 }
 
 export const authService = AuthService.getInstance();

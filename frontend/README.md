@@ -60,6 +60,65 @@ Giữ `VITE_API_BASE_URL=/` khi dùng proxy. Không đặt thành `/api/v1`, vì
 trong source đã có prefix này. Không đưa mật khẩu MySQL, JWT secret hoặc Google
 client secret vào FE; biến `VITE_*` được đưa vào mã browser khi build.
 
+## Google Drive trong thư viện HVH
+
+Nút **Google Drive** trong thư viện cho phép duyệt Drive, mở file
+vào trình chỉnh sửa hoặc nhập vào thư viện. Chọn file trong thư viện rồi dùng
+nút này để lưu bản sao vào **Drive của tôi** hoặc một thư mục được chọn.
+Menu lưu của trình chỉnh sửa và phần kết quả công cụ cũng có **Lưu bản sao lên
+Google Drive**; bản sao lấy nội dung hiện tại, bao gồm chỉnh sửa khi xuất.
+Google Docs, Sheets, Slides và Drawings được xuất thành PDF khi mở.
+
+Cấu hình một Google Cloud project theo
+[hướng dẫn Google Picker](https://developers.google.com/workspace/drive/picker/guides/web-picker):
+
+1. Bật **Google Drive API** và **Google Picker API**.
+2. Cấu hình OAuth consent screen; thêm tài khoản test nếu ứng dụng đang ở chế độ Testing.
+3. Tạo OAuth Client ID loại **Web application**. Thêm origin FE vào
+   **Authorized JavaScript origins**, ví dụ `http://localhost:5173` và origin production.
+   Tích hợp Drive dùng popup token riêng, không dùng callback đăng nhập BE.
+4. Tạo API key trong cùng project. Giới hạn API key theo hướng dẫn Picker,
+   gồm referrer FE và `https://docs.google.com/*` vì Picker chạy trong iframe của Google.
+5. Thêm vào `.env.local` (Project Number là số project, không phải Project ID):
+
+```dotenv
+VITE_GOOGLE_DRIVE_CLIENT_ID=your-client-id.apps.googleusercontent.com
+VITE_GOOGLE_DRIVE_API_KEY=your-api-key
+VITE_GOOGLE_DRIVE_APP_ID=your-numeric-project-number
+```
+
+Restart Vite hoặc build lại sau khi đổi cấu hình. Các giá trị này được công khai
+trong FE; không thêm client secret. Tính năng dùng scope `drive.file`, chỉ truy cập
+file người dùng chọn hoặc file ứng dụng tạo; không yêu cầu quyền toàn bộ Drive.
+Access token chỉ giữ trong bộ nhớ tab. Khi hết hạn, thao tác tiếp theo yêu cầu
+kết nối lại. Có nút ngắt kết nối/đổi tài khoản trong hộp thoại Drive.
+Mỗi lần lưu tạo bản sao mới; không tự ghi đè file gốc hay đồng bộ nền.
+
+### Cấu hình thêm cho desktop Tauri
+
+Trong **cùng Google Cloud project** ở trên, vào **Google Auth Platform → Clients →
+Create client**, chọn loại **Desktop app** và copy Client ID mới.
+Thêm vào `frontend/.env.desktop.local`:
+
+```dotenv
+VITE_GOOGLE_DRIVE_DESKTOP_CLIENT_ID=your-desktop-client-id.apps.googleusercontent.com
+```
+
+Desktop dùng Client ID loại Desktop app riêng. Client ID web, API key và App ID
+ở phần trên vẫn phục vụ bản web. Không thêm Client Secret vào cấu hình frontend.
+Giữ các API đã bật và thêm Gmail test vào Audience nếu project đang ở Testing.
+
+Khởi động lại `npm run desktop:dev`, hoặc build lại app sau khi sửa biến môi trường.
+Khi mở/chọn file, app khởi chạy Google Picker trong **trình duyệt hệ thống**, rồi
+nhận mã OAuth và các file ID qua callback `127.0.0.1` trên cổng ngẫu nhiên.
+Luồng dùng PKCE và kiểm tra `state`; không cần đăng ký redirect URI hoặc
+JavaScript origin Tauri. Native HTTP đảm nhiệm tải/lưu file để tránh giới hạn CORS
+của webview. Token chỉ ở trong bộ nhớ phiên chạy, không lưu refresh token.
+Chế độ **chỉ xử lý trên thiết bị** ẩn các thao tác Drive.
+
+Tham khảo [Google Picker cho desktop](https://developers.google.com/workspace/drive/picker/guides/desktop-mobile-picker)
+và [OAuth cho desktop](https://developers.google.com/identity/protocols/oauth2/native-app).
+
 ## Proxy tới backend
 
 Vite chuyển tiếp các đường dẫn sau tới `BACKEND_URL`:

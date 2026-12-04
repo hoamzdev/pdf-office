@@ -282,7 +282,7 @@ export function SoftwareUpdatesCard({
           onClose={() => setUpdateModalOpened(false)}
           onRemindLater={() => {
             localStorage.setItem(
-              "stirling-pdf-updater:snoozedUntil",
+              "hvh-pdf-updater:snoozedUntil",
               String(Date.now() + 24 * 60 * 60 * 1000),
             );
           }}

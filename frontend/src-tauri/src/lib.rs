@@ -24,8 +24,26 @@ use state::connection_state::AppConnectionState;
 use tauri_plugin_deep_link::DeepLinkExt;
 use utils::{add_log, get_tauri_logs};
 
+fn redact_deep_link_url(raw: &str) -> String {
+    if let Ok(mut parsed) = tauri::Url::parse(raw) {
+        let had_sensitive = parsed.query().is_some() || parsed.fragment().is_some();
+        parsed.set_query(None);
+        parsed.set_fragment(None);
+        if had_sensitive {
+            return format!("{} [redacted]", parsed);
+        }
+        return parsed.to_string();
+    }
+    let base = raw.split(['?', '#']).next().unwrap_or("");
+    if base.len() < raw.len() {
+        format!("{} [redacted]", base)
+    } else {
+        base.to_string()
+    }
+}
+
 fn dispatch_deep_link(app: &AppHandle, url: &str) {
-    add_log(format!("🔗 Dispatching deep link: {}", url));
+    add_log(format!("🔗 Dispatching deep link: {}", redact_deep_link_url(url)));
     let _ = app.emit("deep-link", url.to_string());
 
     if let Some(window) = app.get_webview_window("main") {
@@ -224,6 +242,7 @@ pub fn run() {
       get_user_info,
       clear_user_info,
       start_oauth_login,
+      commands::google_drive::google_drive_authorize,
       get_desktop_os,
       print_pdf_file_native,
       can_install_updates,
@@ -315,10 +334,26 @@ pub fn run() {
 
 #[cfg(test)]
 mod tests {
-    use super::is_app_url;
+    use super::{is_app_url, redact_deep_link_url};
 
     fn allows(raw: &str) -> bool {
         is_app_url(&tauri::Url::parse(raw).expect("valid url"))
+    }
+
+    #[test]
+    fn redacts_deep_link_query_and_fragment() {
+        assert_eq!(
+            redact_deep_link_url("hvhpdf-local-client://auth/callback#type=sso-selfhosted&code=secret&nonce=n1"),
+            "hvhpdf-local-client://auth/callback [redacted]"
+        );
+        assert_eq!(
+            redact_deep_link_url("hvhpdf-local-client://auth/callback?access_token=jwt123"),
+            "hvhpdf-local-client://auth/callback [redacted]"
+        );
+        assert_eq!(
+            redact_deep_link_url("hvhpdf-local-client://auth/callback"),
+            "hvhpdf-local-client://auth/callback"
+        );
     }
 
     #[test]

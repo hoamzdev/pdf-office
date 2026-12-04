@@ -20,7 +20,8 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private static final Set<String> CREDENTIAL_ENDPOINTS = Set.of(
-            "/api/v1/auth/login", "/api/v1/auth/register", "/api/v1/auth/refresh");
+            "/api/v1/auth/login", "/api/v1/auth/register", "/api/v1/auth/refresh",
+            "/api/v1/auth/oauth2/exchange");
     private static final Set<String> OPTIONAL_AUTH = Set.of(
             "/api/v1/auth/logout", "/api/v1/auth/csrf", "/api/v1/info/status",
             "/api/v1/config/app-config", "/api/v1/proprietary/ui-data/login", "/api/v1/ui-data/footer-info");

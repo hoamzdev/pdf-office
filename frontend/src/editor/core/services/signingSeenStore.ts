@@ -3,7 +3,7 @@ import {
   type SigningItem,
 } from "@editor/utils/signingItems";
 
-const STORAGE_PREFIX = "stirling.signing.seenActivity.";
+const STORAGE_PREFIX = "hvh.signing.seenActivity.";
 
 interface SeenActivity {
   signedCount: number;

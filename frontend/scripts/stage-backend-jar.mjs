@@ -40,7 +40,7 @@ function resolveVersion() {
   return match[1].trim();
 }
 
-const jarName = `stirling-pdf-${resolveVersion()}.jar`;
+const jarName = `hvh-pdf-${resolveVersion()}.jar`;
 const source = join(sourceDir, jarName);
 
 if (!existsSync(source)) {
@@ -52,7 +52,7 @@ if (!existsSync(source)) {
 
 mkdirSync(destDir, { recursive: true });
 const staged = existsSync(destDir)
-  ? readdirSync(destDir).filter((name) => /^stirling-pdf-.*\.jar$/.test(name))
+  ? readdirSync(destDir).filter((name) => /^hvh-pdf-.*\.jar$/.test(name))
   : [];
 for (const name of staged) {
   rmSync(join(destDir, name), { force: true });

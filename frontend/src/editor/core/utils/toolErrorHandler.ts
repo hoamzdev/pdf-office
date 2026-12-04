@@ -15,6 +15,14 @@ export function isSignupRequiredError(error: unknown): boolean {
   return response?.status === 401 && response.data?.error === "SIGNUP_REQUIRED";
 }
 
+/** True when a request failed authentication (401) and needs a fresh sign-in. */
+export function isUnauthorizedError(error: unknown): boolean {
+  if (!error || typeof error !== "object") return false;
+  return (
+    (error as { response?: { status?: number } }).response?.status === 401
+  );
+}
+
 /**
  * Default error extractor that follows the standard pattern.
  *

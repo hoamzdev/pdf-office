@@ -23,13 +23,13 @@ const ConvertOfficeEngineSettings = ({
 
   return (
     <Switch
-      data-testid="stirling-office-convert-switch"
+      data-testid="hvh-office-convert-switch"
       label={t(
-        "convert.stirlingOfficeConvert",
+        "convert.hvhOfficeConvert",
         "Use HVH PDF Office Convert (beta)",
       )}
       description={t(
-        "convert.stirlingOfficeConvertDescription",
+        "convert.hvhOfficeConvertDescription",
         "Better, faster conversions with less memory. Turn off to use the standard converter.",
       )}
       checked={checked}

@@ -1,7 +1,6 @@
 import i18n from "@editor/i18n";
 import { connectionModeService } from "@editor/services/connectionModeService";
 import { tauriBackendService } from "@editor/services/tauriBackendService";
-import { STIRLING_SAAS_BACKEND_API_URL } from "@editor/constants/connection";
 
 /** These endpoints can send document data onward even from the bundled backend. */
 export function requiresOffDeviceProcessing(endpoint: string): boolean {
@@ -60,7 +59,7 @@ export async function enforceDocumentPrivacy(
   if (localUrl && isWithinBase(target, localUrl)) return true;
 
   // Only account APIs may leave the device. Unknown future APIs default to blocked.
-  const trusted = [STIRLING_SAAS_BACKEND_API_URL, config.server_config?.url]
+  const trusted = [config.server_config?.url]
     .filter((base): base is string => Boolean(base))
     .some((base) => isWithinBase(target, base));
   const path = decodeURIComponent(target.pathname);

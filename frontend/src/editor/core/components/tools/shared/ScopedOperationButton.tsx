@@ -10,14 +10,14 @@ import OperationButton, {
   operationButtonVariantMap,
   operationButtonAccentMap,
 } from "@editor/components/tools/shared/OperationButton";
-import { StirlingFile } from "@editor/types/fileContext";
+import { HVHFile } from "@editor/types/fileContext";
 import { useAllFiles } from "@editor/contexts/FileContext";
 import { useViewer } from "@editor/contexts/ViewerContext";
 import { useNavigationState } from "@editor/contexts/NavigationContext";
 import { privateContentClassName } from "@editor/components/shared/privateContentClassName";
 
 export interface ScopedOperationButtonProps extends OperationButtonProps {
-  selectedFiles: StirlingFile[];
+  selectedFiles: HVHFile[];
   disableScopeHints?: boolean;
 }
 

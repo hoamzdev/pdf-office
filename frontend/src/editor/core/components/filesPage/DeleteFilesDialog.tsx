@@ -4,26 +4,26 @@ import { Alert, Group, Modal, Radio, Stack, Text } from "@mantine/core";
 import { Icon } from "@editor/ui/Icon";
 import { Button } from "@editor/ui/Button";
 
-import type { StirlingFileStub } from "@editor/types/fileContext";
+import type { HVHFileStub } from "@editor/types/fileContext";
 import type { DeleteScope } from "@editor/services/serverStorageDelete";
 
 interface DeleteFilesDialogProps {
   opened: boolean;
   /** Files targeted for deletion (resolved stubs). */
-  files: StirlingFileStub[];
+  files: HVHFileStub[];
   onClose: () => void;
   /** Perform the delete for the chosen scope; may throw to surface an error. */
   onConfirm: (scope: DeleteScope) => Promise<void>;
 }
 
 /** An ephemeral stub (server-/shared-) has no local IndexedDB row. */
-function hasLocalCopy(stub: StirlingFileStub): boolean {
+function hasLocalCopy(stub: HVHFileStub): boolean {
   const id = String(stub.id);
   return !id.startsWith("server-") && !id.startsWith("shared-");
 }
 
 /** Only the owner can delete a file from cloud storage (backend is owner-only). */
-function hasDeletableCloudCopy(stub: StirlingFileStub): boolean {
+function hasDeletableCloudCopy(stub: HVHFileStub): boolean {
   return (
     typeof stub.remoteStorageId === "number" &&
     stub.remoteOwnedByCurrentUser === true

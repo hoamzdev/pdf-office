@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en-US">
+<html lang="vi-VN">
   <head>
     <meta charset="UTF-8" />
     <base href="%BASE_URL%" />
@@ -15,34 +15,13 @@
     />
     <link rel="apple-touch-icon" href="modern-logo/logo192.png" />
     <link rel="manifest" href="manifest.json" />
-    <!-- en-US ships on every boot as primary language or fallback; preload it
-      so the download runs with the JS instead of after. Relative so <base>
-      keeps it right on subpath deploys, matching the i18next loadPath. -->
+    <!-- vi-VN is the sole UI locale; preload it so the download runs with JS. -->
     <link
       rel="preload"
-      href="locales/en-US/translation.toml"
+      href="locales/vi-VN/translation.toml"
       as="fetch"
       crossorigin
     />
-    <!-- Returning visitors may run another language (stored pick at boot).
-      Preload that file too; identical URLs dedupe to one fetch. -->
-    <script>
-      (function () {
-        try {
-          var lng = localStorage.getItem("i18nextLng");
-          if (!lng || lng === "en-US" || !/^[A-Za-z-]{2,12}$/.test(lng)) return;
-          var link = document.createElement("link");
-          link.rel = "preload";
-          link.as = "fetch";
-          link.crossOrigin = "anonymous";
-          link.href =
-            "locales/" + encodeURIComponent(lng) + "/translation.toml";
-          document.head.appendChild(link);
-        } catch (e) {
-          /* storage blocked: static en-US preload above still applies */
-        }
-      })();
-    </script>
 
     <title>HVH PDF</title>
 
@@ -51,7 +30,7 @@
       (function () {
         try {
           var p = JSON.parse(
-            localStorage.getItem("stirlingpdf_preferences") || "{}",
+            localStorage.getItem("hvhpdf_preferences") || "{}",
           );
           var mode = p.theme || "system";
           var scheme =

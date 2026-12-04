@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Stack, TextInput, Alert, Text } from "@mantine/core";
+import { Stack, TextInput } from "@mantine/core";
 import { Button } from "@editor/ui/Button";
 import { useTranslation } from "react-i18next";
 import {
@@ -9,7 +9,6 @@ import {
 import { connectionModeService } from "@editor/services/connectionModeService";
 import { isTauri } from "@tauri-apps/api/core";
 import { fetch as tauriFetch } from "@tauri-apps/plugin-http";
-import { Icon } from "@editor/ui/Icon";
 import { privateContentClassName } from "@editor/components/shared/privateContentClassName";
 import { PrivateContent } from "@editor/components/shared/PrivateContent";
 interface ServerSelectionProps {
@@ -31,7 +30,6 @@ export const ServerSelection: React.FC<ServerSelectionProps> = ({
   );
   const [testing, setTesting] = useState(false);
   const [testError, setTestError] = useState<string | null>(null);
-  const [securityDisabled, setSecurityDisabled] = useState(false);
   const submitServerUrl = async (inputUrl: string) => {
     // Normalize and validate URL
     let url = inputUrl.trim().replace(/\/+$/, "");
@@ -72,7 +70,6 @@ export const ServerSelection: React.FC<ServerSelectionProps> = ({
     // Test connection before proceeding
     setTesting(true);
     setTestError(null);
-    setSecurityDisabled(false);
 
     console.log(`[ServerSelection] Testing connection to: ${url}`);
 
@@ -94,6 +91,7 @@ export const ServerSelection: React.FC<ServerSelectionProps> = ({
       // Fetch OAuth providers and check if login is enabled
       const enabledProviders: SSOProviderConfig[] = [];
       let loginMethod = "all"; // Default to 'all' (allows both SSO and username/password)
+      let loginEnabled = true;
       try {
         console.log("[ServerSelection] Fetching login configuration...");
         const loginConfigUrl = `${url}/api/v1/proprietary/ui-data/login`;
@@ -101,7 +99,8 @@ export const ServerSelection: React.FC<ServerSelectionProps> = ({
           ? tauriFetch(loginConfigUrl)
           : fetch(loginConfigUrl));
 
-        // Check if security is disabled (status 403, 401, or 404 - endpoint doesn't exist)
+        // If login UI endpoint does not exist or rejects anonymous reads after health check succeeded,
+        // proceed without requiring sign-in.
         if (!response.ok) {
           console.warn(
             `[ServerSelection] Login config request failed with status ${response.status}`,
@@ -113,127 +112,121 @@ export const ServerSelection: React.FC<ServerSelectionProps> = ({
             response.status === 404
           ) {
             console.log(
-              "[ServerSelection] Security/SSO not configured on this server (or endpoint does not exist)",
+              "[ServerSelection] Connecting without login step",
             );
-            setSecurityDisabled(true);
+            loginEnabled = false;
+          } else {
+            // Other error statuses - show generic error
+            setTestError(
+              t(
+                "setup.server.error.configFetch",
+                "Failed to fetch server configuration (status {{status}})",
+                {
+                  status: response.status,
+                },
+              ),
+            );
             setTesting(false);
             return;
           }
-          // Other error statuses - show generic error
-          setTestError(
-            t(
-              "setup.server.error.configFetch",
-              "Failed to fetch server configuration (status {{status}})",
-              {
-                status: response.status,
-              },
-            ),
-          );
-          setTesting(false);
-          return;
-        }
+        } else {
+          const data = await response.json();
+          console.log("[ServerSelection] Login UI data:", data);
 
-        const data = await response.json();
-        console.log("[ServerSelection] Login UI data:", data);
-
-        // Check if the response indicates security is disabled
-        if (data.enableLogin === false || data.securityEnabled === false) {
-          console.log(
-            "[ServerSelection] Security is explicitly disabled in config",
-          );
-          setSecurityDisabled(true);
-          setTesting(false);
-          return;
-        }
-
-        // Extract loginMethod from response
-        loginMethod = data.loginMethod || "all";
-        console.log("[ServerSelection] Login method:", loginMethod);
-
-        // Extract provider IDs from authorization URLs
-        // Example: "/oauth2/authorization/google" → "google"
-        const providerEntries = Object.entries(data.providerList || {});
-        console.log(
-          "[ServerSelection] providerList from API:",
-          data.providerList,
-        );
-        providerEntries.forEach(([path, label]) => {
-          const id = path.split("/").pop();
-          console.log(
-            "[ServerSelection] Processing provider path:",
-            path,
-            "→ id:",
-            id,
-          );
-          if (!id) {
-            console.warn(
-              "[ServerSelection] Skipping provider with empty id:",
-              path,
+          if (data.enableLogin === false || data.securityEnabled === false) {
+            console.log(
+              "[ServerSelection] Security is disabled; connecting without mandatory login",
             );
-            return;
+            loginEnabled = false;
+          } else {
+            // Extract loginMethod from response
+            loginMethod = data.loginMethod || "all";
+            console.log("[ServerSelection] Login method:", loginMethod);
+
+            // Extract provider IDs from authorization URLs
+            // Example: "/oauth2/authorization/google" → "google"
+            const providerEntries = Object.entries(data.providerList || {});
+            console.log(
+              "[ServerSelection] providerList from API:",
+              data.providerList,
+            );
+            providerEntries.forEach(([path, label]) => {
+              const id = path.split("/").pop();
+              console.log(
+                "[ServerSelection] Processing provider path:",
+                path,
+                "→ id:",
+                id,
+              );
+              if (!id) {
+                console.warn(
+                  "[ServerSelection] Skipping provider with empty id:",
+                  path,
+                );
+                return;
+              }
+
+              enabledProviders.push({
+                id,
+                path,
+                label: typeof label === "string" ? label : undefined,
+              });
+            });
+
+            console.log(
+              "[ServerSelection] ✅ Detected OAuth providers:",
+              enabledProviders,
+            );
+            console.log("[ServerSelection] Login method:", loginMethod);
           }
-
-          enabledProviders.push({
-            id,
-            path,
-            label: typeof label === "string" ? label : undefined,
-          });
-        });
-
-        console.log(
-          "[ServerSelection] ✅ Detected OAuth providers:",
-          enabledProviders,
-        );
-        console.log("[ServerSelection] Login method:", loginMethod);
+        }
       } catch (err) {
         console.error(
           "[ServerSelection] ❌ Failed to fetch login configuration:",
           err,
         );
 
-        // Check if it's a security disabled error
         if (
           err instanceof Error &&
-          (err.message.includes("403") || err.message.includes("401"))
+          (err.message.includes("403") ||
+            err.message.includes("401") ||
+            err.message.includes("404"))
         ) {
           console.log(
-            "[ServerSelection] Security is disabled (error-based detection)",
+            "[ServerSelection] Proceeding without mandatory login (error-based detection)",
           );
-          setSecurityDisabled(true);
+          loginEnabled = false;
+        } else {
+          // For any other error (network, CORS, invalid JSON, etc.), show error and don't proceed
+          const errorMessage =
+            err instanceof Error
+              ? err.message
+              : t("setup.server.error.unknown", "Unknown error");
+          console.error(
+            "[ServerSelection] Configuration fetch error details:",
+            errorMessage,
+          );
+
+          setTestError(
+            t(
+              "setup.server.error.configFetchError",
+              "Failed to fetch server configuration: {{error}}",
+              {
+                error: errorMessage,
+              },
+            ),
+          );
           setTesting(false);
           return;
         }
-
-        // For any other error (network, CORS, invalid JSON, etc.), show error and don't proceed
-        const errorMessage =
-          err instanceof Error
-            ? err.message
-            : t("setup.server.error.unknown", "Unknown error");
-        console.error(
-          "[ServerSelection] Configuration fetch error details:",
-          errorMessage,
-        );
-
-        setTestError(
-          t(
-            "setup.server.error.configFetchError",
-            "Failed to fetch server configuration: {{error}}",
-            {
-              error: errorMessage,
-            },
-          ),
-        );
-        setTesting(false);
-        return;
       }
 
       // Connection successful — persist URL so it pre-fills on next sign-in
       localStorage.setItem("server_url", url);
-      console.log(
-        "[ServerSelection] ✅ Server selection complete, proceeding to login",
-      );
+      console.log("[ServerSelection] ✅ Server selection complete");
       onSelect({
         url,
+        loginEnabled,
         enabledOAuthProviders:
           enabledProviders.length > 0 ? enabledProviders : undefined,
         loginMethod,
@@ -269,7 +262,6 @@ export const ServerSelection: React.FC<ServerSelectionProps> = ({
           onChange={(e) => {
             setCustomUrl(e.target.value);
             setTestError(null);
-            setSecurityDisabled(false);
           }}
           disabled={loading || testing}
           error={testError}
@@ -278,49 +270,6 @@ export const ServerSelection: React.FC<ServerSelectionProps> = ({
             "Enter the full URL of your self-hosted HVH PDF server",
           )}
         />
-
-        {securityDisabled && (
-          <Alert
-            variant="light"
-            color="orange"
-            icon={<Icon name="triangle-alert" size="1.25rem" />}
-            title={t(
-              "setup.server.error.securityDisabled.title",
-              "Login Not Enabled",
-            )}
-          >
-            <Stack gap="sm">
-              <Text size="sm">
-                {t(
-                  "setup.server.error.securityDisabled.body",
-                  "This server does not have login enabled. To connect to this server, you must enable authentication:",
-                )}
-              </Text>
-              <Text size="sm" component="div">
-                <ol style={{ margin: 0, paddingLeft: "1.5rem" }}>
-                  <li>
-                    {t(
-                      "setup.server.error.securityDisabled.step1",
-                      "Set DOCKER_ENABLE_SECURITY=true in your environment",
-                    )}
-                  </li>
-                  <li>
-                    {t(
-                      "setup.server.error.securityDisabled.step2",
-                      "Or set security.enableLogin=true in settings.yml",
-                    )}
-                  </li>
-                  <li>
-                    {t(
-                      "setup.server.error.securityDisabled.step3",
-                      "Restart the server",
-                    )}
-                  </li>
-                </ol>
-              </Text>
-            </Stack>
-          </Alert>
-        )}
 
         {serverUrl && (
           <div className="navigation-link-container">

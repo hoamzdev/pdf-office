@@ -19,9 +19,8 @@ interface AnnotationContextValue {
   >;
   /**
    * Observable copy of the annotation panel's currently armed tool.
-   * Annotate.tsx mirrors its local activeTool state here so the
-   * CommentsSidebar (and other components outside the panel) can react
-   * to "textComment is armed" without coupling to the panel's internals.
+   * Annotate.tsx mirrors its local activeTool state here so components
+   * outside the panel can react without coupling to the panel's internals.
    * Null when no annotation tool is armed (panel not mounted or set to
    * "select").
    */

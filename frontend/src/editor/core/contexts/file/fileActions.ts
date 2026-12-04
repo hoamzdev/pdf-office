@@ -8,13 +8,13 @@ import {
   pdfAccessLifetime,
 } from "@editor/services/pdfAccessService";
 import {
-  StirlingFileStub,
+  HVHFileStub,
   FileContextAction,
   FileContextState,
-  createNewStirlingFileStub,
+  createNewHVHFileStub,
   createFileId,
   createQuickKey,
-  createStirlingFile,
+  createHVHFile,
   ProcessedFileMetadata,
 } from "@editor/types/fileContext";
 import { FileId, ToolOperation } from "@editor/types/file";
@@ -26,11 +26,10 @@ import {
 } from "@editor/services/pendingDamageChecks";
 import { FileLifecycleManager } from "@editor/contexts/file/lifecycle";
 import { buildQuickKeySet } from "@editor/contexts/file/fileSelectors";
-import { StirlingFile } from "@editor/types/fileContext";
+import { HVHFile } from "@editor/types/fileContext";
 import { fileStorage } from "@editor/services/fileStorage";
 import { zipFileService } from "@editor/services/zipFileService";
 import { FileAnalyzer } from "@editor/services/fileAnalyzer";
-import { trackPdfUploaded } from "@editor/services/analytics";
 import {
   reportBulkAddProgress,
   clearBulkAddProgress,
@@ -108,7 +107,7 @@ class SimpleMutex {
 const addFilesMutex = new SimpleMutex();
 const libraryLoads = new Map<
   FileId,
-  { promise: Promise<StirlingFile | undefined>; quickKey?: string }
+  { promise: Promise<HVHFile | undefined>; quickKey?: string }
 >();
 
 /**
@@ -198,23 +197,23 @@ export async function generateProcessedFileMetadata(
 }
 
 /**
- * Create a child StirlingFileStub from a parent stub with proper history management.
+ * Create a child HVHFileStub from a parent stub with proper history management.
  * Used when a tool processes an existing file to create a new version with incremented history.
  *
- * @param parentStub - The parent StirlingFileStub to create a child from
+ * @param parentStub - The parent HVHFileStub to create a child from
  * @param operation - Tool operation information (toolName, timestamp)
  * @param resultingFile - The processed File object
  * @param thumbnail - Optional thumbnail for the child
  * @param processedFileMetadata - Optional fresh metadata for the processed file
- * @returns New child StirlingFileStub with proper version history
+ * @returns New child HVHFileStub with proper version history
  */
 export function createChildStub(
-  parentStub: StirlingFileStub,
+  parentStub: HVHFileStub,
   operation: ToolOperation,
   resultingFile: File,
   thumbnail?: string,
   processedFileMetadata?: ProcessedFileMetadata,
-): StirlingFileStub {
+): HVHFileStub {
   const newFileId = createFileId();
 
   // Build new tool history by appending to parent's history
@@ -310,7 +309,7 @@ interface AddFileOptions {
    *  locked, so no policy can reclassify it or escalate it to the AI. */
   presetClassification?: {
     labels: string[];
-    confidence: StirlingFileStub["classificationConfidence"];
+    confidence: HVHFileStub["classificationConfidence"];
   };
   /**
    * The folder every added file is born into — membership set at creation, atomically
@@ -337,12 +336,12 @@ export async function addFiles(
   dispatch: React.Dispatch<FileContextAction>,
   lifecycleManager: FileLifecycleManager,
   enablePersistence: boolean = false,
-): Promise<StirlingFile[]> {
+): Promise<HVHFile[]> {
   let ownsImportLock = false;
 
   try {
-    const stirlingFileStubs: StirlingFileStub[] = [];
-    const stirlingFiles: StirlingFile[] = [];
+    const hvhFileStubs: HVHFileStub[] = [];
+    const hvhFiles: HVHFile[] = [];
     // Hydration tasks are scheduled per-file to update thumbnails/metadata without blocking add flow
 
     const { files = [], allowDuplicates = false } = options;
@@ -421,7 +420,7 @@ export async function addFiles(
 
     const importedQuickKeys = new Set<string>();
 
-    // Collect hydrations to schedule after dispatch so updateStirlingFileStub finds files in state.
+    // Collect hydrations to schedule after dispatch so updateHVHFileStub finds files in state.
     const pendingHydrations: Array<() => Promise<void>> = [];
     // Per-chunk persistence promises (kicked off as chunks flush, awaited before
     // return). See flushChunk — we stream writes instead of one batch at the end.
@@ -439,25 +438,25 @@ export async function addFiles(
     // auto-run tries to read the file back from storage.
     const flushChunk = (): Array<Promise<unknown>> => {
       const chunkWrites: Array<Promise<unknown>> = [];
-      if (stirlingFileStubs.length > flushedStubs) {
+      if (hvhFileStubs.length > flushedStubs) {
         const from = flushedStubs;
-        const newStubs = stirlingFileStubs.slice(from);
-        flushedStubs = stirlingFileStubs.length;
+        const newStubs = hvhFileStubs.slice(from);
+        flushedStubs = hvhFileStubs.length;
         if (!options.skipWorkspaceDispatch) {
           dispatch({
             type: "ADD_FILES",
-            payload: { stirlingFileStubs: newStubs },
+            payload: { hvhFileStubs: newStubs },
           });
         }
         // Persist each chunk as it flushes, not one batch at the end: the policy
         // auto-run reads files from IndexedDB with no in-memory fallback.
         if (enablePersistence) {
-          const newFiles = stirlingFiles.slice(from);
+          const newFiles = hvhFiles.slice(from);
           for (let i = 0; i < newFiles.length; i++) {
             const sf = newFiles[i];
             const stub = newStubs[i];
             const write = fileStorage
-              .storeStirlingFile(sf, stub)
+              .storeHVHFile(sf, stub)
               .catch((error) => {
                 console.error(
                   "Failed to persist file to storage:",
@@ -474,7 +473,7 @@ export async function addFiles(
         }
       }
       // Hydrations only after their chunk is dispatched, so
-      // updateStirlingFileStub finds the files in state.
+      // updateHVHFileStub finds the files in state.
       while (flushedHydrations < pendingHydrations.length) {
         scheduleMetadataHydration(pendingHydrations[flushedHydrations++]);
       }
@@ -526,7 +525,7 @@ export async function addFiles(
       filesRef.current.set(fileId, file);
 
       // Create new filestub with minimal metadata; hydrate thumbnails/processedFile asynchronously
-      const fileStub = createNewStirlingFileStub(file, fileId);
+      const fileStub = createNewHVHFileStub(file, fileId);
       if (options.derivedFromTool) fileStub.derivedFromTool = true;
       if (options.presetClassification) {
         // Set together: a stub that is labelled but not yet locked is exactly the window
@@ -537,7 +536,7 @@ export async function addFiles(
         fileStub.classificationLocked = true;
       }
       if (options.folderId) {
-        fileStub.folderId = options.folderId as StirlingFileStub["folderId"];
+        fileStub.folderId = options.folderId as HVHFileStub["folderId"];
       }
 
       if (isPdf) {
@@ -559,11 +558,11 @@ export async function addFiles(
       if (!allowDuplicates) {
         importedQuickKeys.add(quickKey);
       }
-      stirlingFileStubs.push(fileStub);
+      hvhFileStubs.push(fileStub);
 
-      // Create StirlingFile directly
-      const stirlingFile = createStirlingFile(file, fileId);
-      stirlingFiles.push(stirlingFile);
+      // Create HVHFile directly
+      const hvhFile = createHVHFile(file, fileId);
+      hvhFiles.push(hvhFile);
 
       // Capture per-file hydration task — scheduled after batch dispatch below
       const hydrate = async () => {
@@ -600,7 +599,7 @@ export async function addFiles(
           }
         }
 
-        const updates: Partial<StirlingFileStub> = {};
+        const updates: Partial<HVHFileStub> = {};
         const primaryThumbnail =
           thumbnail ||
           processedFileMetadata?.thumbnailUrl ||
@@ -618,7 +617,7 @@ export async function addFiles(
         }
 
         if (Object.keys(updates).length > 0) {
-          lifecycleManager.updateStirlingFileStub(fileId, updates, stateRef);
+          lifecycleManager.updateHVHFileStub(fileId, updates, stateRef);
         }
 
         // Persist the thumbnail to IndexedDB so it's available in future sessions.
@@ -643,7 +642,7 @@ export async function addFiles(
       const chunkWrites = flushChunk();
       addFilesMutex.unlock();
       ownsImportLock = false;
-      if (stirlingFileStubs.length % DISPATCH_CHUNK === 0) {
+      if (hvhFileStubs.length % DISPATCH_CHUNK === 0) {
         // Yield a MACROTASK so React commits this chunk and runs its effects
         // (incl. the policy-enforcement dispatch) before the next chunk scans.
         // The per-file awaits above are only microtasks, which don't give React
@@ -661,11 +660,7 @@ export async function addFiles(
       await Promise.all(persistPromises);
     }
 
-    if (!options.skipUploadTracking && stirlingFiles.length > 0) {
-      trackPdfUploaded(stirlingFiles);
-    }
-
-    return stirlingFiles;
+    return hvhFiles;
   } finally {
     clearBulkAddProgress();
     // Always release mutex even if error occurs
@@ -675,12 +670,12 @@ export async function addFiles(
 
 /**
  * Consume files helper - replace unpinned input files with output files
- * Now accepts pre-created StirlingFiles and StirlingFileStubs to preserve all metadata
+ * Now accepts pre-created HVHFiles and HVHFileStubs to preserve all metadata
  */
 export async function consumeFiles(
   inputFileIds: FileId[],
-  outputStirlingFiles: StirlingFile[],
-  outputStirlingFileStubs: StirlingFileStub[],
+  outputHVHFiles: HVHFile[],
+  outputHVHFileStubs: HVHFileStub[],
   filesRef: React.MutableRefObject<Map<FileId, File>>,
   dispatch: React.Dispatch<FileContextAction>,
   // Silent: replace the input in place (same grid slot) without auto-selecting
@@ -690,32 +685,32 @@ export async function consumeFiles(
 ): Promise<FileId[]> {
   if (DEBUG)
     console.log(
-      `📄 consumeFiles: Processing ${inputFileIds.length} input files, ${outputStirlingFiles.length} output files with pre-created stubs`,
+      `📄 consumeFiles: Processing ${inputFileIds.length} input files, ${outputHVHFiles.length} output files with pre-created stubs`,
     );
 
   // Validate that we have matching files and stubs
-  if (outputStirlingFiles.length !== outputStirlingFileStubs.length) {
+  if (outputHVHFiles.length !== outputHVHFileStubs.length) {
     throw new Error(
-      `Mismatch between output files (${outputStirlingFiles.length}) and stubs (${outputStirlingFileStubs.length})`,
+      `Mismatch between output files (${outputHVHFiles.length}) and stubs (${outputHVHFileStubs.length})`,
     );
   }
 
-  // Store StirlingFiles in filesRef using their existing IDs (no ID generation needed)
-  for (let i = 0; i < outputStirlingFiles.length; i++) {
-    const stirlingFile = outputStirlingFiles[i];
-    const stub = outputStirlingFileStubs[i];
+  // Store HVHFiles in filesRef using their existing IDs (no ID generation needed)
+  for (let i = 0; i < outputHVHFiles.length; i++) {
+    const hvhFile = outputHVHFiles[i];
+    const stub = outputHVHFileStubs[i];
 
-    if (stirlingFile.fileId !== stub.id) {
+    if (hvhFile.fileId !== stub.id) {
       console.warn(
-        `📄 consumeFiles: ID mismatch between StirlingFile (${stirlingFile.fileId}) and stub (${stub.id})`,
+        `📄 consumeFiles: ID mismatch between HVHFile (${hvhFile.fileId}) and stub (${stub.id})`,
       );
     }
 
-    filesRef.current.set(stirlingFile.fileId, stirlingFile);
+    filesRef.current.set(hvhFile.fileId, hvhFile);
 
     if (DEBUG)
       console.log(
-        `📄 consumeFiles: Stored StirlingFile ${stirlingFile.name} with ID ${stirlingFile.fileId}`,
+        `📄 consumeFiles: Stored HVHFile ${hvhFile.name} with ID ${hvhFile.fileId}`,
       );
   }
 
@@ -723,8 +718,8 @@ export async function consumeFiles(
   // storage helper, so a policy run recovered after a reload versions the file identically.
   await fileStorage.persistVersionedOutputs(
     inputFileIds,
-    outputStirlingFiles,
-    outputStirlingFileStubs,
+    outputHVHFiles,
+    outputHVHFileStubs,
   );
 
   // Dispatch the consume action with pre-created stubs (no processing needed)
@@ -732,17 +727,17 @@ export async function consumeFiles(
     type: "CONSUME_FILES",
     payload: {
       inputFileIds,
-      outputStirlingFileStubs: outputStirlingFileStubs,
+      outputHVHFileStubs: outputHVHFileStubs,
       silent: options?.silent ?? false,
     },
   });
 
   if (DEBUG)
     console.log(
-      `📄 consumeFiles: Successfully consumed files - removed ${inputFileIds.length} inputs, added ${outputStirlingFileStubs.length} outputs`,
+      `📄 consumeFiles: Successfully consumed files - removed ${inputFileIds.length} inputs, added ${outputHVHFileStubs.length} outputs`,
     );
   // Return the output file IDs for undo tracking
-  return outputStirlingFileStubs.map((stub) => stub.id);
+  return outputHVHFileStubs.map((stub) => stub.id);
 }
 
 /**
@@ -751,7 +746,7 @@ export async function consumeFiles(
  */
 export async function undoConsumeFiles(
   inputFiles: File[],
-  inputStirlingFileStubs: StirlingFileStub[],
+  inputHVHFileStubs: HVHFileStub[],
   outputFileIds: FileId[],
   filesRef: React.MutableRefObject<Map<FileId, File>>,
   dispatch: React.Dispatch<FileContextAction>,
@@ -760,20 +755,20 @@ export async function undoConsumeFiles(
       file: File,
       fileId: FileId,
       existingThumbnail?: string,
-    ) => Promise<StirlingFileStub>;
+    ) => Promise<HVHFileStub>;
     deleteFile: (fileId: FileId) => Promise<void>;
     bumpRevision?: () => void;
   } | null,
 ): Promise<void> {
   if (DEBUG)
     console.log(
-      `📄 undoConsumeFiles: Restoring ${inputStirlingFileStubs.length} input files, removing ${outputFileIds.length} output files`,
+      `📄 undoConsumeFiles: Restoring ${inputHVHFileStubs.length} input files, removing ${outputFileIds.length} output files`,
     );
 
   // Validate inputs
-  if (inputFiles.length !== inputStirlingFileStubs.length) {
+  if (inputFiles.length !== inputHVHFileStubs.length) {
     throw new Error(
-      `Mismatch between input files (${inputFiles.length}) and records (${inputStirlingFileStubs.length})`,
+      `Mismatch between input files (${inputFiles.length}) and records (${inputHVHFileStubs.length})`,
     );
   }
 
@@ -784,14 +779,14 @@ export async function undoConsumeFiles(
     // Sync filesRef before dispatch — prevents bumpRevision re-renders from seeing stale output IDs with no File objects.
     outputFileIds.forEach((id) => filesRef.current.delete(id));
     inputFiles.forEach((file, index) => {
-      const record = inputStirlingFileStubs[index];
+      const record = inputHVHFileStubs[index];
       if (file && record && file.size > 0) {
         filesRef.current.set(record.id, file);
       }
     });
 
     // Mark restored files dirty if they have a local path (they now differ from disk).
-    const stubsWithDirtyMarked = inputStirlingFileStubs.map((stub) =>
+    const stubsWithDirtyMarked = inputHVHFileStubs.map((stub) =>
       stub.localFilePath ? { ...stub, isDirty: true } : stub,
     );
 
@@ -799,7 +794,7 @@ export async function undoConsumeFiles(
     dispatch({
       type: "UNDO_CONSUME_FILES",
       payload: {
-        inputStirlingFileStubs: stubsWithDirtyMarked,
+        inputHVHFileStubs: stubsWithDirtyMarked,
         outputFileIds,
       },
     });
@@ -841,7 +836,7 @@ export async function undoConsumeFiles(
 
     if (DEBUG)
       console.log(
-        `📄 undoConsumeFiles: Successfully undone consume operation - restored ${inputStirlingFileStubs.length} inputs, removed ${outputFileIds.length} outputs`,
+        `📄 undoConsumeFiles: Successfully undone consume operation - restored ${inputHVHFileStubs.length} inputs, removed ${outputFileIds.length} outputs`,
       );
   } catch (error) {
     // Rollback filesRef to previous state
@@ -866,20 +861,20 @@ export async function undoConsumeFiles(
  *  Queued, because parsing several PDFs at once is what the limit bounds. */
 export function hydrateMetadataFor(
   fileId: FileId,
-  stirlingFile: StirlingFile,
+  hvhFile: HVHFile,
   stateRef: React.MutableRefObject<FileContextState>,
   lifecycleManager: FileLifecycleManager,
 ): void {
-  if (!stirlingFile.type.startsWith("application/pdf")) return;
-  const lifetime = pdfAccessLifetime(stirlingFile);
+  if (!hvhFile.type.startsWith("application/pdf")) return;
+  const lifetime = pdfAccessLifetime(hvhFile);
   const hydrate = async () => {
     if (lifetime.aborted) return;
     const processedFileMetadata =
-      await generateProcessedFileMetadata(stirlingFile);
+      await generateProcessedFileMetadata(hvhFile);
     if (!processedFileMetadata || lifetime.aborted) return;
 
     const currentStub = stateRef.current.files.byId[fileId];
-    const updates: Partial<StirlingFileStub> = {
+    const updates: Partial<HVHFileStub> = {
       processedFile: {
         ...currentStub?.processedFile,
         ...processedFileMetadata,
@@ -894,9 +889,9 @@ export function hydrateMetadataFor(
       }
     }
 
-    lifecycleManager.updateStirlingFileStub(fileId, updates, stateRef);
+    lifecycleManager.updateHVHFileStub(fileId, updates, stateRef);
   };
-  scheduleMetadataHydration(trackDamageCheck(fileId, stirlingFile, hydrate));
+  scheduleMetadataHydration(trackDamageCheck(fileId, hvhFile, hydrate));
 }
 
 /**
@@ -925,16 +920,16 @@ function reconcilePort(
     getStub: (fileId) => stateRef.current.files.byId[fileId],
     listStubs: () => Object.values(stateRef.current.files.byId),
     putFile: (fileId, file) =>
-      filesRef.current.set(fileId, createStirlingFile(file, fileId)),
+      filesRef.current.set(fileId, createHVHFile(file, fileId)),
     updateStub: (fileId, updates) =>
-      lifecycleManager.updateStirlingFileStub(fileId, updates, stateRef),
+      lifecycleManager.updateHVHFileStub(fileId, updates, stateRef),
     dropFile: (fileId) => lifecycleManager.removeFiles([fileId], stateRef),
     reprocessFile: (fileId) => {
       const file = filesRef.current.get(fileId);
       if (file) {
         hydrateMetadataFor(
           fileId,
-          createStirlingFile(file, fileId),
+          createHVHFile(file, fileId),
           stateRef,
           lifecycleManager,
         );
@@ -957,35 +952,35 @@ export async function reconcileOpenFilesAt(
 }
 
 /**
- * Add files using existing StirlingFileStubs from storage - preserves all metadata
+ * Add files using existing HVHFileStubs from storage - preserves all metadata
  * Use this when loading files that already exist in storage (FileManager, etc.)
- * StirlingFileStubs come with proper thumbnails, history, processing state
+ * HVHFileStubs come with proper thumbnails, history, processing state
  */
-export async function addStirlingFileStubs(
-  stirlingFileStubs: StirlingFileStub[],
+export async function addHVHFileStubs(
+  hvhFileStubs: HVHFileStub[],
   options: { insertAfterPageId?: string; selectFiles?: boolean } = {},
   stateRef: React.MutableRefObject<FileContextState>,
   filesRef: React.MutableRefObject<Map<FileId, File>>,
   dispatch: React.Dispatch<FileContextAction>,
   lifecycleManager: FileLifecycleManager,
-): Promise<StirlingFile[]> {
+): Promise<HVHFile[]> {
   await addFilesMutex.lock();
   let ownsImportLock = true;
 
   try {
     // Show loading indicator while preparing files from storage
-    if (stirlingFileStubs.length > 0) {
+    if (hvhFileStubs.length > 0) {
       dispatch({
         type: "SET_PROCESSING",
         payload: { isProcessing: true, progress: 0 },
       });
     }
 
-    const loads: Promise<StirlingFile | undefined>[] = [];
+    const loads: Promise<HVHFile | undefined>[] = [];
     let firstFileDispatched = false;
 
     // Process and dispatch files one by one for progressive UI updates
-    for (const stub of stirlingFileStubs) {
+    for (const stub of hvhFileStubs) {
       const pendingLoad = libraryLoads.get(stub.id);
       if (pendingLoad) {
         loads.push(pendingLoad.promise);
@@ -997,10 +992,10 @@ export async function addStirlingFileStubs(
       if (stateRef.current.files.byId[stub.id]) {
         const existing = filesRef.current.get(stub.id);
         if (existing)
-          loads.push(Promise.resolve(createStirlingFile(existing, stub.id)));
+          loads.push(Promise.resolve(createHVHFile(existing, stub.id)));
         if (DEBUG)
           console.log(
-            `📄 Skipping already-loaded StirlingFileStub: ${stub.name}`,
+            `📄 Skipping already-loaded HVHFileStub: ${stub.name}`,
           );
         continue;
       }
@@ -1025,8 +1020,8 @@ export async function addStirlingFileStubs(
       // Load File object and hydrate metadata in background (non-blocking)
       const fileId = stub.id;
 
-      const scheduleMetadataFor = (stirlingFile: StirlingFile): void =>
-        hydrateMetadataFor(fileId, stirlingFile, stateRef, lifecycleManager);
+      const scheduleMetadataFor = (hvhFile: HVHFile): void =>
+        hydrateMetadataFor(fileId, hvhFile, stateRef, lifecycleManager);
 
       // Load and publish the File, ahead of any parsing. NOT queued: whether a
       // file opens at all must not wait on other files' parses.
@@ -1051,12 +1046,12 @@ export async function addStirlingFileStubs(
           return;
         }
         // Bytes the reconciler holds win over the stored copy.
-        const stirlingFile = await (
+        const hvhFile = await (
           decision.file
-            ? Promise.resolve(createStirlingFile(decision.file, fileId))
-            : fileStorage.getStirlingFile(fileId)
+            ? Promise.resolve(createHVHFile(decision.file, fileId))
+            : fileStorage.getHVHFile(fileId)
         ).finally(() => clearTimeout(stall));
-        if (!stirlingFile) {
+        if (!hvhFile) {
           // A row with no bytes renders empty and its clicks look dead, so take it
           // back out. Storage keeps the record; fileStorage has said why.
           console.error(
@@ -1066,30 +1061,30 @@ export async function addStirlingFileStubs(
           return;
         }
 
-        filesRef.current.set(fileId, stirlingFile);
-        bindPdfAccess(stirlingFile, fileId);
+        filesRef.current.set(fileId, hvhFile);
+        bindPdfAccess(hvhFile, fileId);
         Object.assign(record, decision.updates);
         if (
-          (stirlingFile.type === "application/pdf" ||
-            /\.pdf$/i.test(stirlingFile.name)) &&
+          (hvhFile.type === "application/pdf" ||
+            /\.pdf$/i.test(hvhFile.name)) &&
           (decision.contentReplaced ||
             record.processedFile?.isEncrypted === undefined)
         ) {
           record.processedFile = {
             pages: [],
-            isEncrypted: await FileAnalyzer.isPDFEncrypted(stirlingFile),
+            isEncrypted: await FileAnalyzer.isPDFEncrypted(hvhFile),
           };
         }
-        if (filesRef.current.get(fileId) !== stirlingFile) return;
-        bindPdfAccess(stirlingFile, fileId);
+        if (filesRef.current.get(fileId) !== hvhFile) return;
+        bindPdfAccess(hvhFile, fileId);
         dispatch({
           type: "ADD_FILES",
-          payload: { stirlingFileStubs: [record] },
+          payload: { hvhFileStubs: [record] },
         });
 
         // Admission can defer the state record; source-link persistence still belongs to these loaded bytes.
         if (decision.updates && Object.keys(decision.updates).length > 0)
-          lifecycleManager.updateStirlingFileStub(fileId, decision.updates);
+          lifecycleManager.updateHVHFileStub(fileId, decision.updates);
 
         decision.afterPublish?.();
 
@@ -1102,11 +1097,11 @@ export async function addStirlingFileStubs(
           stub.processedFile.totalPages !== stub.processedFile.pages.length;
         if (
           needsProcessing &&
-          (!record.processedFile?.isEncrypted || getPdfAccess(stirlingFile))
+          (!record.processedFile?.isEncrypted || getPdfAccess(hvhFile))
         ) {
-          scheduleMetadataFor(stirlingFile);
+          scheduleMetadataFor(hvhFile);
         }
-        return stirlingFile;
+        return hvhFile;
       })()
         .catch((error) => {
           console.error(`[Hydration] Failed to load ${fileId}:`, error);
@@ -1124,7 +1119,7 @@ export async function addStirlingFileStubs(
     ownsImportLock = false;
     const loadedFiles = await Promise.all(loads);
     return loadedFiles.filter(
-      (file): file is StirlingFile => file !== undefined,
+      (file): file is HVHFile => file !== undefined,
     );
   } finally {
     if (ownsImportLock) addFilesMutex.unlock();
@@ -1153,9 +1148,9 @@ export const createFileActions = (
   clearFileError: (fileId: FileId) =>
     dispatch({ type: "CLEAR_FILE_ERROR", payload: { fileId } }),
   clearAllFileErrors: () => dispatch({ type: "CLEAR_ALL_FILE_ERRORS" }),
-  updateStirlingFileStub: (
+  updateHVHFileStub: (
     fileId: FileId,
-    updates: Partial<StirlingFileStub>,
+    updates: Partial<HVHFileStub>,
   ) =>
     dispatch({ type: "UPDATE_FILE_RECORD", payload: { id: fileId, updates } }),
 });

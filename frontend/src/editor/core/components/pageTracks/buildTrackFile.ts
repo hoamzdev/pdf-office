@@ -1,4 +1,4 @@
-import { StirlingFileStub } from "@editor/types/fileContext";
+import { HVHFileStub } from "@editor/types/fileContext";
 import { FileId } from "@editor/types/file";
 import { PDFDocument, PDFPage } from "@editor/types/pageEditor";
 import { pdfExportService } from "@editor/services/pdfExportService";
@@ -7,7 +7,7 @@ import {
   prepareUnlockedFile,
   protectUnlockedResults,
 } from "@editor/services/pdfSessionUnlock";
-import { createStirlingFile } from "@editor/types/fileContext";
+import { createHVHFile } from "@editor/types/fileContext";
 import {
   asPdfSource,
   toPdfName,
@@ -21,7 +21,7 @@ import {
 } from "@editor/components/pageTracks/types";
 
 export interface TrackFileLookup {
-  getStub: (id: FileId) => StirlingFileStub | undefined;
+  getStub: (id: FileId) => HVHFileStub | undefined;
   getFile: (id: FileId) => File | undefined;
   /** The initiating view owns cancellation; document closure also cancels inspection. */
   signal?: AbortSignal;
@@ -30,7 +30,7 @@ export interface TrackFileLookup {
 export interface BuiltTrackFile {
   file: File;
   /** The file the output descends from: the track's own, or a split's source. */
-  parentStub: StirlingFileStub;
+  parentStub: HVHFileStub;
 }
 
 /** Shape the export service expects: pages tagged with their source page. */
@@ -102,7 +102,7 @@ export async function buildTrackFile(
       id,
       await asPdfSource(
         await prepareUnlockedFile(
-          createStirlingFile(file, id as FileId),
+          createHVHFile(file, id as FileId),
           "/api/v1/general/rearrange-pages",
           lookup.signal,
         ),

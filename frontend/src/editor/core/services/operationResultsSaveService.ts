@@ -1,4 +1,4 @@
-import type { FileId, StirlingFileStub } from "@editor/types/fileContext";
+import type { FileId, HVHFileStub } from "@editor/types/fileContext";
 import {
   downloadFromUrl,
   DownloadResult,
@@ -10,7 +10,7 @@ export interface OperationSaveContext {
   downloadLocalPath?: string | null;
   outputFileIds?: string[] | null;
   getFile: (fileId: FileId) => File | undefined;
-  getStub: (fileId: FileId) => StirlingFileStub | undefined;
+  getStub: (fileId: FileId) => HVHFileStub | undefined;
   markSaved: (fileId: FileId, savedPath?: string) => void;
 }
 

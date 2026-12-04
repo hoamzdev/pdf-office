@@ -1,10 +1,10 @@
-import { StirlingFileStub } from "@editor/types/fileContext";
+import { HVHFileStub } from "@editor/types/fileContext";
 
 export interface OpenInNewWindowApi {
   /** Whether this file can be opened in a separate window. */
-  canOpenInNewWindow: (file: StirlingFileStub) => boolean;
+  canOpenInNewWindow: (file: HVHFileStub) => boolean;
   /** Open the file in a separate window. */
-  openInNewWindow: (file: StirlingFileStub) => void;
+  openInNewWindow: (file: HVHFileStub) => void;
 }
 
 /**

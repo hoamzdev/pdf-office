@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import { useState } from "react";
 import { Menu, Tooltip } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 import { useFilesModalContext } from "@editor/contexts/FilesModalContext";
@@ -9,7 +9,6 @@ import { useProcessingFolderCreation } from "@editor/hooks/useProcessingFolderCr
 import { usePoliciesEnabled } from "@editor/components/policies/usePoliciesEnabled";
 import { useIsWorkbenchFileDragOver } from "@editor/components/layout/useWorkbenchFileDrop";
 import MobileUploadModal from "@editor/components/shared/MobileUploadModal";
-import { openFilesFromDisk } from "@editor/services/openFilesFromDisk";
 import { ActionIcon } from "@editor/ui/ActionIcon";
 import { Button } from "@editor/ui/Button";
 import { Icon } from "@editor/ui/Icon";
@@ -36,26 +35,12 @@ const AddFileCard = ({ onFilesSelected }: AddFileCardProps) => {
   const folderCreation = useProcessingFolderCreation();
   const signedIn = usePoliciesEnabled();
   const isFileDragOver = useIsWorkbenchFileDragOver();
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [mobileUploadOpen, setMobileUploadOpen] = useState(false);
+  const showMobileUpload = Boolean(config?.enableMobileScanner) && !isPhone;
   const moreOptionsLabel = t(
     "fileEditor.addCard.moreOptions",
     "More upload options",
   );
-
-  const openComputerFiles = async () => {
-    const files = await openFilesFromDisk({
-      multiple: true,
-      onFallbackOpen: () => fileInputRef.current?.click(),
-    });
-    if (files.length > 0) onFilesSelected(files);
-  };
-
-  const handleFallbackSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(event.target.files ?? []);
-    if (files.length > 0) onFilesSelected(files);
-    event.target.value = "";
-  };
 
   return (
     <div className={styles.cell}>
@@ -64,40 +49,34 @@ const AddFileCard = ({ onFilesSelected }: AddFileCardProps) => {
         data-testid="add-file-card"
         data-drag-over={isFileDragOver || undefined}
       >
-        <div className={styles.more}>
-          <Menu position="bottom-end" withinPortal>
-            {/* Tooltip outside the target: inside it, Mantine forwards the
-                menu's aria-expanded/haspopup onto the tooltip element. */}
-            <Tooltip label={moreOptionsLabel} withArrow>
-              <Menu.Target>
-                <ActionIcon
-                  variant="tertiary"
-                  accent="neutral"
-                  size="sm"
-                  aria-label={moreOptionsLabel}
-                >
-                  <Icon name="ellipsis" size="1.1rem" />
-                </ActionIcon>
-              </Menu.Target>
-            </Tooltip>
-            <Menu.Dropdown>
-              <Menu.Item
-                leftSection={<Icon name="upload" size="1rem" />}
-                onClick={() => void openComputerFiles()}
-              >
-                {t("fileEditor.addCard.fromComputer", "Upload from computer")}
-              </Menu.Item>
-              {config?.enableMobileScanner && !isPhone && (
+        {showMobileUpload && (
+          <div className={styles.more}>
+            <Menu position="bottom-end" withinPortal>
+              {/* Tooltip outside the target: inside it, Mantine forwards the
+                  menu's aria-expanded/haspopup onto the tooltip element. */}
+              <Tooltip label={moreOptionsLabel} withArrow>
+                <Menu.Target>
+                  <ActionIcon
+                    variant="tertiary"
+                    accent="neutral"
+                    size="sm"
+                    aria-label={moreOptionsLabel}
+                  >
+                    <Icon name="ellipsis" size="1.1rem" />
+                  </ActionIcon>
+                </Menu.Target>
+              </Tooltip>
+              <Menu.Dropdown>
                 <Menu.Item
                   leftSection={<Icon name="qr-code" size="1rem" />}
                   onClick={() => setMobileUploadOpen(true)}
                 >
                   {terminology.mobileUpload}
                 </Menu.Item>
-              )}
-            </Menu.Dropdown>
-          </Menu>
-        </div>
+              </Menu.Dropdown>
+            </Menu>
+          </div>
+        )}
 
         <Logo variant="iconOnly" iconHeight="2.75rem" />
 
@@ -143,13 +122,6 @@ const AddFileCard = ({ onFilesSelected }: AddFileCardProps) => {
         </div>
       </div>
 
-      <input
-        ref={fileInputRef}
-        type="file"
-        multiple
-        onChange={handleFallbackSelect}
-        style={{ display: "none" }}
-      />
       <MobileUploadModal
         opened={mobileUploadOpen}
         onClose={() => setMobileUploadOpen(false)}

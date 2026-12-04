@@ -70,7 +70,8 @@ public class SecurityConfig {
                                 "/api/v1/info/status", "/api/v1/auth/csrf", "/api/v1/config/app-config",
                                 "/api/v1/proprietary/ui-data/login", "/api/v1/ui-data/footer-info", "/fonts/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/login", "/api/v1/auth/register",
-                                "/api/v1/auth/refresh", "/api/v1/auth/logout").permitAll()
+                                "/api/v1/auth/refresh", "/api/v1/auth/logout",
+                                "/api/v1/auth/oauth2/exchange").permitAll()
                         .requestMatchers("/v3/api-docs", "/v3/api-docs/**", "/v3/api-docs.yaml",
                                 "/swagger-ui.html", "/swagger-ui/**").permitAll()
                         .anyRequest().authenticated())

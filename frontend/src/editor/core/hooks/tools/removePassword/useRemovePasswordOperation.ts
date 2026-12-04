@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import type { StirlingFile } from "@editor/types/fileContext";
+import type { HVHFile } from "@editor/types/fileContext";
 import { getPdfAccess } from "@editor/services/pdfAccessService";
 import {
   useToolOperation,
@@ -65,7 +65,7 @@ export const useRemovePasswordOperation = () => {
     ...operation,
     executeOperation: (
       params: RemovePasswordParameters,
-      files: StirlingFile[],
+      files: HVHFile[],
     ) =>
       operation.executeOperation(
         params,

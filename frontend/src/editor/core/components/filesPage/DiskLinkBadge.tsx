@@ -2,14 +2,14 @@ import { useTranslation } from "react-i18next";
 import { Icon } from "@editor/ui/Icon";
 import { Tooltip } from "@mantine/core";
 
-import { StirlingFileStub } from "@editor/types/fileContext";
+import { HVHFileStub } from "@editor/types/fileContext";
 import { diskLinkState } from "@editor/services/diskLinkState";
 import { PrivateContent } from "@editor/components/shared/PrivateContent";
 
 /** Keeps a lost or diverged disk link on screen, where only a transient toast said so.
  *  Silent when healthy or never from disk, so it always means trouble. */
 interface DiskLinkBadgeProps {
-  file: StirlingFileStub;
+  file: HVHFileStub;
   /** Icon-only, for dense rows. */
   compact?: boolean;
 }

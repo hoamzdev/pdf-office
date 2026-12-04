@@ -1,11 +1,15 @@
 package com.hoamzdev.pdf_tools;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.testcontainers.containers.MySQLContainer;
@@ -14,6 +18,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -64,11 +69,21 @@ class PdfToolsApplicationTests {
     }
 
     @Test
-    void healthIsPublicAndPdfEndpointsRequireAuthentication() throws Exception {
+    void healthAndViewerBootstrapEndpointsArePublicWhilePdfEndpointsRequireAuthentication() throws Exception {
         mvc.perform(get("/actuator/health")).andExpect(status().isOk());
+        mvc.perform(get("/api/v1/config/app-config")).andExpect(status().isOk());
         mvc.perform(get("/api/v1/general/merge-pdfs"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(header().doesNotExist("Set-Cookie"));
+
+        byte[] projectPdf = Files.readAllBytes(Path.of("DINH_HUONG_KIEN_TRUC_PROJECT.pdf"));
+        var file = new MockMultipartFile("fileInput", "arch.pdf", "application/pdf", projectPdf);
+        mvc.perform(multipart("/api/v1/misc/list-attachments").file(file))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(multipart("/api/v1/convert/pdf/text").file(file))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(multipart("/api/v1/general/rotate-pdf").file(file).param("angle", "90"))
+                .andExpect(status().isUnauthorized());
     }
 
     @Test

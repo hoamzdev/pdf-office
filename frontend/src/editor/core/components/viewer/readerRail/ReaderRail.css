@@ -87,7 +87,7 @@
 }
 
 /* Controls that bring the workbench bar's compact styling with them (the search
-   popover, read-aloud) revert to the rail's own button look here: the bar's muted
+   popover) revert to the rail's own button look here: the bar's muted
    rest color and hover-to-bright read as faded beside the rail's other buttons,
    and its 24px clamp shrinks the hit target. */
 .reader-rail .workbench-bar-action-icon,

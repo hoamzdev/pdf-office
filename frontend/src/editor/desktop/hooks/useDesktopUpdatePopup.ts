@@ -7,7 +7,7 @@ import {
   type CanInstallResult,
 } from "@editor/services/desktopUpdateService";
 
-const SNOOZE_KEY = "stirling-pdf-updater:snoozedUntil";
+const SNOOZE_KEY = "hvh-pdf-updater:snoozedUntil";
 const STARTUP_DELAY_MS = 15_000;
 /**
  * When the headless auto-update path fails (bad signature, corrupt download,
@@ -19,7 +19,7 @@ const STARTUP_DELAY_MS = 15_000;
  * open Settings → Software Updates and click Install Now manually, which
  * clears the backoff on success.
  */
-const AUTO_FAILURE_KEY = "stirling-pdf-updater:autoFailedAt";
+const AUTO_FAILURE_KEY = "hvh-pdf-updater:autoFailedAt";
 const AUTO_FAILURE_BACKOFF_MS = 6 * 60 * 60 * 1000;
 
 /**

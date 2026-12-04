@@ -12,7 +12,6 @@ import {
 import { tauriBackendService } from "@editor/services/tauriBackendService";
 import { endpointAvailabilityService } from "@editor/services/endpointAvailabilityService";
 import { selfHostedServerMonitor } from "@editor/services/selfHostedServerMonitor";
-import { STIRLING_SAAS_BACKEND_API_URL } from "@editor/constants/connection";
 import {
   CONVERSION_ENDPOINTS,
   ENDPOINT_NAMES,
@@ -22,7 +21,7 @@ export type ExecutionTarget = "local" | "remote";
 
 /** Where a standalone tool runs in `mode`, before any per-endpoint capability fallback. */
 export function executionTargetFor(mode: ConnectionMode): ExecutionTarget {
-  return mode === "saas" || mode === "local" ? "local" : "remote";
+  return mode === "local" ? "local" : "remote";
 }
 
 export class OperationRouter {
@@ -53,14 +52,11 @@ export class OperationRouter {
       throw new Error(
         i18n.t(
           "localMode.automationUnavailable",
-          "Sign in to HVH PDF Cloud or a self-hosted server to use processing folders and pipelines.",
+          "Sign in to a self-hosted server to use processing folders and pipelines.",
         ),
       );
     }
-    const url =
-      mode === "saas"
-        ? STIRLING_SAAS_BACKEND_API_URL
-        : (await connectionModeService.getServerConfig())?.url;
+    const url = (await connectionModeService.getServerConfig())?.url;
     if (!url) throw new Error("Server configuration not found");
     return url.replace(/\/$/, "");
   }
@@ -69,39 +65,6 @@ export class OperationRouter {
    *  getBaseUrl resolves those via getConnectedServerBaseUrl before this is consulted. */
   async getExecutionTarget(): Promise<ExecutionTarget> {
     return executionTargetFor(await connectionModeService.getCurrentMode());
-  }
-
-  /**
-   * Cloud-only endpoints: features the local bundled backend does NOT serve, so
-   * in SaaS mode they must ALWAYS hit the SaaS cloud backend (never local).
-   * These are not tool (PDF-processing) endpoints — they're account/billing/
-   * automation platform features — so they bypass the local-first tool routing.
-   * @param endpoint - The endpoint path to check
-   * @returns true if endpoint must route to the SaaS backend
-   */
-  private isSaaSBackendEndpoint(endpoint?: string): boolean {
-    if (!endpoint) return false;
-
-    const saasBackendPatterns = [
-      /^\/api\/v1\/team\//, // Team management
-      /^\/api\/v1\/auth\//, // Supabase auth (SaaS mode)
-      /^\/api\/v1\/payg\//, // PAYG wallet / spend-cap / billing
-      /^\/api\/v1\/policies(?:\/|$)/, // Policy runs — must bill via the cloud
-      /^\/api\/v1\/automation(?:[/?]|$)/, // Automate / classification meter - must bill via the cloud
-      /^\/api\/v1\/ai\//, // AI engine (orchestrate, etc.) — runs in the cloud
-      // The roster follows the signed-in org. Listed path by path: their
-      // prefixes also carry this instance's settings and licence, which stay local.
-      /^\/api\/v1\/proprietary\/ui-data\/admin-settings(?:\/|$)/,
-      /^\/api\/v1\/proprietary\/ui-data\/teams(?:\/|$)/,
-      /^\/api\/v1\/user\/admin\//,
-      /^\/api\/v1\/admin\/access\/grants(?:\/|$)/,
-      /^\/api\/v1\/processing-folders(?:[/?]|$)/, // Processing folders — proprietary controller
-      /^\/api\/v1\/storage(?:[/?]|$)/, // Server folders and their processed outputs
-      /^\/api\/v1\/notifications(?:[/?]|$)/, // Failure notifications — proprietary controller
-      // Add more cloud-only feature prefixes here as they land.
-    ];
-
-    return saasBackendPatterns.some((pattern) => pattern.test(endpoint));
   }
 
   /**
@@ -188,24 +151,22 @@ export class OperationRouter {
     if (await isLocalProcessingOnly()) {
       if (operation && requiresOffDeviceProcessing(operation))
         throw documentPrivacyError();
-      if (!operation || !this.isSaaSBackendEndpoint(operation)) {
-        const localUrl = tauriBackendService.getBackendUrl();
-        if (!localUrl)
-          throw new Error(
-            "Backend URL not available - backend may still be starting",
-          );
-        if (
-          operation &&
-          this.isToolEndpoint(operation) &&
-          !(await endpointAvailabilityService.isEndpointSupportedLocally(
-            this.capabilityKey(operation, endpointName),
-            localUrl,
-          ))
-        ) {
-          throw documentPrivacyError();
-        }
-        return localUrl.replace(/\/$/, "");
+      const localUrl = tauriBackendService.getBackendUrl();
+      if (!localUrl)
+        throw new Error(
+          "Backend URL not available - backend may still be starting",
+        );
+      if (
+        operation &&
+        this.isToolEndpoint(operation) &&
+        !(await endpointAvailabilityService.isEndpointSupportedLocally(
+          this.capabilityKey(operation, endpointName),
+          localUrl,
+        ))
+      ) {
+        throw documentPrivacyError();
       }
+      return localUrl.replace(/\/$/, "");
     }
     if (this.isServerAutomationEndpoint(operation)) {
       return this.getConnectedServerBaseUrl();
@@ -233,7 +194,7 @@ export class OperationRouter {
             throw new Error(
               i18n.t(
                 "localMode.toolUnavailable",
-                "This tool requires an account. Sign in to HVH PDF Cloud or connect to a self-hosted server to use it.",
+                "This tool requires a self-hosted server connection.",
               ),
             );
           }
@@ -246,84 +207,6 @@ export class OperationRouter {
         );
       }
       return backendUrl.replace(/\/$/, "");
-    }
-
-    // Always route team endpoints to SaaS backend (existing logic)
-    if (mode === "saas" && this.isSaaSBackendEndpoint(operation)) {
-      if (!STIRLING_SAAS_BACKEND_API_URL) {
-        throw new Error("VITE_SAAS_BACKEND_API_URL not configured");
-      }
-      console.debug(
-        `[operationRouter] Routing ${operation} to SaaS backend (team endpoint)`,
-      );
-      return STIRLING_SAAS_BACKEND_API_URL.replace(/\/$/, "");
-    }
-
-    // NEW: Check if local backend supports this tool endpoint
-    if (mode === "saas" && operation && this.isToolEndpoint(operation)) {
-      // Extract endpoint name for capability check (e.g., "/api/v1/misc/repair" -> "repair")
-      const endpointToCheck = this.capabilityKey(operation, endpointName);
-      console.debug(
-        `[operationRouter] Checking capability for ${operation} -> endpoint name: ${endpointToCheck}`,
-      );
-
-      const backendUrl = tauriBackendService.getBackendUrl();
-      const backendHealthy = tauriBackendService.isOnline;
-
-      // If the local backend isn't ready (no URL yet, or not yet healthy), skip the
-      // capability check and fall through to local routing — the backend-readiness check
-      // in the Axios interceptor will block non-GET requests until the backend is healthy.
-      if (backendUrl && backendHealthy) {
-        const supportedLocally =
-          await endpointAvailabilityService.isEndpointSupportedLocally(
-            endpointToCheck,
-            backendUrl,
-          );
-        console.debug(
-          `[operationRouter] Endpoint ${endpointToCheck} supported locally: ${supportedLocally}`,
-        );
-
-        if (!supportedLocally) {
-          // Local backend doesn't support this - check if SaaS supports it
-          const supportedOnSaaS =
-            await endpointAvailabilityService.isEndpointSupportedOnSaaS(
-              endpointToCheck,
-            );
-          console.debug(
-            `[operationRouter] Endpoint ${endpointToCheck} supported on SaaS: ${supportedOnSaaS}`,
-          );
-
-          if (!supportedOnSaaS) {
-            // Neither local nor SaaS support this - throw error
-            console.error(
-              `[operationRouter] Endpoint ${endpointToCheck} not supported on local or SaaS backend`,
-            );
-            throw new Error(
-              `This operation (${endpointToCheck}) is not available. It may require a self-hosted instance with additional features enabled.`,
-            );
-          }
-
-          // SaaS supports it - route to SaaS backend
-          if (!STIRLING_SAAS_BACKEND_API_URL) {
-            console.error(
-              "[operationRouter] VITE_SAAS_BACKEND_API_URL not configured",
-            );
-            throw new Error(
-              "Cloud processing is required for this tool but VITE_SAAS_BACKEND_API_URL is not configured. " +
-                "Please check your environment configuration.",
-            );
-          }
-          console.debug(
-            `[operationRouter] Routing ${operation} to SaaS backend (not supported locally, but supported on SaaS)`,
-          );
-          return STIRLING_SAAS_BACKEND_API_URL.replace(/\/$/, "");
-        }
-
-        // Supported locally - continue with local backend
-        console.debug(
-          `[operationRouter] Routing ${operation} to local backend (supported locally)`,
-        );
-      }
     }
 
     // Self-hosted fallback: when the remote server is offline, route tool endpoints
@@ -390,85 +273,21 @@ export class OperationRouter {
     return mode === "selfhosted";
   }
 
-  /**
-   * Checks if we're currently in SaaS mode
-   */
   async isSaaSMode(): Promise<boolean> {
-    const mode = await connectionModeService.getCurrentMode();
-    return mode === "saas";
-  }
-
-  /**
-   * Checks if an endpoint should skip the local backend readiness check
-   * Returns true if the endpoint routes to SaaS backend (not local backend)
-   * Enhanced to support capability-based routing
-   * @param endpoint - The endpoint path to check
-   * @param endpointName - Backend endpoint key, when the URL alone does not identify it
-   * @returns Promise<boolean> - true if endpoint should skip backend readiness check
-   */
-  async shouldSkipBackendReadyCheck(
-    endpoint?: string,
-    endpointName?: string,
-  ): Promise<boolean> {
-    if (await isLocalProcessingOnly())
-      return Boolean(
-        endpoint &&
-        this.isSaaSBackendEndpoint(endpoint) &&
-        !requiresOffDeviceProcessing(endpoint),
-      );
-    if (this.isServerAutomationEndpoint(endpoint)) return true;
-    if (endpoint?.startsWith("http")) return true;
-    // Team endpoints always skip (existing logic)
-    if (this.isSaaSBackendEndpoint(endpoint)) {
-      return true;
-    }
-
-    // NEW: Skip if endpoint will be routed to SaaS due to local unavailability
-    const mode = await connectionModeService.getCurrentMode();
-    if (mode === "saas" && endpoint && this.isToolEndpoint(endpoint)) {
-      const backendUrl = tauriBackendService.getBackendUrl();
-      // Backend not ready — don't skip the readiness check; let it gate the request.
-      if (!backendUrl || !tauriBackendService.isOnline) return false;
-      const endpointToCheck = this.capabilityKey(endpoint, endpointName);
-      const supportedLocally =
-        await endpointAvailabilityService.isEndpointSupportedLocally(
-          endpointToCheck,
-          backendUrl,
-        );
-      return !supportedLocally; // Skip check if not supported locally
-    }
-
     return false;
   }
 
-  /**
-   * Check if an endpoint will be routed to SaaS backend
-   * Used by UI to show "Cloud" badges on tools
-   * @param endpoint - The endpoint path to check
-   * @returns Promise<boolean> - true if endpoint will route to SaaS
-   */
-  async willRouteToSaaS(endpoint: string): Promise<boolean> {
+  async shouldSkipBackendReadyCheck(
+    endpoint?: string,
+    _endpointName?: string,
+  ): Promise<boolean> {
     if (await isLocalProcessingOnly()) return false;
-    const mode = await connectionModeService.getCurrentMode();
-    // In local mode, show cloud badge for tools not supported locally
-    // (clicking them will prompt sign-in via onUnavailableClick)
-    if (mode !== "saas" && mode !== "local") return false;
+    if (this.isServerAutomationEndpoint(endpoint)) return true;
+    if (endpoint?.startsWith("http")) return true;
+    return false;
+  }
 
-    // Team endpoints always go to SaaS
-    if (this.isSaaSBackendEndpoint(endpoint)) return true;
-
-    // Tool endpoints go to SaaS if not supported locally
-    if (this.isToolEndpoint(endpoint)) {
-      // For UI data endpoints, extract the endpoint name
-      const endpointToCheck = this.extractEndpointName(endpoint);
-      const supportedLocally =
-        await endpointAvailabilityService.isEndpointSupportedLocally(
-          endpointToCheck,
-          tauriBackendService.getBackendUrl(),
-        );
-      return !supportedLocally;
-    }
-
+  async willRouteToSaaS(_endpoint: string): Promise<boolean> {
     return false;
   }
 

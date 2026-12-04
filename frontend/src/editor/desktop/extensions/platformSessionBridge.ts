@@ -1,35 +1,13 @@
-import { STIRLING_SAAS_URL } from "@editor/constants/connection";
 import { connectionModeService } from "@editor/services/connectionModeService";
 import { authService } from "@editor/services/authService";
 import type { PlatformSessionUser } from "@editor-proprietary/extensions/platformSessionBridge";
 
 export async function isDesktopSaaSAuthMode(): Promise<boolean> {
-  try {
-    const mode = await connectionModeService.getCurrentMode();
-    // Self-hosted sessions need the server profile for roles and organisation ownership.
-    return mode === "saas";
-  } catch {
-    return false;
-  }
+  return false;
 }
 
-/**
- * In SaaS mode the apiClient points at the SaaS gateway, which doesn't
- * expose `/api/v1/auth/logout` (Supabase manages session lifecycle); POSTing
- * there returns 500 and floods the error toasts even though local cleanup
- * succeeds. Self-hosted mode IS a Spring backend so the endpoint exists.
- */
 export async function shouldCallBackendLogout(): Promise<boolean> {
-  try {
-    const mode = await connectionModeService.getCurrentMode();
-    return mode !== "saas";
-  } catch {
-    // If we can't read the mode, err on the side of trying the POST -
-    // a 500 is noisy but the catch branch still completes the local
-    // sign-out, so we'd rather attempt the backend call than skip it
-    // for a deployment that actually does have the endpoint.
-    return true;
-  }
+  return true;
 }
 
 /**
@@ -91,7 +69,7 @@ export async function getPlatformSessionUser(): Promise<PlatformSessionUser | nu
   let jwtClaims: SupabaseJwtClaims | null = null;
   const token =
     typeof window !== "undefined"
-      ? window.localStorage.getItem("stirling_jwt")
+      ? window.localStorage.getItem("hvh_jwt")
       : null;
   if (token) {
     jwtClaims = decodeSupabaseJwt(token);
@@ -121,18 +99,14 @@ export async function getPlatformSessionUser(): Promise<PlatformSessionUser | nu
 export async function refreshPlatformSession(): Promise<boolean> {
   try {
     const mode = await connectionModeService.getCurrentMode();
-    let refreshed: boolean;
-    if (mode === "saas") {
-      refreshed = await authService.refreshSupabaseToken(STIRLING_SAAS_URL);
-    } else if (mode === "selfhosted") {
-      const serverConfig = await connectionModeService.getServerConfig();
-      if (!serverConfig) {
-        return false;
-      }
-      refreshed = await authService.refreshToken(serverConfig.url);
-    } else {
+    if (mode !== "selfhosted") {
       return false;
     }
+    const serverConfig = await connectionModeService.getServerConfig();
+    if (!serverConfig) {
+      return false;
+    }
+    const refreshed = await authService.refreshToken(serverConfig.url);
     if (refreshed) return true;
     const token = await authService.getAuthToken();
     return (

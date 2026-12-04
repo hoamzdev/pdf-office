@@ -72,7 +72,7 @@ class IndexedDBManager {
 
   /** The v6/v7 wipe, kept off {@link openDatabase}'s synchronous registration path. */
   private async openWithRecovery(config: DatabaseConfig): Promise<IDBDatabase> {
-    // SaaS lineage shipped a v6 and a v7 of stirling-pdf-files whose
+    // SaaS lineage shipped a v6 and a v7 of hvh-pdf-files whose
     // upgrade paths corrupted records (separate cursor walks racing in
     // one versionchange transaction). The SaaS build wipes those
     // databases on open to get users unstuck; we carry the wipe forward
@@ -80,7 +80,7 @@ class IndexedDBManager {
     // gets a clean v9 install instead of trying to migrate corrupt data.
     // Affected users have already lost their files - this is just the
     // recovery path they were already on.
-    if (config.name === "stirling-pdf-files") {
+    if (config.name === "hvh-pdf-files") {
       const existingVersion = await this.getDatabaseVersion(config.name);
       if (existingVersion === 6 || existingVersion === 7) {
         console.warn(
@@ -220,7 +220,7 @@ class IndexedDBManager {
 
           // Perform data migration for files database
           if (
-            config.name === "stirling-pdf-files" &&
+            config.name === "hvh-pdf-files" &&
             storeConfig.name === "files" &&
             store
           ) {
@@ -234,7 +234,7 @@ class IndexedDBManager {
         // file row), so folder_members / folder_run_states /
         // smart_folders are dead weight. The deleteObjectStore calls
         // must happen inside this versionchange transaction.
-        if (config.name === "stirling-pdf-files") {
+        if (config.name === "hvh-pdf-files") {
           for (const orphan of [
             "folder_members",
             "folder_run_states",
@@ -251,7 +251,7 @@ class IndexedDBManager {
   }
 
   /**
-   * Single-pass migration for the `files` store on stirling-pdf-files.
+   * Single-pass migration for the `files` store on hvh-pdf-files.
    *
    * Runs ONE openCursor() walk and applies every applicable per-version
    * delta to each record before `cursor.update()` writes it back. The
@@ -464,7 +464,7 @@ class IndexedDBManager {
 // Pre-defined database configurations
 export const DATABASE_CONFIGS = {
   FILES: {
-    name: "stirling-pdf-files",
+    name: "hvh-pdf-files",
     // v10 existed briefly with only one of the two browser-folder stores; v11 declares
     // both, so every v10 profile upgrades to a full schema.
     version: 11,
@@ -519,7 +519,7 @@ export const DATABASE_CONFIGS = {
   } as DatabaseConfig,
 
   DRAFTS: {
-    name: "stirling-pdf-drafts",
+    name: "hvh-pdf-drafts",
     version: 1,
     stores: [
       {
@@ -530,7 +530,7 @@ export const DATABASE_CONFIGS = {
   } as DatabaseConfig,
 
   PREFERENCES: {
-    name: "stirling-pdf-preferences",
+    name: "hvh-pdf-preferences",
     version: 1,
     stores: [
       {
@@ -541,7 +541,7 @@ export const DATABASE_CONFIGS = {
   } as DatabaseConfig,
 
   PDF_PROBE: {
-    name: "stirling-pdf-probe",
+    name: "hvh-pdf-probe",
     version: 1,
     stores: [{ name: "facts", keyPath: "fileId" }],
   } as DatabaseConfig,

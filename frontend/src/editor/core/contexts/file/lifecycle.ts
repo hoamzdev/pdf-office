@@ -13,9 +13,9 @@ import {
 import {
   FileContextAction,
   FileContextState,
-  StirlingFileStub,
+  HVHFileStub,
   ProcessedFilePage,
-  createStirlingFile,
+  createHVHFile,
 } from "@editor/types/fileContext";
 import {
   forgetFile,
@@ -204,9 +204,9 @@ export class FileLifecycleManager {
   /**
    * Update file record with race condition guards
    */
-  updateStirlingFileStub = (
+  updateHVHFileStub = (
     fileId: FileId,
-    updates: Partial<StirlingFileStub>,
+    updates: Partial<HVHFileStub>,
     stateRef?: React.RefObject<FileContextState>,
   ): void => {
     // Guard against updating removed files (race condition protection)
@@ -234,7 +234,7 @@ export class FileLifecycleManager {
         type: held.type,
         lastModified: held.lastModified,
       });
-      const renamedFile = createStirlingFile(renamed, fileId);
+      const renamedFile = createHVHFile(renamed, fileId);
       this.filesRef.current.set(fileId, renamedFile);
       if (access) rememberPdfAccess(renamedFile, access);
     }

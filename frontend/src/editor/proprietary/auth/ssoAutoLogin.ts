@@ -8,10 +8,10 @@
  * without the visit count nothing stops a redirect loop through a broken IdP.
  */
 
-const ATTEMPTS_KEY = "stirling_sso_auto_login_attempts";
-const ERRORS_KEY = "stirling_sso_auto_login_errors";
+const ATTEMPTS_KEY = "hvh_sso_auto_login_attempts";
+const ERRORS_KEY = "hvh_sso_auto_login_errors";
 // Must match the key signOut() and the accountLogout extensions set.
-const LOGGED_OUT_KEY = "stirling_sso_auto_login_logged_out";
+const LOGGED_OUT_KEY = "hvh_sso_auto_login_logged_out";
 
 // One redirect per tab: landing on /login again without having signed in means
 // the IdP round trip is not working for this visitor, so they get the form.

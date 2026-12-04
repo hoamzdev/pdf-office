@@ -6,22 +6,22 @@ import { Icon } from "@editor/ui/Icon";
 import { useAuth } from "@editor/auth/UseSession";
 import { isBrowserOnlyFile } from "@editor/components/filesPage/fileOrigin";
 import { FileId } from "@editor/types/file";
-import { StirlingFileStub } from "@editor/types/fileContext";
+import { HVHFileStub } from "@editor/types/fileContext";
 
 export interface FileDetailsActionsProps {
   selectedFileIds: FileId[];
   /** The only selected file, or null for a multi-selection. */
-  single: StirlingFileStub | null;
+  single: HVHFileStub | null;
   fileCount: number;
   /** Selected files with no server copy yet; empty hides Add to library. */
-  localOnlyFiles: StirlingFileStub[];
+  localOnlyFiles: HVHFileStub[];
   sharingEnabled: boolean;
   downloading: boolean;
   onDownload: () => void;
   onAddToWorkspace: (fileIds: FileId[]) => void;
   onMove: (fileIds: FileId[]) => void;
   onRemove: (fileIds: FileId[]) => void;
-  onSaveToServer?: (files: StirlingFileStub[]) => void;
+  onSaveToServer?: (files: HVHFileStub[]) => void;
   /** Keeps Add to library visible but disabled, with this explanation as a tooltip. */
   saveToServerDisabledReason?: string | null;
   onShare: () => void;

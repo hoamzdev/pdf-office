@@ -46,14 +46,14 @@ import type {
   SignaturePreview,
   SignatureOverlayAPI,
 } from "@editor/components/viewer/viewerTypes";
-import { createStirlingFilesAndStubs } from "@editor/services/fileStubHelpers";
+import { createHVHFilesAndStubs } from "@editor/services/fileStubHelpers";
 import { rememberPlainPdfExport } from "@editor/services/pdfAccessService";
 import { assertSignedPdfsEditable } from "@editor/services/pdfSessionUnlock";
 import { hasUnsavedWork } from "@editor/services/unsavedWork";
 import {
-  isStirlingFile,
+  isHVHFile,
   getFormFillFileId,
-  type StirlingFile,
+  type HVHFile,
   documentBytesReplaced,
   type DocumentIdentity,
 } from "@editor/types/fileContext";
@@ -77,6 +77,12 @@ import { ScaleCalibrationDialog } from "@editor/components/viewer/ScaleCalibrati
 import { usePolicyFileBadges } from "@editor/hooks/usePolicyFileBadges";
 import { alert } from "@editor/components/toast";
 import { useDamagedFileRepair } from "@editor/contexts/DamagedFileRepairContext";
+import { useAppConfig } from "@editor/contexts/AppConfigContext";
+import { useAuth } from "@editor/auth/UseSession";
+import {
+  isAuthGateActive,
+  promptSignInToast,
+} from "@editor/services/authPrompt";
 
 // ──────────────────────────────────────────────────────────────────────────────
 
@@ -101,7 +107,7 @@ export interface EmbedPdfViewerProps {
  *  replaces the bytes under an unchanged fileId, and an outline cached under the
  *  id alone would then describe a document nobody is looking at. Preload keys are
  *  matched against this, so both call sites must derive it the same way. */
-const documentCacheKey = (file: StirlingFile): string =>
+const documentCacheKey = (file: HVHFile): string =>
   `${file.fileId}|${file.quickKey}`;
 
 // Guards only; a restore completes on plugin events. A missed event costs a
@@ -139,6 +145,9 @@ const EmbedPdfViewerContent = ({
   onPasswordRequired,
 }: EmbedPdfViewerProps & { onPasswordRequired?: () => void }) => {
   const { t } = useTranslation();
+  const { config: appConfig } = useAppConfig();
+  const { user, isAnonymous } = useAuth();
+  const mustSignIn = isAuthGateActive(appConfig, user, isAnonymous);
   const damagedRepair = useDamagedFileRepair();
   const viewerRef = React.useRef<HTMLDivElement>(null);
   const pdfContainerRef = useRef<HTMLDivElement>(null);
@@ -151,7 +160,6 @@ const EmbedPdfViewerContent = ({
     isAttachmentSidebarVisible,
     isLayerSidebarVisible,
     setHasLayers,
-    isCommentsSidebarVisible,
     isSearchInterfaceVisible,
     searchInterfaceActions,
     zoomActions,
@@ -653,7 +661,7 @@ const EmbedPdfViewerContent = ({
     } else if (activeFiles.length > 0) {
       const byId = activeFileId
         ? activeFiles.find(
-            (f) => isStirlingFile(f) && f.fileId === activeFileId,
+            (f) => isHVHFile(f) && f.fileId === activeFileId,
           )
         : null;
       return byId || activeFiles[0];
@@ -672,7 +680,7 @@ const EmbedPdfViewerContent = ({
   // The workbench record to act on. Bare id, not the content key above: the
   // consume/undo paths below pass it back as a FileId.
   const currentFileStableId =
-    currentFile && isStirlingFile(currentFile) ? currentFile.fileId : null;
+    currentFile && isHVHFile(currentFile) ? currentFile.fileId : null;
   const previousActiveFileIdsRef = useRef(activeFileIds);
   // Follow removals, but do not overwrite a save's new id before its bytes enter FileContext.
   useEffect(() => {
@@ -701,8 +709,8 @@ const EmbedPdfViewerContent = ({
     if (previewFile) {
       return `preview-${previewFile.name}|${previewFile.size}|${previewFile.lastModified}`;
     }
-    if (currentFile && isStirlingFile(currentFile)) {
-      const stub = selectors.getStirlingFileStub(currentFile.fileId);
+    if (currentFile && isHVHFile(currentFile)) {
+      const stub = selectors.getHVHFileStub(currentFile.fileId);
       return stub?.originalFileId ?? stub?.id ?? currentFile.fileId;
     }
     return currentFileId;
@@ -723,7 +731,7 @@ const EmbedPdfViewerContent = ({
 
   // Check if the current file is encrypted (gate the viewer to prevent PDFium crash)
   const isStoredFileEncrypted = useFileSelector((s) =>
-    currentFile && isStirlingFile(currentFile)
+    currentFile && isHVHFile(currentFile)
       ? s.files.byId[currentFile.fileId]?.processedFile?.isEncrypted === true
       : false,
   );
@@ -734,7 +742,7 @@ const EmbedPdfViewerContent = ({
   const canPrint = !isCurrentFileLocked && canPrintPdf(pdfAccess);
 
   const bookmarkCacheKey = React.useMemo(() => {
-    if (currentFile && isStirlingFile(currentFile)) {
+    if (currentFile && isHVHFile(currentFile)) {
       return documentCacheKey(currentFile);
     }
 
@@ -763,7 +771,7 @@ const EmbedPdfViewerContent = ({
 
     return activeFiles
       .map((file) =>
-        isStirlingFile(file) ? documentCacheKey(file) : undefined,
+        isHVHFile(file) ? documentCacheKey(file) : undefined,
       )
       .filter(Boolean) as string[];
   }, [activeFiles, previewFile, bookmarkCacheKey]);
@@ -1082,6 +1090,11 @@ const EmbedPdfViewerContent = ({
 
   // Save changes - save annotations and redactions to file (overwrites active file)
   const applyChanges = useCallback(async () => {
+    if (mustSignIn) {
+      const msg = t("auth.signInToSave", "Please sign in to save changes.");
+      promptSignInToast(msg);
+      throw new Error(msg);
+    }
     if (applyChangesInFlightRef.current) {
       return applyChangesInFlightRef.current;
     }
@@ -1132,15 +1145,15 @@ const EmbedPdfViewerContent = ({
       const file = new File([blob], filename, { type: "application/pdf" });
       rememberPlainPdfExport(currentFile, file);
 
-      // Step 3: Create StirlingFiles and stubs for version history
+      // Step 3: Create HVHFiles and stubs for version history
       // Only consume the current file, not all active files
       const currentFileId = currentFileStableId;
       if (!currentFileId) throw new Error("Current file ID not found");
 
-      const parentStub = selectors.getStirlingFileStub(currentFileId);
+      const parentStub = selectors.getHVHFileStub(currentFileId);
       if (!parentStub) throw new Error("Parent stub not found");
 
-      const { stirlingFiles, stubs } = await createStirlingFilesAndStubs(
+      const { hvhFiles, stubs } = await createHVHFilesAndStubs(
         [file],
         parentStub,
         selectedTool ?? "multiTool",
@@ -1148,7 +1161,7 @@ const EmbedPdfViewerContent = ({
 
       // The live document already renders what was exported, and a reopen would
       // reset the scroll, so the save must not reopen it.
-      const savedFile = stirlingFiles[0];
+      const savedFile = hvhFiles[0];
       if (savedFile) {
         skipReloadContentKeyRef.current = getFormFillFileId(savedFile);
       }
@@ -1158,7 +1171,7 @@ const EmbedPdfViewerContent = ({
       if (newFileId) setActiveFileId(newFileId);
 
       // Step 4: Consume only the current file (replace in context)
-      await actions.consumeFiles([currentFileId], stirlingFiles, stubs);
+      await actions.consumeFiles([currentFileId], hvhFiles, stubs);
 
       // The exported bytes cover everything up to this revision; an edit that
       // landed while the save was in flight stays unsaved.
@@ -1204,12 +1217,18 @@ const EmbedPdfViewerContent = ({
     setHasUnsavedChanges,
     setRedactionsApplied,
     rotationState.rotation,
+    mustSignIn,
     t,
   ]);
 
   // Apply form fill changes - reload the filled PDF into the viewer
   const handleFormApply = useCallback(
     async (filledBlob: Blob) => {
+      if (mustSignIn) {
+        const msg = t("auth.signInToSave", "Please sign in to save changes.");
+        promptSignInToast(msg);
+        throw new Error(msg);
+      }
       if (formApplyInProgressRef.current)
         throw new Error("A form save is already in progress.");
       if (!currentFile || activeFileIds.length === 0)
@@ -1233,18 +1252,18 @@ const EmbedPdfViewerContent = ({
         const currentFileId = currentFileStableId;
         if (!currentFileId) throw new Error("Current file ID not found");
 
-        const parentStub = selectors.getStirlingFileStub(currentFileId);
+        const parentStub = selectors.getHVHFileStub(currentFileId);
         if (!parentStub) throw new Error("Parent stub not found");
 
-        // Create StirlingFiles and stubs for version history
-        const { stirlingFiles, stubs } = await createStirlingFilesAndStubs(
+        // Create HVHFiles and stubs for version history
+        const { hvhFiles, stubs } = await createHVHFilesAndStubs(
           [file],
           parentStub,
           selectedTool ?? "multiTool",
         );
 
         const newFileId = stubs[0]?.id;
-        savedFileKey = getFormFillFileId(stirlingFiles[0]);
+        savedFileKey = getFormFillFileId(hvhFiles[0]);
         if (!newFileId || !savedFileKey)
           throw new Error("Saved file ID not found");
         const loaded = waitForDocument(savedFileKey);
@@ -1252,13 +1271,13 @@ const EmbedPdfViewerContent = ({
         // Replace the current file in context
         await Promise.all([
           actions
-            .consumeFiles([currentFileId], stirlingFiles, stubs)
+            .consumeFiles([currentFileId], hvhFiles, stubs)
             .then(() => {
               // Selecting an unpersisted ID falls back to another open PDF and remounts the viewer.
               setActiveFileId(newFileId);
               return fetchFormFields(
-                stirlingFiles[0],
-                getFormFillFileId(stirlingFiles[0]) ?? undefined,
+                hvhFiles[0],
+                getFormFillFileId(hvhFiles[0]) ?? undefined,
               );
             }),
           loaded,
@@ -1286,6 +1305,8 @@ const EmbedPdfViewerContent = ({
       selectors,
       activeFileIds.length,
       rotationState.rotation,
+      mustSignIn,
+      t,
     ],
   );
 
@@ -1318,10 +1339,10 @@ const EmbedPdfViewerContent = ({
         const currentFileId = currentFileStableId;
         if (!currentFileId) throw new Error("Current file ID not found");
 
-        const parentStub = selectors.getStirlingFileStub(currentFileId);
+        const parentStub = selectors.getHVHFileStub(currentFileId);
         if (!parentStub) throw new Error("Parent stub not found");
 
-        const { stirlingFiles, stubs } = await createStirlingFilesAndStubs(
+        const { hvhFiles, stubs } = await createHVHFilesAndStubs(
           [file],
           parentStub,
           selectedTool ?? "multiTool",
@@ -1330,7 +1351,7 @@ const EmbedPdfViewerContent = ({
         const newFileId = stubs[0]?.id;
         if (newFileId) setActiveFileId(newFileId);
 
-        await actions.consumeFiles([currentFileId], stirlingFiles, stubs);
+        await actions.consumeFiles([currentFileId], hvhFiles, stubs);
       } catch (error) {
         console.error("[Viewer] Apply layer changes failed:", error);
       } finally {
@@ -1344,6 +1365,8 @@ const EmbedPdfViewerContent = ({
       selectors,
       activeFileIds.length,
       rotationState.rotation,
+      mustSignIn,
+      t,
     ],
   );
 
@@ -1374,14 +1397,14 @@ const EmbedPdfViewerContent = ({
       const file = new File([blob], filename, { type: "application/pdf" });
       rememberPlainPdfExport(currentFile, file);
 
-      // Create StirlingFiles and stubs for version history
+      // Create HVHFiles and stubs for version history
       const currentFileId = currentFileStableId;
       if (!currentFileId) throw new Error("Current file ID not found");
 
-      const parentStub = selectors.getStirlingFileStub(currentFileId);
+      const parentStub = selectors.getHVHFileStub(currentFileId);
       if (!parentStub) throw new Error("Parent stub not found");
 
-      const { stirlingFiles, stubs } = await createStirlingFilesAndStubs(
+      const { hvhFiles, stubs } = await createHVHFilesAndStubs(
         [file],
         parentStub,
         selectedTool ?? "multiTool",
@@ -1391,7 +1414,7 @@ const EmbedPdfViewerContent = ({
       if (newFileId) setActiveFileId(newFileId);
 
       // Consume only the current file (replace in context)
-      await actions.consumeFiles([currentFileId], stirlingFiles, stubs);
+      await actions.consumeFiles([currentFileId], hvhFiles, stubs);
 
       // Clear flags
       hasAnnotationChangesRef.current = false;
@@ -1850,13 +1873,11 @@ const EmbedPdfViewerContent = ({
   ]);
 
   const sidebarWidthRem = 15;
-  const commentsSidebarWidthRem = 15;
   const totalRightMargin =
     (isThumbnailSidebarVisible ? sidebarWidthRem : 0) +
     (isBookmarkSidebarVisible ? sidebarWidthRem : 0) +
     (isAttachmentSidebarVisible ? sidebarWidthRem : 0) +
-    (isLayerSidebarVisible ? sidebarWidthRem : 0) +
-    (isCommentsSidebarVisible ? commentsSidebarWidthRem : 0);
+    (isLayerSidebarVisible ? sidebarWidthRem : 0);
 
   return (
     <Box
@@ -1912,7 +1933,7 @@ const EmbedPdfViewerContent = ({
             </Text>
             <Button
               onClick={() => {
-                if (currentFile && isStirlingFile(currentFile)) {
+                if (currentFile && isHVHFile(currentFile)) {
                   actions.openEncryptedUnlockPrompt(currentFile.fileId);
                 }
               }}
@@ -1923,7 +1944,7 @@ const EmbedPdfViewerContent = ({
         </Center>
       ) : (
         <>
-          {currentFile && isStirlingFile(currentFile) && (
+          {currentFile && isHVHFile(currentFile) && (
             <PdfProtectionStatus key={currentFile.fileId} file={currentFile} />
           )}
           {/* EmbedPDF Viewer */}
@@ -1959,7 +1980,7 @@ const EmbedPdfViewerContent = ({
               fileName={
                 previewFile
                   ? previewFile.name
-                  : currentFile && isStirlingFile(currentFile)
+                  : currentFile && isHVHFile(currentFile)
                     ? currentFile.name
                     : effectiveFile?.file instanceof File
                       ? effectiveFile.file.name
@@ -1985,8 +2006,6 @@ const EmbedPdfViewerContent = ({
                 redactionTrackerRef as React.RefObject<RedactionPendingTrackerAPI>
               }
               fileId={currentFileId}
-              isCommentsSidebarVisible={isCommentsSidebarVisible}
-              commentsSidebarRightOffset={`${(isThumbnailSidebarVisible ? sidebarWidthRem : 0) + (isBookmarkSidebarVisible ? sidebarWidthRem : 0) + (isAttachmentSidebarVisible ? sidebarWidthRem : 0) + (isLayerSidebarVisible ? sidebarWidthRem : 0)}rem`}
               onSignatureAdded={() => {
                 // Handle signature added - for debugging, enable console logs as needed
                 // Future: Handle signature completion

@@ -1,4 +1,4 @@
-import type { StirlingFileStub } from "@editor/types/fileContext";
+import type { HVHFileStub } from "@editor/types/fileContext";
 import type { ToolFormatExtension } from "@editor/types/toolIO";
 import { convertImageToPdf } from "@editor/utils/imageToPdfUtils";
 import {
@@ -7,7 +7,7 @@ import {
   splitFileName,
 } from "@editor/utils/fileUtils";
 
-type FileLike = Pick<StirlingFileStub, "name" | "type">;
+type FileLike = Pick<HVHFileStub, "name" | "type">;
 
 /**
  * The IMAGE formats the browser can decode, so a one-page track can draw and

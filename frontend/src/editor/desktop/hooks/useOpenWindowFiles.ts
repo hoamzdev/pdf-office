@@ -3,7 +3,7 @@ import { fileOpenService } from "@editor/services/fileOpenService";
 import { fileStorage } from "@editor/services/fileStorage";
 import { materializeServerStubs } from "@editor/services/fileSyncService";
 import { useFileActions } from "@editor/contexts/file/fileHooks";
-import { StirlingFileStub } from "@editor/types/fileContext";
+import { HVHFileStub } from "@editor/types/fileContext";
 import { FileId } from "@editor/types/file";
 
 /**
@@ -30,9 +30,9 @@ export function useOpenWindowFiles() {
 
       const stubs = (
         await Promise.all(
-          fileIds.map((id) => fileStorage.getStirlingFileStub(id as FileId)),
+          fileIds.map((id) => fileStorage.getHVHFileStub(id as FileId)),
         )
-      ).filter((s): s is StirlingFileStub => Boolean(s));
+      ).filter((s): s is HVHFileStub => Boolean(s));
 
       if (stubs.length === 0) {
         console.warn(
@@ -45,11 +45,11 @@ export function useOpenWindowFiles() {
       // Download + ingest any server-only stubs first; local stubs pass through.
       const { stubs: materialized } = await materializeServerStubs(stubs, {
         addFiles: actions.addFilesWithOptions,
-        updateStub: actions.updateStirlingFileStub,
+        updateStub: actions.updateHVHFileStub,
       });
 
       if (materialized.length > 0) {
-        await actions.addStirlingFileStubs(materialized, { selectFiles: true });
+        await actions.addHVHFileStubs(materialized, { selectFiles: true });
         console.log(
           `[Desktop] Opened ${materialized.length} stored file(s) in new window`,
         );

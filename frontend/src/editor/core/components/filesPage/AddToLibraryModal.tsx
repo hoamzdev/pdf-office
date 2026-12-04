@@ -4,7 +4,7 @@ import { LibraryPickerModal } from "@editor/components/filesPage/LibraryPickerMo
 import { LibraryFilePicker } from "@editor/components/filesPage/LibraryFilePicker";
 import { useFilesPage } from "@editor/contexts/FilesPageContext";
 import { alert, dismissToast } from "@editor/components/toast";
-import type { StirlingFileStub } from "@editor/types/fileContext";
+import type { HVHFileStub } from "@editor/types/fileContext";
 import type { FolderId } from "@editor/types/folder";
 
 /** Uploads continue after dismissal, without changing the underlying library navigation. */
@@ -12,7 +12,7 @@ export function AddToLibraryModal({
   files,
   onClose,
 }: {
-  files: StirlingFileStub[];
+  files: HVHFileStub[];
   onClose: () => void;
 }) {
   const { t } = useTranslation();

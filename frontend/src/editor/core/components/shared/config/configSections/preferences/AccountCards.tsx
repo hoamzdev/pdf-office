@@ -66,10 +66,17 @@ export function AccountCards() {
     [normalizedAuthType],
   );
 
-  const userIdentifier = useMemo(
-    () => userField(user, "email") || userField(user, "username") || "",
-    [user],
-  );
+  const userIdentifier = useMemo(() => {
+    const displayName = userField(user, "displayName");
+    const email = userField(user, "email");
+    const username = userField(user, "username");
+    const safeUsername =
+      username && !/^google_[0-9a-f]{32}$/i.test(username) ? username : undefined;
+    if (displayName && email && displayName !== email) {
+      return `${displayName} (${email})`;
+    }
+    return displayName || email || safeUsername || username || "";
+  }, [user]);
 
   const redirectToLogin = useCallback(() => {
     window.location.assign(withBasePath("/login"));
@@ -78,6 +85,33 @@ export function AccountCards() {
   const handleLogout = useCallback(async () => {
     await accountLogout({ signOut, redirectToLogin });
   }, [accountLogout, redirectToLogin, signOut]);
+
+  if (!user) {
+    return (
+      <SettingsCard
+        id="account"
+        title={t("account.accountSettings", "Account")}
+        description={t("account.notSignedIn", "Not signed in")}
+      >
+        <Paper withBorder p="md" radius="md">
+          <Group justify="space-between" align="center" wrap="wrap" gap="sm">
+            <Text size="sm" c="dimmed">
+              {t(
+                "account.guestDescription",
+                "You are using the app without an account.",
+              )}
+            </Text>
+            <Button
+              leftSection={<Icon name="log-in" />}
+              onClick={redirectToLogin}
+            >
+              {t("login.title", "Sign in")}
+            </Button>
+          </Group>
+        </Paper>
+      </SettingsCard>
+    );
+  }
 
   const handlePasswordSubmit = async (event: React.FormEvent) => {
     event.preventDefault();

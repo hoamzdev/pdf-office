@@ -9,7 +9,7 @@ import { AttachmentSidebar } from "@editor/components/viewer/AttachmentSidebar";
 import { usePortfolioSession } from "@editor/components/viewer/hooks/usePortfolioSession";
 import { useAllFiles } from "@editor/contexts/FileContext";
 import { useViewer } from "@editor/contexts/ViewerContext";
-import { isStirlingFile } from "@editor/types/fileContext";
+import { isHVHFile } from "@editor/types/fileContext";
 import { isPdfFile } from "@editor/utils/fileUtils";
 
 export type { ViewerProps };
@@ -42,7 +42,7 @@ const Viewer = (props: ViewerProps & SignatureOverlayPassThrough) => {
   const activeFile = useMemo(() => {
     if (props.previewFile) return props.previewFile;
     const byId = activeFileId
-      ? activeFiles.find((f) => isStirlingFile(f) && f.fileId === activeFileId)
+      ? activeFiles.find((f) => isHVHFile(f) && f.fileId === activeFileId)
       : null;
     return byId ?? activeFiles[0] ?? null;
   }, [props.previewFile, activeFiles, activeFileId]);

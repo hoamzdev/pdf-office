@@ -24,7 +24,7 @@ pub(crate) const UPDATE_MODE_KEY: &str = "update_mode";
 /// an admin may want to lock updates without locking the connection URL,
 /// or vice versa.
 pub(crate) const UPDATE_MODE_LOCKED_KEY: &str = "update_mode_locked";
-const PROVISIONING_FILE_NAME: &str = "stirling-provisioning.json";
+const PROVISIONING_FILE_NAME: &str = "hvh-provisioning.json";
 
 /// How the desktop auto-updater should behave on startup.
 ///
@@ -287,7 +287,7 @@ fn load_provisioning(
                 .parent()
                 .ok_or("Provisioning file has no parent directory")?;
             let backup = tempfile::Builder::new()
-                .prefix("stirling-provisioning.invalid-")
+                .prefix("hvh-provisioning.invalid-")
                 .suffix(".json")
                 .tempfile_in(parent)
                 .map_err(|err| format!("{reason}; failed to create recovery copy: {err}"))?;
@@ -522,7 +522,7 @@ fn validate_managed_connection(
     server_config: Option<&ServerConfig>,
 ) -> Result<(), String> {
     if cloud_only && *mode == ConnectionMode::SelfHosted {
-        return Err("Your administrator requires Stirling Cloud sign-in".to_string());
+        return Err("Your administrator requires HVH Cloud sign-in".to_string());
     }
     // Legacy renderers represent local mode as SaaS without a server.
     if require_sign_in
@@ -817,9 +817,9 @@ mod tests {
         // selector. The file is deleted after apply but the lock flag would
         // persist in the store, locking the user out with no way back.
         let user_path = PathBuf::from(
-            "C:\\Users\\alice\\AppData\\Roaming\\Stirling-PDF\\stirling-provisioning.json",
+            "C:\\Users\\alice\\AppData\\Roaming\\HVH-PDF\\hvh-provisioning.json",
         );
-        let system_dir = PathBuf::from("C:\\ProgramData\\Stirling-PDF");
+        let system_dir = PathBuf::from("C:\\ProgramData\\HVH-PDF");
 
         assert!(!provisioning_path_is_admin_owned(
             &user_path,
@@ -830,12 +830,12 @@ mod tests {
     #[cfg(target_os = "windows")]
     #[test]
     fn system_provisioning_dir_does_lock_ui() {
-        // A provisioning file in ProgramData\Stirling-PDF (or /Library, /etc)
+        // A provisioning file in ProgramData\HVH-PDF (or /Library, /etc)
         // requires admin/root rights to write — those locations are how MSI
         // and Intune deliver policy — so locking the UI here is correct.
         let system_path =
-            PathBuf::from("C:\\ProgramData\\Stirling-PDF\\stirling-provisioning.json");
-        let system_dir = PathBuf::from("C:\\ProgramData\\Stirling-PDF");
+            PathBuf::from("C:\\ProgramData\\HVH-PDF\\hvh-provisioning.json");
+        let system_dir = PathBuf::from("C:\\ProgramData\\HVH-PDF");
 
         assert!(provisioning_path_is_admin_owned(
             &system_path,
@@ -845,8 +845,8 @@ mod tests {
 
     #[test]
     fn linux_etc_provisioning_does_lock_ui() {
-        let system_path = PathBuf::from("/etc/stirling-pdf/stirling-provisioning.json");
-        let system_dir = PathBuf::from("/etc/stirling-pdf");
+        let system_path = PathBuf::from("/etc/hvh-pdf/hvh-provisioning.json");
+        let system_dir = PathBuf::from("/etc/hvh-pdf");
         assert!(provisioning_path_is_admin_owned(
             &system_path,
             Some(&system_dir),
@@ -856,8 +856,8 @@ mod tests {
     #[test]
     fn linux_home_config_does_not_lock_ui() {
         let user_path =
-            PathBuf::from("/home/alice/.config/Stirling-PDF/stirling-provisioning.json");
-        let system_dir = PathBuf::from("/etc/stirling-pdf");
+            PathBuf::from("/home/alice/.config/HVH-PDF/hvh-provisioning.json");
+        let system_dir = PathBuf::from("/etc/hvh-pdf");
         assert!(!provisioning_path_is_admin_owned(
             &user_path,
             Some(&system_dir),
@@ -867,8 +867,8 @@ mod tests {
     #[test]
     fn macos_library_provisioning_does_lock_ui() {
         let system_path =
-            PathBuf::from("/Library/Application Support/Stirling-PDF/stirling-provisioning.json");
-        let system_dir = PathBuf::from("/Library/Application Support/Stirling-PDF");
+            PathBuf::from("/Library/Application Support/HVH-PDF/hvh-provisioning.json");
+        let system_dir = PathBuf::from("/Library/Application Support/HVH-PDF");
         assert!(provisioning_path_is_admin_owned(
             &system_path,
             Some(&system_dir),
@@ -878,9 +878,9 @@ mod tests {
     #[test]
     fn macos_user_library_does_not_lock_ui() {
         let user_path = PathBuf::from(
-            "/Users/alice/Library/Application Support/Stirling-PDF/stirling-provisioning.json",
+            "/Users/alice/Library/Application Support/HVH-PDF/hvh-provisioning.json",
         );
-        let system_dir = PathBuf::from("/Library/Application Support/Stirling-PDF");
+        let system_dir = PathBuf::from("/Library/Application Support/HVH-PDF");
         assert!(!provisioning_path_is_admin_owned(
             &user_path,
             Some(&system_dir),
@@ -894,7 +894,7 @@ mod tests {
         // matching against, and that's the case we explicitly want to leave
         // unlocked.
         let user_path =
-            PathBuf::from("/home/alice/.config/Stirling-PDF/stirling-provisioning.json");
+            PathBuf::from("/home/alice/.config/HVH-PDF/hvh-provisioning.json");
         assert!(!provisioning_path_is_admin_owned(&user_path, None));
     }
 }

@@ -484,15 +484,15 @@ export default defineConfig(async ({ mode, command }) => {
   // Only injected during `vite` (dev serve) — never baked into a production
   // build — and carries only the folder name, no path/host/user info.
   const devWorktreeLabel =
-    command === "serve" ? (process.env.STIRLING_DEV_LABEL ?? "") : "";
+    command === "serve" ? (process.env.HVH_DEV_LABEL ?? "") : "";
   // Relative to this config, not process.cwd(), so .env* load wherever vite is run from.
   const env = loadEnv(mode, import.meta.dirname, "");
 
-  // Effective mode: --mode > STIRLING_FLAVOR > DISABLE_ADDITIONAL_FEATURES > proprietary.
+  // Effective mode: --mode > HVH_FLAVOR > DISABLE_ADDITIONAL_FEATURES > proprietary.
   const explicitMode = (VALID_MODES as readonly string[]).includes(mode)
     ? (mode as BuildMode)
     : null;
-  const flavor = (process.env.STIRLING_FLAVOR ?? "").toLowerCase();
+  const flavor = (process.env.HVH_FLAVOR ?? "").toLowerCase();
   const flavorMode: BuildMode | null =
     flavor === "core" || flavor === "proprietary" ? flavor : null;
   const effectiveMode: BuildMode =
@@ -752,19 +752,13 @@ export default defineConfig(async ({ mode, command }) => {
     optimizeDeps: {
       exclude: ["@embedpdf/pdfium"],
     },
-    // base: "./" produces relative asset URLs which work when dist/ is served
-    // at any path (e.g. Spring Boot bundling the frontend at /). But under
-    // `vite preview` for deep SPA routes (e.g. /workflow/sign/<token>), the
-    // browser resolves ./assets/X.js relative to the current path → 404, then
-    // SPA fallback returns index.html as text/html and React never mounts.
-    // VITE_BUILD_FOR_PREVIEW=1 (set by the CI playwright steps) overrides to
-    // an absolute base so deep-route asset paths resolve to /assets/...
-    // Trailing slash required: it becomes `<base href>`, and browsers resolve
-    // relative URLs (manifest.json, favicon) against the base's *directory*.
+    // base: "./" produces relative asset URLs for Tauri desktop bundles, while web
+    // SPA builds need an absolute root base ("/") so deep routes like /auth/callback
+    // or /settings/general resolve /assets/... instead of /auth/assets/...
     base: runSubpath
       ? `/${runSubpath}/`
-      : process.env.VITE_BUILD_FOR_PREVIEW === "1"
-        ? "/"
-        : "./",
+      : mode === "desktop" && process.env.VITE_BUILD_FOR_PREVIEW !== "1"
+        ? "./"
+        : "/",
   };
 });

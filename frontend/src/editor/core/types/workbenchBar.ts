@@ -1,6 +1,6 @@
 import React from "react";
 import type { FileId } from "@editor/types/file";
-import type { StirlingFileStub } from "@editor/types/fileContext";
+import type { HVHFileStub } from "@editor/types/fileContext";
 
 /** "bar-lead" follows the view switcher, for content naming what the view is showing;
  *  "bar" renders among the bar's own actions on the right; top/middle/bottom are lanes
@@ -60,7 +60,7 @@ export interface WorkbenchExportFile {
   fileId?: FileId;
   /** Set for a version the export just committed: it is not in the file
    *  selectors until the next render. */
-  stub?: StirlingFileStub;
+  stub?: HVHFileStub;
 }
 
 export interface WorkbenchExportOptions {

@@ -23,13 +23,10 @@ export const useConfigNavSections = (
     onRequestClose,
     showSettingsWhenNoLogin,
   );
-  const about = coreSections.filter((s) => s.id === "about");
-  const sections = extendPreferences(
-    coreSections.filter((s) => s.id !== "about"),
-    loginEnabled ? { accountSlot: <AccountCards /> } : {},
-  );
-
-  return [...sections, ...about];
+  return extendPreferences(coreSections, {
+    hideAdminBanner: true,
+    ...(loginEnabled ? { accountSlot: <AccountCards /> } : {}),
+  });
 };
 
 export type {

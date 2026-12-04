@@ -29,7 +29,7 @@ import {
   useFileSelection,
   useFileActions,
 } from "@editor/contexts/FileContext";
-import { isStirlingFile } from "@editor/types/fileContext";
+import { isHVHFile } from "@editor/types/fileContext";
 import { useFileActionTerminology } from "@editor/hooks/useFileActionTerminology";
 import { useFileActionIcons } from "@editor/hooks/useFileActionIcons";
 import { useToolWorkflow } from "@editor/contexts/ToolWorkflowContext";
@@ -226,6 +226,7 @@ export default function WorkbenchBar({
     singleFile: currentView === "viewer",
     onSaveLocalCopy: () => void workbenchSave.saveCopy(),
     fileFor: workbenchSave.viewerFileFor,
+    getDriveFiles: workbenchSave.filesForDrive,
   });
 
   const printAccess = usePdfAccess(activeFileId);
@@ -256,17 +257,15 @@ export default function WorkbenchBar({
     } else if (currentView === "viewer") {
       const file =
         (activeFileId
-          ? activeFiles.find(
-              (f) => isStirlingFile(f) && f.fileId === activeFileId,
-            )
+          ? activeFiles.find((f) => isHVHFile(f) && f.fileId === activeFileId)
           : null) ?? activeFiles[0];
       const countBeforeRemove = activeFiles.length;
-      if (file && isStirlingFile(file)) {
+      if (file && isHVHFile(file)) {
         // Pick the next file to show before removing, so the sidebar stays in sync.
         const remaining = activeFiles.filter(
-          (f) => isStirlingFile(f) && f.fileId !== file.fileId,
+          (f) => isHVHFile(f) && f.fileId !== file.fileId,
         );
-        const nextFile = remaining.find(isStirlingFile) ?? null;
+        const nextFile = remaining.find(isHVHFile) ?? null;
         await fileActions.removeFiles([file.fileId], false);
         if (countBeforeRemove <= 1) {
           setCurrentView("fileEditor");

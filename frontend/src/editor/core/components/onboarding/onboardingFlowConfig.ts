@@ -6,8 +6,6 @@ import PlanOverviewSlide from "@editor/components/onboarding/slides/PlanOverview
 import ServerLicenseSlide from "@editor/components/onboarding/slides/ServerLicenseSlide";
 import FirstLoginSlide from "@editor/components/onboarding/slides/FirstLoginSlide";
 import TourOverviewSlide from "@editor/components/onboarding/slides/TourOverviewSlide";
-import AnalyticsChoiceSlide from "@editor/components/onboarding/slides/AnalyticsChoiceSlide";
-import MFASetupSlide from "@editor/components/onboarding/slides/MFASetupSlide";
 import { LicenseNotice } from "@editor/types/types";
 import type {
   OSOption,
@@ -26,9 +24,7 @@ export type SlideId =
   | "security-check"
   | "admin-overview"
   | "server-license"
-  | "tour-overview"
-  | "analytics-choice"
-  | "mfa-setup";
+  | "tour-overview";
 
 export type HeroType =
   | "rocket"
@@ -36,8 +32,7 @@ export type HeroType =
   | "shield"
   | "diamond"
   | "logo"
-  | "lock"
-  | "analytics";
+  | "lock";
 
 export type ButtonAction =
   | "next"
@@ -52,9 +47,7 @@ export type ButtonAction =
   | "open-processor"
   | "see-plans"
   | "skip-to-license"
-  | "skip-tour"
-  | "enable-analytics"
-  | "disable-analytics";
+  | "skip-tour";
 
 export interface FlowState {
   selectedRole: "admin" | "user" | null;
@@ -73,9 +66,6 @@ export interface SlideFactoryParams {
   firstLoginUsername?: string;
   onPasswordChanged?: () => void;
   usingDefaultCredentials?: boolean;
-  analyticsError?: string | null;
-  analyticsLoading?: boolean;
-  onMfaSetupComplete?: () => void;
 }
 
 export type HeroDefinition = HeroDefinitionBase<HeroType>;
@@ -298,36 +288,5 @@ export const SLIDE_DEFINITIONS: Record<SlideId, SlideDefinition> = {
         action: "launch-tools",
       },
     ],
-  },
-  "analytics-choice": {
-    id: "analytics-choice",
-    createSlide: ({ analyticsError }) =>
-      AnalyticsChoiceSlide({ analyticsError }),
-    hero: { type: "analytics" },
-    buttons: [
-      {
-        key: "analytics-disable",
-        type: "button",
-        label: "no",
-        variant: "secondary",
-        group: "left",
-        action: "disable-analytics",
-      },
-      {
-        key: "analytics-enable",
-        type: "button",
-        label: "yes",
-        variant: "primary",
-        group: "right",
-        action: "enable-analytics",
-      },
-    ],
-  },
-  "mfa-setup": {
-    id: "mfa-setup",
-    createSlide: ({ onMfaSetupComplete = () => {} }: SlideFactoryParams) =>
-      MFASetupSlide({ onMfaSetupComplete }),
-    hero: { type: "lock" },
-    buttons: [], // Form has its own submit button
   },
 };

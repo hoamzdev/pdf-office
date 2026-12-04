@@ -1,0 +1,55 @@
+name: Build Windows Desktop (.exe)
+
+on:
+  workflow_dispatch:
+    inputs:
+      backend_url:
+        description: "Backend URL baked into the desktop installer"
+        required: true
+        default: "https://hvhofficepdf.com"
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Setup Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: frontend/src-tauri
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Configure desktop backend URL
+        shell: bash
+        run: |
+          echo "VITE_DESKTOP_BACKEND_URL=${{ inputs.backend_url }}" > .env.desktop.local
+
+      - name: Build Tauri Windows installer (.exe / .msi)
+        run: npm run desktop:build
+
+      - name: Upload Windows installer artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: hvh-pdf-windows-installer
+          path: |
+            frontend/src-tauri/target/release/bundle/nsis/*.exe
+            frontend/src-tauri/target/release/bundle/msi/*.msi
+          if-no-files-found: error

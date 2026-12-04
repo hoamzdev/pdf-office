@@ -67,14 +67,14 @@ function getErrorMessage(error: unknown, fallback: string): string {
   return error instanceof Error ? error.message : fallback;
 }
 
-const OAUTH_REDIRECT_COOKIE = "stirling_redirect_path";
+const OAUTH_REDIRECT_COOKIE = "hvh_redirect_path";
 const OAUTH_REDIRECT_COOKIE_MAX_AGE = 60 * 5; // 5 minutes
 
 function defaultRedirectPath(): string {
   return `${basePath() || ""}/auth/callback`;
 }
 
-export const POST_LOGIN_REDIRECT_STORAGE_KEY = "stirling_post_login_path";
+export const POST_LOGIN_REDIRECT_STORAGE_KEY = "hvh_post_login_path";
 
 function normalizeRedirectPath(target?: string): string {
   if (!target || typeof target !== "string") {
@@ -566,7 +566,7 @@ class SpringAuthClient {
    * Sign in with OAuth/SAML provider (GitHub, Google, Authentik, etc.)
    * This redirects to the Spring OAuth2/SAML2 authorization endpoint
    *
-   * @param params.provider - Full auth path from backend (e.g., '/oauth2/authorization/google', '/saml2/authenticate/stirling')
+   * @param params.provider - Full auth path from backend (e.g., '/oauth2/authorization/google', '/saml2/authenticate/hvh')
    *                          The backend provides the complete path including the auth type and provider ID
    */
   async signInWithOAuth(params: {
@@ -605,8 +605,8 @@ class SpringAuthClient {
    */
   async signOut(): Promise<{ error: AuthError | null }> {
     try {
-      localStorage.removeItem("stirling.portalSaasOwner");
-      sessionStorage.removeItem("stirling.portalConnect");
+      localStorage.removeItem("hvh.portalSaasOwner");
+      sessionStorage.removeItem("hvh.portalConnect");
       Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i))
         .filter(
           (key): key is string =>
@@ -615,7 +615,7 @@ class SpringAuthClient {
         .forEach((key) => localStorage.removeItem(key));
       if (typeof window !== "undefined") {
         window.sessionStorage.setItem(
-          "stirling_sso_auto_login_logged_out",
+          "hvh_sso_auto_login_logged_out",
           "1",
         );
       }

@@ -15,31 +15,16 @@ import {
   connectionModeService,
   JWT_EXPIRED_PROMPTED_KEY,
   type ConnectionConfig,
+  type ConnectionMode,
 } from "@editor/services/connectionModeService";
-import { STIRLING_SAAS_URL } from "@editor/constants/connection";
 import { tauriBackendService } from "@editor/services/tauriBackendService";
 import { selfHostedServerMonitor } from "@editor/services/selfHostedServerMonitor";
 import { authService } from "@editor/services/authService";
-import { endpointAvailabilityService } from "@editor/services/endpointAvailabilityService";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { isTauri } from "@tauri-apps/api/core";
 import UpdateModal from "@editor-core/components/shared/UpdateModal";
 import { useDesktopUpdatePopup } from "@editor/hooks/useDesktopUpdatePopup";
 import { useLocalProcessingOnly } from "@editor/hooks/useLocalProcessingOnly";
-
-// Common tool endpoints to preload for faster first-use
-const COMMON_TOOL_ENDPOINTS = [
-  "/api/v1/misc/compress-pdf",
-  "/api/v1/general/merge-pdfs",
-  "/api/v1/general/split-pages",
-  "/api/v1/convert/pdf/img",
-  "/api/v1/convert/img/pdf",
-  "/api/v1/general/rotate-pdf",
-  "/api/v1/misc/add-watermark",
-  "/api/v1/security/add-password",
-  "/api/v1/security/remove-password",
-  "/api/v1/general/extract-pages",
-];
 
 /**
  * Desktop application providers
@@ -50,21 +35,21 @@ export function AppProviders({ children }: { children: ReactNode }) {
   const localOnly = useLocalProcessingOnly();
   const { isFirstLaunch, setupComplete } = useFirstLaunchCheck();
   const updatePopup = useDesktopUpdatePopup();
-  const [connectionMode, setConnectionMode] = useState<
-    "saas" | "selfhosted" | "local" | null
-  >(null);
+  const [connectionMode, setConnectionMode] = useState<ConnectionMode | null>(
+    null,
+  );
   const [authChecked, setAuthChecked] = useState(false);
   const [pendingSignIn, setPendingSignIn] = useState(false);
   // Prevent first-launch setup from running twice when connectionMode state update re-triggers the effect
   const firstLaunchInitiated = useRef(false);
-  // Key incremented on every connection mode change after initial load — forces SaaS provider
+  // Key incremented on every connection mode change after initial load — forces provider
   // tree to remount without a full page reload (avoids Windows WebView2 freeze on window.location.reload()).
   const [appKey, setAppKey] = useState(0);
   const hasLoadedInitialMode = useRef(false);
   // The mode the current appKey reflects. A same-mode notify (e.g. "continue without
   // signing in" re-selecting local while already local) must not remount the provider
   // tree - that resets DesktopOnboardingModal mid-flow and re-shows the welcome slide.
-  const lastAppliedMode = useRef<"saas" | "selfhosted" | "local" | null>(null);
+  const lastAppliedMode = useRef<ConnectionMode | null>(null);
 
   const initializeConnectionMode = useCallback((config: ConnectionConfig) => {
     if (hasLoadedInitialMode.current) return;
@@ -125,21 +110,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
 
     if (!isFirstLaunch && setupComplete) {
       if (connectionMode === "local") {
-        // Even in local mode, check for a valid JWT — on Windows, the OAuth callback
-        // can complete without switchToSaaS() being called (race condition), leaving
-        // LOCAL_MODE_STORAGE_KEY set while the user has a valid session. Upgrade to
-        // SaaS mode automatically so credits/billing/team features work correctly.
-        authService
-          .isAuthenticated()
-          .then(async (isAuth) => {
-            if (isAuth) {
-              await connectionModeService
-                .switchToSaaS(STIRLING_SAAS_URL)
-                .catch(console.error);
-              setConnectionMode("saas");
-            }
-          })
-          .finally(() => setAuthChecked(true));
+        setAuthChecked(true);
       } else {
         authService
           .isAuthenticated()
@@ -228,44 +199,8 @@ export function AppProviders({ children }: { children: ReactNode }) {
   // Initialize monitoring for bundled backend (already started in Rust)
   // This sets up port detection and health checks
   const shouldMonitorBackend =
-    setupComplete &&
-    !isFirstLaunch &&
-    (connectionMode === "saas" || connectionMode === "local" || localOnly);
+    setupComplete && !isFirstLaunch && (connectionMode === "local" || localOnly);
   useBackendInitializer(shouldMonitorBackend);
-
-  // Preload endpoint availability for the local bundled backend.
-  // SaaS mode: triggers when the bundled backend reports healthy.
-  // Self-hosted mode: triggers when the local bundled backend port is discovered
-  //   (so useSelfHostedToolAvailability can use the cache instead of making
-  //   individual requests per-tool when the remote server goes offline).
-  const shouldPreloadLocalEndpoints =
-    (setupComplete && !isFirstLaunch && connectionMode === "saas") ||
-    (setupComplete && !isFirstLaunch && connectionMode === "local") ||
-    (setupComplete && !isFirstLaunch && connectionMode === "selfhosted");
-  useEffect(() => {
-    if (!shouldPreloadLocalEndpoints) return;
-
-    const tryPreload = () => {
-      const backendUrl = tauriBackendService.getBackendUrl();
-      if (!backendUrl) return;
-      // tauriBackendService.isOnline now always reflects the local backend.
-      // Wait for it to be healthy before preloading in both modes.
-      if (!tauriBackendService.isOnline) return;
-      console.debug(
-        "[AppProviders] Preloading common tool endpoints for local backend",
-      );
-      void endpointAvailabilityService.preloadEndpoints(
-        COMMON_TOOL_ENDPOINTS,
-        backendUrl,
-      );
-    };
-
-    const unsubscribe = tauriBackendService.subscribeToStatus(() =>
-      tryPreload(),
-    );
-    tryPreload();
-    return unsubscribe;
-  }, [shouldPreloadLocalEndpoints, connectionMode]);
 
   // Dispatch sign-in modal after authChecked so SignInModal's listener is registered.
   // (Child effects run before parent effects, so this fires after SignInModal mounts.)
@@ -361,7 +296,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
             {children}
             {/* Desktop onboarding modal: welcome slide → sign-in slide, shown once on first launch */}
             <DesktopOnboardingModal />
-            {/* Global sign-in modal, opened via stirling:open-sign-in event */}
+            {/* Global sign-in modal, opened via hvh:open-sign-in event */}
             <SignInModal />
             {/* Desktop auto-update popup */}
             {updatePopupModal}

@@ -1,4 +1,4 @@
-import { StirlingFileStub, FileId } from "@editor/types/fileContext";
+import { HVHFileStub, FileId } from "@editor/types/fileContext";
 import { fileStorage } from "@editor/services/fileStorage";
 import {
   DiskUnavailableReason,
@@ -20,13 +20,13 @@ export type { DetachedOpenFile, PruneOptions };
  *  the open path re-checks for the delete-after-draw race. No-op off desktop. */
 
 /** True for real local IndexedDB records; ephemeral `server-`/`shared-` stubs have no disk link. */
-export function hasLocalRecord(stub: StirlingFileStub): boolean {
+export function hasLocalRecord(stub: HVHFileStub): boolean {
   return !stub.id.startsWith("server-") && !stub.id.startsWith("shared-");
 }
 
 /** Unedited v1 holds the same bytes as disk, so losing it loses nothing unique.
  *  Non-leaf is excluded: it is the version-history root "revert to original" needs. */
-export function isPristineLocalPassthrough(stub: StirlingFileStub): boolean {
+export function isPristineLocalPassthrough(stub: HVHFileStub): boolean {
   return (
     !stub.isDirty &&
     stub.isLeaf !== false &&
@@ -38,9 +38,9 @@ export function isPristineLocalPassthrough(stub: StirlingFileStub): boolean {
 /** Local-only stubs with a dead `localFilePath`: pristine passthroughs are deleted, the rest are
  *  detached (old path kept for the UI). Server-backed skipped - the server may hold the only copy. */
 export async function pruneMissingRecentFiles(
-  stubs: StirlingFileStub[],
+  stubs: HVHFileStub[],
   options: PruneOptions = {},
-): Promise<StirlingFileStub[]> {
+): Promise<HVHFileStub[]> {
   if (!desktopFileLinkingSupported) return stubs;
 
   const linked = stubs.filter(
@@ -62,7 +62,7 @@ export async function pruneMissingRecentFiles(
 
   const openIds = options.openFileIds;
   const toDelete: FileId[] = [];
-  const toDetach: StirlingFileStub[] = [];
+  const toDetach: HVHFileStub[] = [];
   const detachedOpen: DetachedOpenFile[] = [];
   linked.forEach((stub, i) => {
     if (states[i].availability !== "gone") return;
@@ -91,7 +91,7 @@ export async function pruneMissingRecentFiles(
 
   if (toDelete.length > 0) {
     try {
-      await fileStorage.deleteMultipleStirlingFiles(toDelete);
+      await fileStorage.deleteMultipleHVHFiles(toDelete);
     } catch (error) {
       console.error("[pruneMissingRecentFiles] delete failed:", error);
     }

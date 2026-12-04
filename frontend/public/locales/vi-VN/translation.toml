@@ -671,9 +671,9 @@ description = "Cấu hình lưu trữ tạm thời và hành vi dọn dẹp"
 label = "Quản lý tệp tạm"
 
 [admin.settings.advanced.tempFileManagement.baseTmpDir]
-description = "Thư mục cơ sở cho tệp tạm (để trống dùng mặc định: java.io.tmpdir/stirling-pdf)"
+description = "Thư mục cơ sở cho tệp tạm (để trống dùng mặc định: java.io.tmpdir/hvh-pdf)"
 label = "Thư mục tạm cơ sở"
-placeholder = "Mặc định: java.io.tmpdir/stirling-pdf"
+placeholder = "Mặc định: java.io.tmpdir/hvh-pdf"
 
 [admin.settings.advanced.tempFileManagement.cleanupIntervalMinutes]
 description = "Tần suất chạy dọn dẹp (tính theo phút)"
@@ -867,7 +867,7 @@ description = "Thời gian chờ cho các yêu cầu AI tiêu chuẩn tới engi
 label = "Thời gian chờ yêu cầu (giây)"
 
 [admin.settings.ai.general.url]
-description = "URL nội bộ của Python AI engine, ví dụ http://stirling-pdf-engine:5001."
+description = "URL nội bộ của Python AI engine, ví dụ http://hvh-pdf-engine:5001."
 label = "URL công cụ AI"
 
 [admin.settings.ai.limits]
@@ -949,7 +949,7 @@ url = "URL engine"
 
 [admin.settings.ai.status.cloud]
 hostDown = "Ngừng hoạt động"
-hostLabel = "Stirling.com"
+hostLabel = "HVH.com"
 hostUp = "Hoạt động"
 name = "HVH PDF Cloud"
 sharingLabel = "Chia sẻ AI"
@@ -4120,8 +4120,8 @@ selectSourceFormatFirst = "Trước tiên hãy chọn định dạng nguồn"
 settings = "Cài đặt"
 single = "Một tệp"
 sourceFormatPlaceholder = "Định dạng nguồn"
-stirlingOfficeConvert = "Sử dụng HVH PDF Office Convert (beta)"
-stirlingOfficeConvertDescription = "Chuyển đổi tốt hơn, nhanh hơn với ít bộ nhớ hơn. Tắt để sử dụng trình chuyển đổi tiêu chuẩn."
+hvhOfficeConvert = "Sử dụng HVH PDF Office Convert (beta)"
+hvhOfficeConvertDescription = "Chuyển đổi tốt hơn, nhanh hơn với ít bộ nhớ hơn. Tắt để sử dụng trình chuyển đổi tiêu chuẩn."
 strictMode = "Chế độ nghiêm ngặt"
 strictModeDesc = "Báo lỗi nếu chuyển đổi không hoàn hảo (dùng xác minh VeraPDF)"
 svgPdfOptions = "Tùy chọn SVG sang PDF"
@@ -8135,7 +8135,7 @@ openFailed = "Không thể mở trình duyệt của bạn. Mở Mức sử dụ
 [portal.accountLink.panel]
 instancesSub = "Máy chủ self-hosted được kết nối với cùng một đội."
 instancesTitle = "Instance đã kết nối"
-manageCloud = "Quản lý trên stirling.com"
+manageCloud = "Quản lý trên hvhpdf.com"
 otherInstancesSub = "Các server tự lưu trữ khác được kết nối với cùng nhóm trong HVH PDF Cloud."
 otherInstancesTitle = "Các phiên bản được kết nối khác"
 revokeError = "Không thể thu hồi phiên bản"
@@ -8944,114 +8944,6 @@ label = "Webhook"
 baseUrlPlaceholder = "https://hooks.zapier.com/hooks/catch/..."
 description = "Kích hoạt một Zap hoặc Make scenario từ một chính sách."
 label = "Zapier & Make"
-
-[portal.docs]
-browse = "Duyệt tài liệu"
-viewSource = "Xem mã nguồn trên GitHub"
-
-[portal.docs.authentication]
-codeCaption = "mọi yêu cầu"
-eyebrow = "BẮT ĐẦU"
-lead = "Tất cả yêu cầu xác thực bằng bearer token. Khóa được giới hạn theo môi trường và không bao giờ hết hạn trừ khi được xoay vòng."
-liveKey = "Khóa production — có tính phí, giới hạn tốc độ theo gói của bạn."
-testKey = "Khóa Sandbox — miễn phí, trả về fixture tổng hợp."
-title = "Xác thực"
-
-[portal.docs.components]
-codeCaption = "nhúng trình xem"
-eyebrow = "THÀNH PHẦN"
-lead = "UI có thể nhúng cho hàng đợi xem xét và kiểm tra tài liệu. Dùng kiểu của riêng bạn hoặc dùng theme đi kèm."
-title = "Trình xem thả vào dùng ngay"
-
-[portal.docs.endpoints]
-eyebrow = "THAM CHIẾU API"
-fieldCount_one = "{{count}} trường"
-fieldCount_other = "{{count}} trường"
-filterAll = "Tất cả"
-filterAriaLabel = "Lọc endpoint theo ngành dọc"
-lead = "Mỗi loại tài liệu là một endpoint có kiểu. POST một tệp, nhận JSON đã xác thực schema. Lọc theo ngành dọc bên dưới."
-title = "Endpoint"
-
-[portal.docs.errors]
-codeCaption = "422 Unprocessable Entity"
-eyebrow = "THAM CHIẾU API"
-lead = "Lỗi trả về một mã ổn định, máy đọc được cùng thông báo cho người dùng. Phần thân 4xx luôn bao gồm request_id để hỗ trợ."
-title = "Lỗi"
-
-[portal.docs.nav]
-ariaLabel = "Tài liệu"
-
-[portal.docs.nav.empty]
-description = "Không thể tải chỉ mục tài liệu."
-title = "Tài liệu không khả dụng"
-
-[portal.docs.quickstart]
-eyebrow = "BẮT ĐẦU"
-lead = "Gửi tài liệu đầu tiên của bạn đến một endpoint có kiểu và nhận JSON có cấu trúc chỉ trong ba bước. Không cần huấn luyện mô hình, không cần prompt engineering."
-title = "Bắt đầu nhanh"
-
-[portal.docs.quickstart.callout]
-bodyAfterLink = "để có công thức sao chép-dán."
-bodyBeforeLink = "đấu nối cùng lệnh gọi vào một pipeline để nối chuỗi xác thực, che dữ liệu và gửi đi — hoặc cung cấp nó cho agent qua MCP. Xem"
-label = "Tiếp theo:"
-link = "Playbooks"
-
-[portal.docs.quickstart.step1]
-body = "Tạo khóa có phạm vi từ tab Hạ tầng. Khóa mang theo giới hạn tốc độ và danh sách IP được phép tùy chọn. Xuất nó vào shell của bạn:"
-title = "Cấp khóa API"
-
-[portal.docs.quickstart.step2]
-body = "POST một tệp đến bất kỳ endpoint có kiểu nào. Endpoint xác định schema bạn nhận lại — ở đây là trình trích xuất hóa đơn."
-snippetCaption = "trích xuất hóa đơn"
-title = "Gửi tài liệu"
-
-[portal.docs.quickstart.step3]
-body = "Mọi phản hồi được xác thực theo schema của endpoint, với điểm tin cậy và nguồn gốc theo từng trường."
-codeCaption = "200 OK"
-title = "Đọc kết quả có cấu trúc"
-
-[portal.docs.rateLimits]
-burst = "Burst"
-codeCaption = "429 Too Many Requests"
-concurrency = "Đồng thời"
-eyebrow = "BẮT ĐẦU"
-lead = "Giới hạn mở rộng theo gói của bạn. Phản hồi 429 bao gồm header Retry-After; SDK tự động lùi lại."
-requestsPerMinute = "Yêu cầu / phút"
-title = "Giới hạn tốc độ & hạn mức"
-
-[portal.docs.recipes]
-cloneButton = "Sao chép recipe"
-eyebrow = "PLAYBOOKS"
-lead = "Các mẫu end-to-end nối chuỗi nguồn, thao tác và đích đến. Mỗi mẫu ánh xạ đến một pipeline mà bạn có thể sao chép."
-title = "Recipe"
-
-[portal.docs.sdks]
-eyebrow = "SDKS"
-lead = "Client chính chủ với phản hồi có kiểu, tự động thử lại và tải lên streaming. Tất cả theo dõi cùng catalogue endpoint."
-title = "SDK chính thức"
-
-[portal.docs.sdks.status]
-beta = "Beta"
-deprecated = "Không còn dùng"
-
-[portal.docs.skills]
-eyebrow = "KỸ NĂNG"
-lead = "Các năng lực đi kèm, có tên, mà agent của bạn gọi như một công cụ duy nhất. Mỗi kỹ năng là một chuỗi thao tác xác định với đánh giá đính kèm."
-title = "Kỹ năng agent"
-
-[portal.docs.toc]
-title = "Trên trang này"
-
-[portal.docs.webhooks]
-codeCaption = "document.processed"
-eyebrow = "THAM CHIẾU API"
-lead = "Đăng ký các sự kiện document.processed, pipeline.completed và quota.threshold. Payload được ký bằng HMAC-SHA256."
-title = "Webhooks"
-
-[portal.docs.webhooks.callout]
-afterHelper = "trợ giúp."
-beforeHelper = "header với bí mật ký của bạn trước khi tin tưởng một payload. SDK đi kèm một"
-beforeSignature = "Xác minh"
 
 [portal.documents]
 exportCsv = "Xuất CSV"
@@ -10156,7 +10048,7 @@ label = "Headers"
 
 [portal.policies.operations.fields.index]
 label = "Chỉ mục"
-placeholder = "stirling-audit"
+placeholder = "hvh-audit"
 
 [portal.policies.operations.fields.issueKey]
 label = "Khóa sự cố"
@@ -10205,7 +10097,7 @@ placeholder = "records@acme.com"
 
 [portal.policies.operations.fields.username]
 label = "Tên người dùng Nextcloud"
-placeholder = "svc-stirling"
+placeholder = "svc-hvh"
 
 [portal.policies.operations.googlechatNotify]
 description = "Thông báo cho một space rằng chính sách đã xử lý một tài liệu."
@@ -11283,7 +11175,6 @@ files = "Tệp"
 
 [quickNav]
 account = "Tài khoản"
-docs = "Tài liệu"
 editor = "Trình chỉnh sửa"
 home = "HVH PDF"
 invite = "Mời"
@@ -11301,9 +11192,7 @@ tags = "xem,mở,hiển thị,đọc,trình xem,trình xem PDF,trình đọc PDF
 addDocument = "Thêm tệp"
 bookmarks = "Dấu trang"
 close = "Đóng tài liệu"
-comment = "Bình luận"
 label = "Công cụ đọc"
-readAloud = "Đọc to"
 rotateLeft = "Xoay trái"
 rotateRight = "Xoay phải"
 search = "Tìm trong tài liệu"
@@ -13805,7 +13694,6 @@ noPdfProvided = "Chưa cung cấp PDF"
 onlyPdfSupported = "Định dạng tệp này không được hỗ trợ để xem trước."
 pageNavigation = "Điều hướng trang"
 previousPage = "Trang trước"
-readAloudFromHere = "Đọc to từ đây"
 saveChangesErrorBody = "Không thể lưu tài liệu. Vui lòng thử lại."
 saveChangesErrorTitle = "Không thể lưu thay đổi"
 singlePageView = "Chế độ xem trang đơn"
@@ -13853,45 +13741,8 @@ title = "Dấu trang"
 untitled = "Chưa có tiêu đề"
 
 [viewer.comments]
-addComment = "Thêm bình luận"
-addCommentPlaceholder = "Thêm bình luận..."
 addLink = "Thêm liên kết"
-addReplyPlaceholder = "Thêm trả lời..."
-cancelClearAll = "Hủy"
-clearAll = "Xóa tất cả bình luận"
-clearAllDescription = "Việc này xóa bình luận và trả lời khỏi thanh bên nhưng giữ lại mọi chú thích đính kèm trong tài liệu."
-clearAllTitle = "Xóa tất cả bình luận?"
-close = "Đóng bình luận"
-closeSidebar = "Đóng thanh bên bình luận"
-deleteAnnotationAndComment = "Xóa chú thích & bình luận"
-deleteDescription = "Chú thích này có kèm một bình luận. Bạn có thể chỉ gỡ bình luận khỏi thanh bên và giữ lại chú thích, hoặc xóa tất cả."
-deleteTitle = "Gỡ chú thích khỏi phần bình luận?"
-exportCsv = "Xuất dưới dạng CSV"
 goToLink = "Đi tới liên kết"
-hint = "Đặt bình luận bằng các công cụ Bình luận, Chèn văn bản hoặc Thay thế văn bản. Chúng sẽ xuất hiện tại đây theo từng trang."
-locateAnnotation = "Định vị trong tài liệu"
-moreActions = "Thao tác khác"
-nComments_one = "{{count}} bình luận"
-nComments_other = "{{count}} bình luận"
-noMatch = "Không có bình luận nào khớp với tìm kiếm của bạn"
-pageLabel = "Trang {{page}}"
-placingHint = "Nhấp vào một trang để đặt… (hủy)"
-removeCommentOnly = "Chỉ gỡ bình luận"
-saveReply = "Lưu trả lời"
-searchPlaceholder = "Tìm kiếm bình luận"
-title = "Bình luận"
-typeComment = "Bình luận"
-typeInsertText = "Chèn văn bản"
-typeReplaceText = "Thay thế văn bản"
-viewComment = "Xem bình luận"
-
-[viewer.comments.csv]
-author = "Tác giả"
-comment = "Bình luận"
-inReplyTo = "Trả lời"
-modifiedUtc = "Sửa đổi lần cuối (UTC)"
-page = "Trang"
-thread = "Luồng"
 
 [viewer.error]
 loadError = "Không thể tải PDF"
@@ -14166,9 +14017,6 @@ moreActions = "Thêm hành động"
 pageEditor = "Trình chỉnh sửa trang"
 panMode = "Chế độ di chuyển"
 print = "In PDF"
-readAloud = "Đọc to"
-readAloudLanguage = "Ngôn ngữ"
-readAloudSpeed = "Tốc độ"
 redact = "Bôi đen"
 rotateLeft = "Xoay trái"
 rotateRight = "Xoay phải"
@@ -14188,7 +14036,6 @@ showToolbar = "Hiện thanh công cụ"
 toggleAnnotations = "Bật/Tắt hiển thị chú thích"
 toggleAttachments = "Bật/Tắt tệp đính kèm"
 toggleBookmarks = "Dấu trang (Mục lục)"
-toggleComments = "Bình luận"
 toggleLayers = "Bật/Tắt lớp"
 toggleSidebar = "Bật/Tắt thanh bên"
 viewer = "Trình xem"

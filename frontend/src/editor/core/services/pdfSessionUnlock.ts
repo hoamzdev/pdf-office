@@ -13,7 +13,7 @@ import apiClient from "@editor/services/apiClient";
 import axios, { type CancelToken } from "axios";
 import i18n from "i18next";
 
-import type { StirlingFile } from "@editor/types/fileContext";
+import type { HVHFile } from "@editor/types/fileContext";
 import { PdfErrorCode, PdfPermissionFlag } from "@embedpdf/models";
 import { zipFileService } from "@editor/services/zipFileService";
 
@@ -202,15 +202,15 @@ async function ensureAccessUnlessDamaged(
 
 /** Checks the whole selection before processing; encryption hints request authentication but never grant access. */
 export async function preflightPdfOperation(
-  files: readonly StirlingFile[],
+  files: readonly HVHFile[],
   endpoint: string | undefined,
   combinesFiles: boolean,
-  requestOwner: (file: StirlingFile) => Promise<boolean>,
+  requestOwner: (file: HVHFile) => Promise<boolean>,
   signal?: AbortSignal,
-  isKnownEncrypted: (file: StirlingFile) => boolean = () => false,
+  isKnownEncrypted: (file: HVHFile) => boolean = () => false,
   editsInBrowser = false,
 ): Promise<boolean> {
-  const protectedFiles: StirlingFile[] = [];
+  const protectedFiles: HVHFile[] = [];
   const changesProtection =
     endpoint !== undefined && PASSWORD_ENDPOINTS.has(endpoint);
   for (const file of files) {
@@ -298,7 +298,7 @@ export function assertPdfSessionEditable(access: PdfAccess | undefined): void {
  * Navigation cancels fresh permission reads; preparation stops on explicit cancellation or source closure.
  */
 export async function prepareUnlockedFile(
-  file: StirlingFile,
+  file: HVHFile,
   endpoint: string | undefined,
   inspectionSignal?: AbortSignal,
   cancelToken?: CancelToken,

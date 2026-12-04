@@ -45,20 +45,20 @@ export interface ProcessedFileMetadata {
 }
 
 /**
- * StirlingFileStub - Metadata record for files in the active workbench session
+ * HVHFileStub - Metadata record for files in the active workbench session
  *
  * Contains UI display data and processing state. Actual File objects stored
  * separately in refs for memory efficiency. Supports multi-tool workflows
  * where files persist across tool operations.
  */
 /**
- * StirlingFileStub - Runtime UI metadata for files in the active workbench session
+ * HVHFileStub - Runtime UI metadata for files in the active workbench session
  *
  * Contains UI display data and processing state. Actual File objects stored
  * separately in refs for memory efficiency. Supports multi-tool workflows
  * where files persist across tool operations.
  */
-export interface StirlingFileStub extends BaseFileMetadata {
+export interface HVHFileStub extends BaseFileMetadata {
   quickKey?: string; // Fast deduplication key: name|size|lastModified
   thumbnailUrl?: string; // Generated thumbnail blob URL for visual display
   blobUrl?: string; // File access blob URL for downloads/processing
@@ -115,7 +115,7 @@ export interface StirlingFileStub extends BaseFileMetadata {
 
 export interface FileContextNormalizedFiles {
   ids: FileId[];
-  byId: Record<FileId, StirlingFileStub>;
+  byId: Record<FileId, HVHFileStub>;
 }
 
 export function createFileId(): FileId {
@@ -129,13 +129,13 @@ export function createQuickKey(file: File): string {
 }
 
 // HVH PDF file with embedded UUID - replaces loose File + FileId parameter passing
-export interface StirlingFile extends File {
+export interface HVHFile extends File {
   readonly fileId: FileId;
   readonly quickKey: string; // Fast deduplication key: name|size|lastModified
 }
 
 // Type guard to check if a File object has an embedded fileId
-export function isStirlingFile(file: File | Blob): file is StirlingFile {
+export function isHVHFile(file: File | Blob): file is HVHFile {
   const candidate = file as { fileId?: unknown; quickKey?: unknown };
   return (
     file instanceof File &&
@@ -158,8 +158,8 @@ export function getFormFillFileId(
 ): string | null {
   if (!file) return null;
 
-  if (isStirlingFile(file)) {
-    return `stirling-${file.fileId}-${file.quickKey}`;
+  if (isHVHFile(file)) {
+    return `hvh-${file.fileId}-${file.quickKey}`;
   }
 
   if (file instanceof File) {
@@ -190,15 +190,15 @@ export function documentBytesReplaced(
 }
 
 /** Storage reads opt out of rebinding: reading a copy must not revoke access to the active bytes. */
-export function createStirlingFile(
+export function createHVHFile(
   file: File,
   id?: FileId,
   options?: { bindSessionAccess?: boolean },
-): StirlingFile {
+): HVHFile {
   // If the file already has HVH PDF metadata and we aren't trying to override it,
   // return as–is. When a new id is requested we clone the File so we can embed
   // the fresh identifier without mutating the original object.
-  if (isStirlingFile(file)) {
+  if (isHVHFile(file)) {
     if (!id || file.fileId === id) {
       return file;
     }
@@ -231,21 +231,21 @@ export function createStirlingFile(
   });
 
   if (options?.bindSessionAccess !== false) bindPdfAccess(file, fileId);
-  return file as StirlingFile;
+  return file as HVHFile;
 }
 
-// Extract FileIds from StirlingFile array
-export function extractFileIds(files: StirlingFile[]): FileId[] {
+// Extract FileIds from HVHFile array
+export function extractFileIds(files: HVHFile[]): FileId[] {
   return files.map((file) => file.fileId);
 }
 
-// Extract regular File objects from StirlingFile array
-export function extractFiles(files: StirlingFile[]): File[] {
+// Extract regular File objects from HVHFile array
+export function extractFiles(files: HVHFile[]): File[] {
   return files;
 }
 
-// Check if an object is a File or StirlingFile (replaces instanceof File checks)
-export function isFileObject(obj: unknown): obj is File | StirlingFile {
+// Check if an object is a File or HVHFile (replaces instanceof File checks)
+export function isFileObject(obj: unknown): obj is File | HVHFile {
   const o = obj as {
     name?: unknown;
     size?: unknown;
@@ -263,12 +263,12 @@ export function isFileObject(obj: unknown): obj is File | StirlingFile {
   );
 }
 
-export function createNewStirlingFileStub(
+export function createNewHVHFileStub(
   file: File,
   id?: FileId,
   thumbnail?: string,
   processedFileMetadata?: ProcessedFileMetadata,
-): StirlingFileStub {
+): HVHFileStub {
   const fileId = id || createFileId();
   return {
     id: fileId,
@@ -286,7 +286,7 @@ export function createNewStirlingFileStub(
   };
 }
 
-export function revokeFileResources(record: StirlingFileStub): void {
+export function revokeFileResources(record: HVHFileStub): void {
   // Only revoke blob: URLs to prevent errors on other schemes
   if (record.thumbnailUrl && record.thumbnailUrl.startsWith("blob:")) {
     try {
@@ -333,7 +333,7 @@ export interface FileContextState {
   // Core file management - lightweight file IDs only
   files: {
     ids: FileId[];
-    byId: Record<FileId, StirlingFileStub>;
+    byId: Record<FileId, HVHFileStub>;
   };
 
   // Pinned files - files that won't be consumed by tools
@@ -353,11 +353,11 @@ export interface FileContextState {
 // Action types for reducer pattern
 export type FileContextAction =
   // File management actions
-  | { type: "ADD_FILES"; payload: { stirlingFileStubs: StirlingFileStub[] } }
+  | { type: "ADD_FILES"; payload: { hvhFileStubs: HVHFileStub[] } }
   | { type: "REMOVE_FILES"; payload: { fileIds: FileId[] } }
   | {
       type: "UPDATE_FILE_RECORD";
-      payload: { id: FileId; updates: Partial<StirlingFileStub> };
+      payload: { id: FileId; updates: Partial<HVHFileStub> };
     }
   | { type: "REORDER_FILES"; payload: { orderedFileIds: FileId[] } }
 
@@ -368,7 +368,7 @@ export type FileContextAction =
       type: "CONSUME_FILES";
       payload: {
         inputFileIds: FileId[];
-        outputStirlingFileStubs: StirlingFileStub[];
+        outputHVHFileStubs: HVHFileStub[];
         /** Replace inputs in place without auto-selecting/reordering the outputs
          *  (background enforcement). Defaults to false — normal tool behaviour. */
         silent?: boolean;
@@ -377,7 +377,7 @@ export type FileContextAction =
   | {
       type: "UNDO_CONSUME_FILES";
       payload: {
-        inputStirlingFileStubs: StirlingFileStub[];
+        inputHVHFileStubs: HVHFileStub[];
         outputFileIds: FileId[];
       };
     }
@@ -415,7 +415,7 @@ export interface FileContextActions {
        */
       derivedFromTool?: boolean;
     },
-  ) => Promise<StirlingFile[]>;
+  ) => Promise<HVHFile[]>;
   addFilesWithOptions: (
     files: File[],
     options?: {
@@ -431,18 +431,18 @@ export interface FileContextActions {
       allowDuplicates?: boolean;
       skipUploadTracking?: boolean;
     },
-  ) => Promise<StirlingFile[]>;
-  addStirlingFileStubs: (
-    stirlingFileStubs: StirlingFileStub[],
+  ) => Promise<HVHFile[]>;
+  addHVHFileStubs: (
+    hvhFileStubs: HVHFileStub[],
     options?: { insertAfterPageId?: string; selectFiles?: boolean },
-  ) => Promise<StirlingFile[]>;
+  ) => Promise<HVHFile[]>;
   removeFiles: (
     fileIds: FileId[],
     deleteFromStorage?: boolean,
   ) => Promise<void>;
-  updateStirlingFileStub: (
+  updateHVHFileStub: (
     id: FileId,
-    updates: Partial<StirlingFileStub>,
+    updates: Partial<HVHFileStub>,
   ) => void;
   /** Something changed at these source locations; settle any open record
    *  that came from one of them. */
@@ -458,20 +458,20 @@ export interface FileContextActions {
     spare?: ReadonlySet<string>,
   ) => Promise<FileId[]>;
 
-  // File pinning - accepts StirlingFile for safer type checking
-  pinFile: (file: StirlingFile) => void;
-  unpinFile: (file: StirlingFile) => void;
+  // File pinning - accepts HVHFile for safer type checking
+  pinFile: (file: HVHFile) => void;
+  unpinFile: (file: HVHFile) => void;
 
   // File consumption (replace unpinned files with outputs)
   consumeFiles: (
     inputFileIds: FileId[],
-    outputStirlingFiles: StirlingFile[],
-    outputStirlingFileStubs: StirlingFileStub[],
+    outputHVHFiles: HVHFile[],
+    outputHVHFileStubs: HVHFileStub[],
     options?: { silent?: boolean },
   ) => Promise<FileId[]>;
   undoConsumeFiles: (
     inputFiles: File[],
-    inputStirlingFileStubs: StirlingFileStub[],
+    inputHVHFileStubs: HVHFileStub[],
     outputFileIds: FileId[],
   ) => Promise<void>;
   // Selection management
@@ -514,17 +514,17 @@ export interface FileContextActions {
 
 // File selectors (separate from actions to avoid re-renders)
 export interface FileContextSelectors {
-  getFile: (id: FileId) => StirlingFile | undefined;
-  getFiles: (ids?: FileId[]) => StirlingFile[];
-  getStirlingFileStub: (id: FileId) => StirlingFileStub | undefined;
-  getStirlingFileStubs: (ids?: FileId[]) => StirlingFileStub[];
+  getFile: (id: FileId) => HVHFile | undefined;
+  getFiles: (ids?: FileId[]) => HVHFile[];
+  getHVHFileStub: (id: FileId) => HVHFileStub | undefined;
+  getHVHFileStubs: (ids?: FileId[]) => HVHFileStub[];
   getAllFileIds: () => FileId[];
-  getSelectedFiles: () => StirlingFile[];
-  getSelectedStirlingFileStubs: () => StirlingFileStub[];
+  getSelectedFiles: () => HVHFile[];
+  getSelectedHVHFileStubs: () => HVHFileStub[];
   getPinnedFileIds: () => FileId[];
-  getPinnedFiles: () => StirlingFile[];
-  getPinnedStirlingFileStubs: () => StirlingFileStub[];
-  isFilePinned: (file: StirlingFile) => boolean;
+  getPinnedFiles: () => HVHFile[];
+  getPinnedHVHFileStubs: () => HVHFileStub[];
+  isFilePinned: (file: HVHFile) => boolean;
   getFilesSignature: () => string;
 }
 

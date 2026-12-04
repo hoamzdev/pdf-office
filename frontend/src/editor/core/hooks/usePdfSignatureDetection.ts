@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { pdfWorkerManager } from "@editor/services/pdfWorkerManager";
-import { StirlingFile } from "@editor/types/fileContext";
+import { HVHFile } from "@editor/types/fileContext";
 
 export interface PdfSignatureDetectionResult {
   hasDigitalSignatures: boolean;
@@ -8,7 +8,7 @@ export interface PdfSignatureDetectionResult {
 }
 
 export const usePdfSignatureDetection = (
-  files: StirlingFile[],
+  files: HVHFile[],
 ): PdfSignatureDetectionResult => {
   const [hasDigitalSignatures, setHasDigitalSignatures] = useState(false);
   const [isChecking, setIsChecking] = useState(false);

@@ -32,6 +32,7 @@ export function useAccountIdentity(): AccountIdentity {
   const { t } = useTranslation();
   const { config, loading: configLoading } = useAppConfig();
   const {
+    user,
     displayName: authDisplayName,
     isAnonymous,
     loading: authLoading,
@@ -41,9 +42,10 @@ export function useAccountIdentity(): AccountIdentity {
   const [accountUsername, setAccountUsername] = useState<
     string | null | undefined
   >(undefined);
+  const canFetchAccountData = Boolean(user) && !isAnonymous && Boolean(config?.enableLogin);
 
   useEffect(() => {
-    if (authLoading || !config?.enableLogin || authDisplayName) {
+    if (authLoading || !canFetchAccountData || authDisplayName) {
       setAccountUsername(undefined);
       return;
     }
@@ -51,7 +53,9 @@ export function useAccountIdentity(): AccountIdentity {
     accountService
       .getAccountData()
       .then((data) => {
-        if (active) setAccountUsername(data?.username ?? null);
+        if (active) {
+          setAccountUsername(data?.displayName || data?.username || null);
+        }
       })
       .catch(() => {
         if (active) setAccountUsername(null);
@@ -59,7 +63,7 @@ export function useAccountIdentity(): AccountIdentity {
     return () => {
       active = false;
     };
-  }, [config?.enableLogin, authDisplayName, authLoading]);
+  }, [canFetchAccountData, authDisplayName, authLoading]);
 
   return {
     displayName:
@@ -70,7 +74,6 @@ export function useAccountIdentity(): AccountIdentity {
       authLoading ||
       profilePictureLoading ||
       (!authDisplayName &&
-        (configLoading ||
-          (config?.enableLogin === true && accountUsername === undefined))),
+        (configLoading || (canFetchAccountData && accountUsername === undefined))),
   };
 }

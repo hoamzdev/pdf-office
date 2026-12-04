@@ -68,7 +68,7 @@ interface DisclaimerResponse {
 
 function readJwt(): string | null {
   try {
-    return localStorage.getItem("stirling_jwt");
+    return localStorage.getItem("hvh_jwt");
   } catch {
     return null;
   }

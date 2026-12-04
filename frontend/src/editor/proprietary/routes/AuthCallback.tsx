@@ -21,9 +21,9 @@ import i18n from "@editor/i18n";
 /**
  * OAuth Callback Handler
  *
- * This component is rendered after OAuth providers (GitHub, Google, etc.) redirect back.
- * The JWT is passed in the URL fragment (#access_token=...) by the Spring backend.
- * We extract it, store in localStorage, and redirect to the home page.
+ * This component is rendered after OAuth providers redirect back.
+ * The backend issues an HttpOnly refresh cookie before redirecting here;
+ * we exchange that cookie via POST /api/v1/auth/refresh for the JWT.
  */
 export default function AuthCallback() {
   const { t } = useTranslation();
@@ -53,12 +53,19 @@ export default function AuthCallback() {
       processingRef.current = true;
 
       try {
-        const hash = window.location.hash.substring(1);
-        const token = new URLSearchParams(hash).get("access_token");
+        if (window.location.hash) {
+          window.history.replaceState(
+            null,
+            "",
+            `${window.location.pathname}${window.location.search}`,
+          );
+        }
 
-        if (!token) {
+        const { data, error } = await springAuth.refreshSession();
+        if (error || !data.session) {
           console.error(
-            `[AuthCallback] No access_token in URL fragment (${elapsed()})`,
+            `[AuthCallback] Failed to exchange OAuth refresh cookie (${elapsed()}):`,
+            error,
           );
           navigate("/login", {
             replace: true,
@@ -71,30 +78,11 @@ export default function AuthCallback() {
           });
           return;
         }
-
-        localStorage.setItem("stirling_jwt", token);
         window.dispatchEvent(new CustomEvent("jwt-available"));
+        const sessionUser = data.session.user;
+        const activeToken = data.session.access_token;
 
-        const { data, error } = await springAuth.getSession();
-        if (error || !data.session) {
-          console.error(
-            `[AuthCallback] Failed to validate token (${elapsed()}):`,
-            error,
-          );
-          localStorage.removeItem("stirling_jwt");
-          navigate("/login", {
-            replace: true,
-            state: {
-              error: i18n.t(
-                "auth.callback.invalidToken",
-                "OAuth login failed - invalid token.",
-              ),
-            },
-          });
-          return;
-        }
-
-        await handleAuthCallbackSuccess(token);
+        await handleAuthCallbackSuccess(activeToken);
         resetSsoAutoLoginCounts();
 
         // Wait for all context providers to process jwt-available event
@@ -103,7 +91,7 @@ export default function AuthCallback() {
 
         const target = consumePostLoginRedirectPath() ?? EDITOR_BASENAME;
         console.info(
-          `[AuthCallback] Authenticated ${data.session.user.username} in ${elapsed()}, navigating to ${target}`,
+          `[AuthCallback] Authenticated ${sessionUser.username} in ${elapsed()}, navigating to ${target}`,
         );
         navigate(target, { replace: true });
       } catch (error) {

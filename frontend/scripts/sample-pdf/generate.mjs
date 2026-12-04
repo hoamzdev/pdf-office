@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 
 /**
- * Stirling PDF Sample Document Generator
+ * HVH PDF Sample Document Generator
  *
  * This script uses Puppeteer to generate a sample PDF from a HTML template.
  * The output is used in the onboarding tour and as a demo document
- * for users to experiment with Stirling PDF's features.
+ * for users to experiment with HVH PDF's features.
  */
 
 import puppeteer from "puppeteer";
@@ -50,7 +50,7 @@ async function inlineLucideIcons(page) {
 }
 
 async function generatePDF() {
-  console.log("🚀 Starting Stirling PDF sample document generation...\n");
+  console.log("🚀 Starting HVH PDF sample document generation...\n");
 
   // Ensure output directory exists
   if (!existsSync(OUTPUT_DIR)) {
@@ -124,7 +124,7 @@ async function generatePDF() {
     }
   }
 
-  console.log("\n🎉 Done! Sample PDF is ready for use in Stirling PDF.\n");
+  console.log("\n🎉 Done! Sample PDF is ready for use in HVH PDF.\n");
 }
 
 // Run the generator

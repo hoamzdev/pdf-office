@@ -299,8 +299,6 @@ export default function Login() {
     login.setError,
   ]);
 
-  const baseUrl = window.location.origin + BASE_PATH;
-
   useDocumentMeta({
     title: `${t("login.title", "Sign in")} - PDF Tools`,
     description: t(
@@ -312,7 +310,6 @@ export default function Login() {
       "app.description",
       "A free, private PDF editor you can run on any infrastructure.",
     ),
-    ogImage: `${baseUrl}/og_images/home.png`,
     ogUrl: `${window.location.origin}${window.location.pathname}`,
   });
 

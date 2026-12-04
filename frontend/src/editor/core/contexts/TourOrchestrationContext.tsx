@@ -5,7 +5,7 @@ import { useFilesModalContext } from "@editor/contexts/FilesModalContext";
 import { useNavigationActions } from "@editor/contexts/NavigationContext";
 import { useToolWorkflow } from "@editor/contexts/ToolWorkflowContext";
 import { useAllFiles, useFileManagement } from "@editor/contexts/FileContext";
-import { StirlingFile } from "@editor/types/fileContext";
+import { HVHFile } from "@editor/types/fileContext";
 import { fileStorage } from "@editor/services/fileStorage";
 
 interface TourOrchestrationContextType {
@@ -54,10 +54,10 @@ export const TourOrchestrationProvider: React.FC<{
   const { clearAllFiles } = useFileManagement();
 
   // Store the user's files before tour starts
-  const savedFilesRef = useRef<StirlingFile[]>([]);
+  const savedFilesRef = useRef<HVHFile[]>([]);
 
   // Keep a ref to always have the latest files
-  const filesRef = useRef<StirlingFile[]>(files);
+  const filesRef = useRef<HVHFile[]>(files);
   React.useEffect(() => {
     filesRef.current = files;
   }, [files]);
@@ -89,7 +89,7 @@ export const TourOrchestrationProvider: React.FC<{
       try {
         await Promise.all(
           currentFiles.map((file) =>
-            fileStorage.deleteStirlingFile(file.fileId),
+            fileStorage.deleteHVHFile(file.fileId),
           ),
         );
         console.log(`Deleted ${currentFiles.length} file(s) from storage`);
@@ -100,7 +100,7 @@ export const TourOrchestrationProvider: React.FC<{
 
     // Restore saved files
     if (savedFilesRef.current.length > 0) {
-      // Create fresh File objects from StirlingFile to avoid ID conflicts
+      // Create fresh File objects from HVHFile to avoid ID conflicts
       const filesToRestore = await Promise.all(
         savedFilesRef.current.map(async (sf) => {
           const buffer = await sf.arrayBuffer();

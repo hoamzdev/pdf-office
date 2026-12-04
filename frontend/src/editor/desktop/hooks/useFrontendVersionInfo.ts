@@ -1,13 +1,11 @@
 import { useState, useEffect } from "react";
 import { getVersion } from "@tauri-apps/api/app";
 import type { FrontendVersionInfo } from "@editor-core/hooks/useFrontendVersionInfo";
-import { useSaaSMode } from "@editor/hooks/useSaaSMode";
 
 export function useFrontendVersionInfo(
   backendVersion: string | undefined,
 ): FrontendVersionInfo {
-  const isSaaSMode = useSaaSMode();
-  const visibleBackendVersion = isSaaSMode ? undefined : backendVersion;
+  const visibleBackendVersion = backendVersion;
   const [appVersion, setAppVersion] = useState<string | null>(null);
   const [mismatchVersion, setMismatchVersion] = useState(false);
 

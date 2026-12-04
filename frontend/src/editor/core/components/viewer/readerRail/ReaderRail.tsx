@@ -14,7 +14,7 @@ import {
 } from "@editor/contexts/file/fileHooks";
 import { useFilesModalContext } from "@editor/contexts/FilesModalContext";
 import { truncateCenter } from "@editor/utils/textUtils";
-import { isStirlingFile } from "@editor/types/fileContext";
+import { isHVHFile } from "@editor/types/fileContext";
 import "@editor/components/viewer/readerRail/ReaderRail.css";
 import { privateContentClassName } from "@editor/components/shared/privateContentClassName";
 
@@ -61,16 +61,6 @@ const RAIL_GROUPS: readonly (readonly RailItem[])[] = [
       icon: <Icon name="rotate-cw" size={SIZE} />,
     },
   ],
-  [
-    {
-      id: "viewer-toggle-comments",
-      icon: <Icon name="message-square" size={SIZE} />,
-    },
-    {
-      id: "viewer-read-aloud",
-      icon: <Icon name="volume-2" size={SIZE} />,
-    },
-  ],
 ];
 
 export function ReaderRail() {
@@ -107,8 +97,6 @@ export function ReaderRail() {
       "viewer-search": t("reader.rail.search", "Find in document"),
       "viewer-rotate-left": t("reader.rail.rotateLeft", "Rotate left"),
       "viewer-rotate-right": t("reader.rail.rotateRight", "Rotate right"),
-      "viewer-toggle-comments": t("reader.rail.comment", "Comments"),
-      "viewer-read-aloud": t("reader.rail.readAloud", "Read aloud"),
     }),
     [t],
   );
@@ -118,7 +106,7 @@ export function ReaderRail() {
   const documents = useMemo(
     () =>
       files
-        .filter((file) => isStirlingFile(file))
+        .filter((file) => isHVHFile(file))
         .map((file) => ({ id: file.fileId as string, name: file.name })),
     [files],
   );
@@ -215,7 +203,7 @@ export function ReaderRail() {
             const action = button ? actions[button.id] : undefined;
 
             // A control that brought its own renderer keeps it: that is where the
-            // search field and the read-aloud controls live.
+            // search field lives.
             if (button?.render) {
               return (
                 <div className="reader-rail__item" key={item.id}>

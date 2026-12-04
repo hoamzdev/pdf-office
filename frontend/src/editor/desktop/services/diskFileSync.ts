@@ -1,4 +1,4 @@
-import { FileId, StirlingFileStub } from "@editor/types/fileContext";
+import { FileId, HVHFileStub } from "@editor/types/fileContext";
 import {
   DiskFileState,
   DiskUnavailableReason,
@@ -32,7 +32,7 @@ export type DiskSyncOutcome =
 /** Did disk change since our last read? No baseline means we cannot prove the
  *  copy is current, so re-read once; size settles it when mtime is missing. */
 export function hasDiskChanged(
-  stub: Pick<StirlingFileStub, "diskSyncedSize" | "diskSyncedModifiedMs">,
+  stub: Pick<HVHFileStub, "diskSyncedSize" | "diskSyncedModifiedMs">,
   state: PresentDiskFileState,
 ): boolean {
   if (stub.diskSyncedSize == null || stub.diskSyncedModifiedMs == null) {
@@ -45,7 +45,7 @@ export function hasDiskChanged(
 
 export function diskAvailabilityFields(
   state: DiskFileState,
-): Pick<StirlingFileStub, "diskUnavailableReason"> {
+): Pick<HVHFileStub, "diskUnavailableReason"> {
   return {
     diskUnavailableReason:
       state.availability === "unavailable" ? state.reason : undefined,
@@ -55,7 +55,7 @@ export function diskAvailabilityFields(
 /** The fields a fresh disk read stamps onto the stub and the stored record. */
 export function diskBaseline(
   state: PresentDiskFileState,
-): Pick<StirlingFileStub, "diskSyncedSize" | "diskSyncedModifiedMs"> {
+): Pick<HVHFileStub, "diskSyncedSize" | "diskSyncedModifiedMs"> {
   return {
     diskSyncedSize: state.size,
     diskSyncedModifiedMs: state.modifiedMs,
@@ -67,7 +67,7 @@ export function diskBaseline(
 export function detachedFields(
   path: string | undefined,
 ): Pick<
-  StirlingFileStub,
+  HVHFileStub,
   | "localFilePath"
   | "diskSyncedSize"
   | "diskSyncedModifiedMs"
@@ -122,7 +122,7 @@ export function __resetSelfWrites(): void {
  *  own isDirty only says a tool produced one, so an open page editor, annotation
  *  or redaction session is invisible to it and disk would silently win. */
 export async function syncLinkedFileFromDisk(
-  stub: StirlingFileStub,
+  stub: HVHFileStub,
   hasUnsavedWork = false,
 ): Promise<DiskSyncOutcome> {
   if (!desktopFileLinkingSupported || !stub.localFilePath) {
@@ -182,7 +182,7 @@ export async function syncLinkedFileFromDisk(
  *  disk version" action - losing unsaved work must be the user's choice. No
  *  settle check here: declining silently would make the button look dead. */
 export async function loadDiskVersion(
-  stub: StirlingFileStub,
+  stub: HVHFileStub,
 ): Promise<{ file: File; state: PresentDiskFileState } | null> {
   if (!desktopFileLinkingSupported || !stub.localFilePath) return null;
   const state = await getDiskFileState(stub.localFilePath);
@@ -226,7 +226,7 @@ export async function refreshDiskBaselineAfterSave(
   fileId: FileId,
   path: string,
 ): Promise<Pick<
-  StirlingFileStub,
+  HVHFileStub,
   "diskSyncedSize" | "diskSyncedModifiedMs" | "diskConflictAt"
 > | null> {
   try {
@@ -247,7 +247,7 @@ export async function refreshDiskBaselineAfterSave(
 /** Drop a linked file whose disk original is gone, copy and all. */
 export async function deleteVanishedFile(fileId: FileId): Promise<void> {
   try {
-    await fileStorage.deleteStirlingFile(fileId);
+    await fileStorage.deleteHVHFile(fileId);
   } catch (error) {
     console.error("[diskFileSync] Failed to delete vanished file:", error);
   }
@@ -256,14 +256,14 @@ export async function deleteVanishedFile(fileId: FileId): Promise<void> {
 /** Write an orphaned file somewhere new and re-link it; backs the toast's
  *  "Save as…" action. Returns the new path, or null if cancelled or failed. */
 export async function saveOrphanAsCopy(
-  stub: StirlingFileStub,
-): Promise<{ path: string; updates: Partial<StirlingFileStub> } | null> {
+  stub: HVHFileStub,
+): Promise<{ path: string; updates: Partial<HVHFileStub> } | null> {
   try {
     // Only the export gateway is lazy - it is heavy and this path is rare.
     // fileStorage is already a module-level import.
     const { downloadFileWithPolicy } =
       await import("@editor/services/exportWithPolicy");
-    const file = await fileStorage.getStirlingFile(stub.id);
+    const file = await fileStorage.getHVHFile(stub.id);
     if (!file) return null;
 
     // No localPath, so this always prompts for a location - which is the point.
@@ -275,7 +275,7 @@ export async function saveOrphanAsCopy(
     if (result.cancelled || !result.savedPath) return null;
 
     const state = await getDiskFileState(result.savedPath);
-    const updates: Partial<StirlingFileStub> = {
+    const updates: Partial<HVHFileStub> = {
       localFilePath: result.savedPath,
       orphanedFilePath: undefined,
       diskConflictAt: undefined,

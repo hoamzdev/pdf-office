@@ -17,7 +17,6 @@ const Onboarding = lazy(
 
 // Import global styles
 import "@editor/styles/tailwind.css";
-import "@editor/styles/cookieconsent.css";
 import "@editor/styles/index.css";
 import "@editor/auth/ui/auth-theme.css";
 

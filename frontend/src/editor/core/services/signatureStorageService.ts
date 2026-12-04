@@ -1,7 +1,4 @@
-import axios from "axios";
-import apiClient from "@editor/services/apiClient";
 import type { SavedSignature } from "@editor/types/signature";
-import { readResponseHeader } from "@editor/services/shareBundleUtils";
 
 export type StorageType = "backend" | "localStorage";
 
@@ -11,187 +8,44 @@ interface SignatureStorageCapabilities {
 }
 
 /**
- * Service to handle signature storage with adaptive backend/localStorage fallback
+ * Browser localStorage signature storage for the local `pdf_tools` backend.
  */
 class SignatureStorageService {
-  private capabilities: SignatureStorageCapabilities | null = null;
-  private detectionPromise: Promise<SignatureStorageCapabilities> | null = null;
+  private readonly STORAGE_KEY = "hvh:saved-signatures:v1";
 
-  /**
-   * Detect if backend supports signature storage API
-   */
   async detectCapabilities(): Promise<SignatureStorageCapabilities> {
-    // Return cached result if already detected
-    if (this.capabilities) {
-      return this.capabilities;
-    }
-
-    // Return in-flight detection if already running
-    if (this.detectionPromise) {
-      return this.detectionPromise;
-    }
-
-    // Start new detection
-    this.detectionPromise = this._performDetection();
-    this.capabilities = await this.detectionPromise;
-    this.detectionPromise = null;
-
-    return this.capabilities;
-  }
-
-  private async _performDetection(): Promise<SignatureStorageCapabilities> {
-    // Local pdf_tools backend does not store signatures server-side; use browser localStorage.
     return {
       supportsBackend: false,
       storageType: "localStorage",
     };
   }
 
-  /**
-   * Get current storage type
-   */
   async getStorageType(): Promise<StorageType> {
-    const capabilities = await this.detectCapabilities();
-    return capabilities.storageType;
+    return "localStorage";
   }
 
-  /**
-   * Load all signatures
-   */
   async loadSignatures(): Promise<SavedSignature[]> {
-    const capabilities = await this.detectCapabilities();
-
-    if (capabilities.supportsBackend) {
-      return this._loadFromBackend();
-    } else {
-      return this._loadFromLocalStorage();
-    }
+    return this._loadFromLocalStorage();
   }
 
-  /**
-   * Save a signature
-   */
   async saveSignature(signature: SavedSignature): Promise<void> {
-    const capabilities = await this.detectCapabilities();
-
-    if (capabilities.supportsBackend && signature.scope !== "localStorage") {
-      await this._saveToBackend(signature);
-    } else {
-      // Force scope to localStorage for browser storage
-      signature.scope = "localStorage";
-      this._saveToLocalStorage(signature);
-    }
+    signature.scope = "localStorage";
+    this._saveToLocalStorage(signature);
   }
 
-  /**
-   * Delete a signature
-   */
   async deleteSignature(id: string): Promise<void> {
-    const capabilities = await this.detectCapabilities();
-
-    if (capabilities.supportsBackend) {
-      await this._deleteFromBackend(id);
-    } else {
-      this._deleteFromLocalStorage(id);
-    }
+    this._deleteFromLocalStorage(id);
   }
 
-  /**
-   * Update signature label
-   */
   async updateSignatureLabel(id: string, label: string): Promise<void> {
-    const capabilities = await this.detectCapabilities();
-
-    if (capabilities.supportsBackend) {
-      await this._updateLabelInBackend(id, label);
-    } else {
-      this._updateLabelInLocalStorage(id, label);
-    }
+    this._updateLabelInLocalStorage(id, label);
   }
-
-  // Backend methods
-  private async _loadFromBackend(): Promise<SavedSignature[]> {
-    try {
-      const response = await apiClient.get<SavedSignature[]>(
-        "/api/v1/proprietary/signatures",
-      );
-      const signatures = response.data;
-
-      // Fetch image data for each signature and convert to data URLs
-      const signaturePromises = signatures.map(async (sig) => {
-        if (
-          sig.dataUrl &&
-          sig.dataUrl.startsWith("/api/v1/general/signatures/")
-        ) {
-          try {
-            // Fetch image via apiClient (unified endpoint works for both authenticated and unauthenticated)
-            const imageResponse = await apiClient.get<ArrayBuffer>(
-              sig.dataUrl,
-              {
-                responseType: "arraybuffer",
-              },
-            );
-
-            // Convert to data URL (base64) for both display and use
-            const blob = new Blob([imageResponse.data], {
-              type:
-                readResponseHeader(imageResponse.headers, "content-type") ||
-                "image/png",
-            });
-
-            const dataUrl = await new Promise<string>((resolve, reject) => {
-              const reader = new FileReader();
-              reader.onloadend = () => resolve(reader.result as string);
-              reader.onerror = reject;
-              reader.readAsDataURL(blob);
-            });
-
-            // Use data URL for everything - more reliable than blob URLs
-            return { ...sig, dataUrl };
-          } catch (error) {
-            console.error(
-              `[SignatureStorage] Failed to load image for ${sig.id}:`,
-              error,
-            );
-            return sig; // Return original if image fetch fails
-          }
-        }
-        return sig;
-      });
-
-      return await Promise.all(signaturePromises);
-    } catch (error) {
-      console.error("[SignatureStorage] Failed to load from backend:", error);
-      return [];
-    }
-  }
-
-  private async _saveToBackend(signature: SavedSignature): Promise<void> {
-    await apiClient.post("/api/v1/proprietary/signatures", signature);
-  }
-
-  private async _deleteFromBackend(id: string): Promise<void> {
-    await apiClient.delete(`/api/v1/proprietary/signatures/${id}`);
-  }
-
-  private async _updateLabelInBackend(
-    id: string,
-    label: string,
-  ): Promise<void> {
-    await apiClient.post(`/api/v1/proprietary/signatures/${id}/label`, {
-      label,
-    });
-  }
-
-  // LocalStorage methods
-  private readonly STORAGE_KEY = "stirling:saved-signatures:v1";
 
   private _loadFromLocalStorage(): SavedSignature[] {
     try {
       const raw = localStorage.getItem(this.STORAGE_KEY);
       if (!raw) return [];
       const signatures = JSON.parse(raw);
-      // Ensure all localStorage signatures have the correct scope
       return signatures.map((sig: SavedSignature) => ({
         ...sig,
         scope: "localStorage" as const,
@@ -230,46 +84,8 @@ class SignatureStorageService {
     }
   }
 
-  /**
-   * Migrate signatures from localStorage to backend
-   */
   async migrateToBackend(): Promise<{ migrated: number; failed: number }> {
-    const capabilities = await this.detectCapabilities();
-
-    if (!capabilities.supportsBackend) {
-      return { migrated: 0, failed: 0 };
-    }
-
-    const localSignatures = this._loadFromLocalStorage();
-    if (localSignatures.length === 0) {
-      return { migrated: 0, failed: 0 };
-    }
-
-    let migrated = 0;
-    let failed = 0;
-
-    for (const signature of localSignatures) {
-      try {
-        await this._saveToBackend(signature);
-        migrated++;
-      } catch (error) {
-        console.error(
-          `[SignatureStorage] Failed to migrate signature ${signature.id}:`,
-          error,
-        );
-        failed++;
-      }
-    }
-
-    // Clear localStorage after successful migration
-    if (migrated > 0 && failed === 0) {
-      localStorage.removeItem(this.STORAGE_KEY);
-      console.log(
-        `[SignatureStorage] Successfully migrated ${migrated} signatures to backend`,
-      );
-    }
-
-    return { migrated, failed };
+    return { migrated: 0, failed: 0 };
   }
 }
 

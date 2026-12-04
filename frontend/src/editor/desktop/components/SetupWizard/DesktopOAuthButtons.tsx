@@ -1,9 +1,7 @@
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { authService, UserInfo } from "@editor/services/authService";
-import { buildOAuthCallbackHtml } from "@editor/utils/oauthCallbackHtml";
 import { ProviderMark } from "@editor/auth/ui/ProviderMark";
-import { STIRLING_SAAS_URL } from "@editor/constants/connection";
 import { Button } from "@editor/ui/Button";
 import "@editor/components/SetupWizard/desktopOAuth.css";
 
@@ -28,7 +26,6 @@ interface DesktopOAuthButtonsProps {
   isDisabled: boolean;
   serverUrl: string;
   providers: DesktopSSOProvider[];
-  mode?: "saas" | "selfHosted";
 }
 
 export const DesktopOAuthButtons: React.FC<DesktopOAuthButtonsProps> = ({
@@ -37,7 +34,6 @@ export const DesktopOAuthButtons: React.FC<DesktopOAuthButtonsProps> = ({
   isDisabled,
   serverUrl,
   providers,
-  mode = "saas",
 }) => {
   const { t } = useTranslation();
   const [oauthLoading, setOauthLoading] = useState(false);
@@ -51,41 +47,10 @@ export const DesktopOAuthButtons: React.FC<DesktopOAuthButtonsProps> = ({
     try {
       setOauthLoading(true);
 
-      // Build callback page HTML with translations and dark mode support
-      const successHtml = buildOAuthCallbackHtml({
-        title: t("oauth.success.title", "Authentication Successful"),
-        message: t(
-          "oauth.success.message",
-          "You can close this window and return to HVH PDF PDF.",
-        ),
-        isError: false,
-      });
-
-      const errorHtml = buildOAuthCallbackHtml({
-        title: t("oauth.error.title", "Authentication Failed"),
-        message: t(
-          "oauth.error.message",
-          "Authentication was not successful. You can close this window and try again.",
-        ),
-        isError: true,
-        errorPlaceholder: true, // {error} will be replaced by Rust
-      });
-
-      const normalizedServer = serverUrl.replace(/\/+$/, "");
-      const usingSupabaseFlow =
-        mode === "saas" ||
-        normalizedServer === STIRLING_SAAS_URL.replace(/\/+$/, "");
-      const userInfo = usingSupabaseFlow
-        ? await authService.loginWithOAuth(
-            provider.id,
-            serverUrl,
-            successHtml,
-            errorHtml,
-          )
-        : await authService.loginWithSelfHostedOAuth(
-            provider.path || provider.id,
-            serverUrl,
-          );
+      const userInfo = await authService.loginWithSelfHostedOAuth(
+        provider.path || provider.id,
+        serverUrl,
+      );
 
       // Call the onOAuthSuccess callback to complete setup
       await onOAuthSuccess(userInfo);
@@ -121,7 +86,7 @@ export const DesktopOAuthButtons: React.FC<DesktopOAuthButtonsProps> = ({
   const GENERIC_PROVIDER_ICON = "oidc.svg";
 
   console.log("[DesktopOAuthButtons] Received providers:", providers);
-  console.log("[DesktopOAuthButtons] Mode:", mode, "Server URL:", serverUrl);
+  console.log("[DesktopOAuthButtons] Server URL:", serverUrl);
 
   if (providers.length === 0) {
     console.warn(

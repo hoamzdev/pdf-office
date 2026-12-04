@@ -16,12 +16,14 @@ import {
 import { EDITOR_BASENAME } from "@editor/routes/editorBasename";
 import { PORTAL_BASENAME } from "@editor/routes/portalBasename";
 import { HAS_PORTAL } from "@editor/routes/hasPortal";
-import { DOCS_PATH, HAS_DOCS } from "@editor/routes/docsRoute";
 import { stripBasePath } from "@editor/constants/app";
 import { canCreateProcessingFolders } from "@editor/hooks/useProcessingFolderCreation";
 import { requestProcessingFolderCreation } from "@editor/utils/pendingProcessingFolderCreation";
 import { requestProcessorSignup } from "@editor/services/processorSignup";
 import { useConnectedServer } from "@editor/hooks/useConnectedServer";
+import { useAuth } from "@editor/auth/UseSession";
+import { useAppConfig } from "@editor/contexts/AppConfigContext";
+import { isAuthGateActive, redirectToLogin } from "@editor/services/authPrompt";
 
 import { Icon } from "@editor/ui/Icon";
 const SIZE = "1.125rem";
@@ -41,16 +43,17 @@ export function QuickNavRailHost() {
   // on desktop it tracks the signed-in connection, so the entry falls inert until the user
   // signs in to HVH PDF Cloud or a self-hosted server.
   const connectedServer = useConnectedServer();
+  const { user, isAnonymous, loading: authLoading } = useAuth();
+  const { config } = useAppConfig();
+  const mustSignIn = !authLoading && isAuthGateActive(config, user, isAnonymous);
 
   const appMounted = Boolean(host?.appMounted);
 
   const path = stripBasePath(pathname);
   const inSettings = path.startsWith("/settings");
-  const inDocs = path.startsWith(DOCS_PATH);
   const inPortal = path.startsWith(PORTAL_BASENAME);
-  // Settings and the docs browser are pages in their own right, so neither app
-  // is the current one while you are on them.
-  const inEditor = !inPortal && !inSettings && !inDocs;
+  // Settings is a page in its own right, so neither app is current while on it.
+  const inEditor = !inPortal && !inSettings;
 
   // Only the app knows its own default state.
   const returnHome = () => {
@@ -77,6 +80,10 @@ export function QuickNavRailHost() {
 
   // Through the app where possible: its route only selects a tool on a fresh mount.
   const openTool = (toolId: ToolId, route: string) => {
+    if (mustSignIn && toolId !== "read") {
+      redirectToLogin(route);
+      return;
+    }
     const select = host?.actions.current?.selectTool;
     if (select) select(toolId);
     else go(route);
@@ -115,6 +122,10 @@ export function QuickNavRailHost() {
       !host?.readerMode &&
       path !== "/shared-sign",
     onClick: () => {
+      if (mustSignIn) {
+        redirectToLogin(EDITOR_BASENAME);
+        return;
+      }
       if (inEditor) {
         returnHome();
         return;
@@ -182,6 +193,10 @@ export function QuickNavRailHost() {
       // unsaved-changes check, and asking twice leaves the second ask nowhere to
       // prompt.
       onClick: () => {
+        if (mustSignIn) {
+          redirectToLogin("/files");
+          return;
+        }
         const show = host?.actions.current?.showFileLibrary;
         // Unwrapped: setting the view runs the app's own unsaved-changes check, and
         // asking twice leaves the second ask with nowhere to prompt.
@@ -228,19 +243,29 @@ export function QuickNavRailHost() {
       badgeTone: "warning",
       current: host?.activeTool === "sign" || path === "/shared-sign",
       expanded: signMenuOpen,
-      onClick: () => setSignMenuOpen((open) => !open),
+      onClick: () => {
+        if (mustSignIn) {
+          redirectToLogin("/sign");
+          return;
+        }
+        setSignMenuOpen((open) => !open);
+      },
       wrap: (button) => (
         <SignMenu
           opened={signMenuOpen}
           onClose={() => setSignMenuOpen(false)}
           reasons={host?.toolReasons ?? {}}
           items={host?.signingItems ?? []}
-          onOpenSigning={(intent) =>
+          onOpenSigning={(intent) => {
+            if (mustSignIn) {
+              redirectToLogin("/shared-sign");
+              return;
+            }
             guarded(() => {
               requestSigningIntent(intent);
               navigate("/shared-sign");
-            })
-          }
+            });
+          }}
           onSelect={(tool) =>
             openTool(tool, tool === "certSign" ? "/cert-sign" : "/sign")
           }
@@ -250,10 +275,6 @@ export function QuickNavRailHost() {
       ),
     },
   ];
-
-  // Reference material, not a workspace: it sits at the foot of the bar under a
-  // question mark rather than competing with the apps for the top.
-  const openDocs = HAS_DOCS ? () => go(DOCS_PATH) : undefined;
 
   // The avatar is the only way into settings now, so it lands on the account
   // section and the page's own nav carries the rest. Inside settings it is a
@@ -278,8 +299,6 @@ export function QuickNavRailHost() {
       onOpenAccount={openAccount}
       // The avatar stands for the whole page, not just its own section.
       accountActive={inSettings}
-      onOpenDocs={openDocs}
-      docsActive={inDocs}
       onInvite={
         // Spelt out: VIEW_PATHS lives in the portal, which core cannot import.
         HAS_PORTAL && host?.portalAccess

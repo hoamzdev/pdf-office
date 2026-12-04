@@ -44,56 +44,6 @@ export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
     labelFallback: "Language",
     keywords: ["locale", "translation", "i18n"],
   },
-  // --- General > Behaviour ---
-  {
-    section: "general",
-    anchor: "setting-tool-picker-mode",
-    labelKey: "settings.general.defaultToolPickerMode",
-    labelFallback: "Default tool picker mode",
-    keywords: ["sidebar", "fullscreen", "tools", "panel"],
-  },
-  {
-    section: "general",
-    anchor: "setting-startup-view",
-    labelKey: "settings.general.defaultStartupView",
-    labelFallback: "Default view on launch",
-    keywords: ["startup", "launch", "home", "reader", "automate"],
-  },
-  {
-    section: "general",
-    anchor: "setting-reader-zoom",
-    labelKey: "settings.general.defaultViewerZoom",
-    labelFallback: "Default reader zoom",
-    keywords: ["zoom", "viewer", "fit width", "fit page", "magnification"],
-  },
-  {
-    section: "general",
-    anchor: "setting-hide-unavailable-tools",
-    labelKey: "settings.general.hideUnavailableTools",
-    labelFallback: "Hide unavailable tools",
-    keywords: ["disabled", "greyed", "tools"],
-  },
-  {
-    section: "general",
-    anchor: "setting-hide-unavailable-conversions",
-    labelKey: "settings.general.hideUnavailableConversions",
-    labelFallback: "Hide unavailable conversions",
-    keywords: ["disabled", "convert", "conversions"],
-  },
-  {
-    section: "general",
-    anchor: "setting-auto-unzip",
-    labelKey: "settings.general.autoUnzip",
-    labelFallback: "Auto-unzip API responses",
-    keywords: ["zip", "extract", "unzip", "archive"],
-  },
-  {
-    section: "general",
-    anchor: "setting-auto-unzip-file-limit",
-    labelKey: "settings.general.autoUnzipFileLimit",
-    labelFallback: "Auto-unzip file limit",
-    keywords: ["zip", "limit", "files", "extract"],
-  },
   // --- Keyboard Shortcuts ---
   {
     section: "general",
@@ -101,48 +51,6 @@ export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
     labelKey: "settings.hotkeys.title",
     labelFallback: "Keyboard Shortcuts",
     keywords: ["hotkey", "shortcut", "keybinding", "keyboard"],
-  },
-  // --- About: one row per card the four folded rows became, carrying the
-  // labels and search terms those rows had.
-  {
-    section: "about",
-    anchor: "help",
-    labelKey: "settings.help.label",
-    labelFallback: "Tours",
-    keywords: ["tour", "walkthrough", "guide", "onboarding", "help"],
-  },
-  {
-    section: "about",
-    anchor: "legal",
-    labelKey: "settings.legal.label",
-    labelFallback: "Legal",
-    keywords: ["terms", "privacy", "policy", "cookie", "consent", "gdpr"],
-  },
-  {
-    section: "about",
-    anchor: "frontendThirdPartyLicenses",
-    labelKey: "settings.licenses.frontendLabel",
-    labelFallback: "Frontend Licenses",
-    keywords: [
-      "licence",
-      "license",
-      "attribution",
-      "dependencies",
-      "open source",
-    ],
-  },
-  {
-    section: "about",
-    anchor: "backendThirdPartyLicenses",
-    labelKey: "settings.licenses.backendLabel",
-    labelFallback: "Backend Licenses",
-    keywords: [
-      "licence",
-      "license",
-      "attribution",
-      "dependencies",
-      "open source",
-    ],
   },
   // --- AI engine: one row per card the four folded rows became.
   {
@@ -228,7 +136,7 @@ export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
     anchor: "adminFeatures",
     labelKey: "admin.settings.features.serverCertificate.label",
     labelFallback: "Certificate Signing",
-    keywords: ["certificate", "signing", "sign with stirling"],
+    keywords: ["certificate", "signing", "sign with hvh"],
   },
   {
     section: "adminConnections",

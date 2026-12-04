@@ -1,8 +1,6 @@
 import { Flex } from "@mantine/core";
 import { useTranslation } from "react-i18next";
-import { useCookieConsent } from "@editor/hooks/useCookieConsent";
 import { useFooterInfo } from "@editor/hooks/useFooterInfo";
-import { Button } from "@editor/ui/Button";
 
 interface FooterProps {
   privacyPolicy?: string;
@@ -24,9 +22,6 @@ export default function Footer({
   const { t } = useTranslation();
   const { footerInfo } = useFooterInfo();
 
-  // Use props if provided, otherwise fall back to fetched footer info
-  const finalAnalyticsEnabled =
-    analyticsEnabled ?? footerInfo?.analyticsEnabled ?? false;
   const finalPrivacyPolicy = privacyPolicy ?? footerInfo?.privacyPolicy;
   const finalTermsAndConditions =
     termsAndConditions ?? footerInfo?.termsAndConditions;
@@ -35,11 +30,9 @@ export default function Footer({
   const finalCookiePolicy = cookiePolicy ?? footerInfo?.cookiePolicy;
   const finalImpressum = impressum ?? footerInfo?.impressum;
 
-  const { showCookiePreferences } = useCookieConsent();
-
   // Default URLs
-  const defaultTermsUrl = "https://www.stirling.com/terms";
-  const defaultPrivacyUrl = "https://www.stirling.com/privacy";
+  const defaultTermsUrl = "https://www.hvhpdf.com/terms";
+  const defaultPrivacyUrl = "https://www.hvhpdf.com/privacy";
 
   // Use provided URLs or fall back to defaults
   const finalTermsUrl = finalTermsAndConditions || defaultTermsUrl;
@@ -96,7 +89,7 @@ export default function Footer({
           className="footer-link px-3"
           target="_blank"
           rel="noopener noreferrer"
-          href="https://github.com/Stirling-Tools/Stirling-PDF"
+          href="https://github.com/hvh-pdf/hvh-pdf"
         >
           {t("footer.issues", "GitHub")}
         </a>
@@ -129,16 +122,6 @@ export default function Footer({
           >
             {t("legal.impressum", "Impressum")}
           </a>
-        )}
-        {finalAnalyticsEnabled && (
-          <Button
-            variant="tertiary"
-            className="footer-link px-3"
-            id="cookieBanner"
-            onClick={showCookiePreferences}
-          >
-            {t("legal.showCookieBanner", "Cookie Preferences")}
-          </Button>
         )}
       </Flex>
     </div>

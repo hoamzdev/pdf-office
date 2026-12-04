@@ -1,4 +1,4 @@
-import { StirlingFileStub } from "@editor/types/fileContext";
+import { HVHFileStub } from "@editor/types/fileContext";
 import { fileOpenService } from "@editor/services/fileOpenService";
 import { useMultiWindowSupported } from "@editor/hooks/useMultiWindowSupported";
 import type { OpenInNewWindowApi } from "@editor-core/extensions/openInNewWindow";
@@ -13,9 +13,9 @@ export function useOpenInNewWindow(): OpenInNewWindowApi {
   const supported = useMultiWindowSupported();
 
   return {
-    canOpenInNewWindow: (file: StirlingFileStub) =>
+    canOpenInNewWindow: (file: HVHFileStub) =>
       supported && Boolean(file.id),
-    openInNewWindow: (file: StirlingFileStub) => {
+    openInNewWindow: (file: HVHFileStub) => {
       if (file.id) {
         fileOpenService.openFilesInNewWindow([file.id]);
       }

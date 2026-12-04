@@ -1,4 +1,4 @@
-/* Stirling PDF Sample Document Styles */
+/* HVH PDF Sample Document Styles */
 
 :root {
   /* Brand Colors */
@@ -194,7 +194,7 @@ body {
   border: 2px solid rgba(255, 255, 255, 0.3);
 }
 
-/* Page 2: What is Stirling PDF */
+/* Page 2: What is HVH PDF */
 .page-2 {
   padding: 60px;
 }

@@ -3,7 +3,7 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { message } from "@tauri-apps/plugin-dialog";
 import { useFileSelectors } from "@editor/contexts/FileContext";
 import { useSaveStoredFile } from "@editor/hooks/useSaveStoredFile";
-import type { StirlingFileStub } from "@editor/types/fileContext";
+import type { HVHFileStub } from "@editor/types/fileContext";
 import { useTranslation } from "react-i18next";
 
 /**
@@ -12,9 +12,9 @@ import { useTranslation } from "react-i18next";
  * home, but its edits exist nowhere else.
  */
 export function filesToSaveOnQuit(
-  stubs: StirlingFileStub[],
-  isUnsaved: (stub: StirlingFileStub) => boolean,
-): StirlingFileStub[] {
+  stubs: HVHFileStub[],
+  isUnsaved: (stub: HVHFileStub) => boolean,
+): HVHFileStub[] {
   return stubs.filter((stub) => stub.isDirty || isUnsaved(stub));
 }
 
@@ -40,7 +40,7 @@ export function useExitWarning() {
       }
 
       const dirtyStubs = filesToSaveOnQuit(
-        selectorsRef.current.getStirlingFileStubs(),
+        selectorsRef.current.getHVHFileStubs(),
         saverRef.current.isUnsaved,
       );
 
@@ -129,7 +129,7 @@ export function useExitWarning() {
     };
   }, [t]);
 
-  const saveDirtyFiles = async (dirtyStubs: StirlingFileStub[]) => {
+  const saveDirtyFiles = async (dirtyStubs: HVHFileStub[]) => {
     let failedCount = 0;
     let cancelled = false;
     for (const stub of dirtyStubs) {

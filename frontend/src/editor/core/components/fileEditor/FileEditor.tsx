@@ -14,7 +14,7 @@ import { detectFileExtension } from "@editor/utils/fileUtils";
 import FileEditorThumbnail from "@editor/components/fileEditor/FileEditorThumbnail";
 import AddFileCard from "@editor/components/fileEditor/AddFileCard";
 import FilePickerModal from "@editor/components/shared/FilePickerModal";
-import { FileId, StirlingFile } from "@editor/types/fileContext";
+import { FileId, HVHFile } from "@editor/types/fileContext";
 import { alert } from "@editor/components/toast";
 import { downloadFileWithPolicy as downloadFile } from "@editor/services/exportWithPolicy";
 import { useToolWorkflow } from "@editor/contexts/ToolWorkflowContext";
@@ -26,7 +26,7 @@ const EMPTY_POLICIES: FileItemPolicyRef[] = [];
 
 interface FileEditorProps {
   onOpenPageEditor?: () => void;
-  onMergeFiles?: (files: StirlingFile[]) => void;
+  onMergeFiles?: (files: HVHFile[]) => void;
   toolMode?: boolean;
   supportedExtensions?: string[];
 }
@@ -52,14 +52,14 @@ const FileEditor = ({
   const saver = useSaveStoredFile();
   const { selectedFileIds, setSelectedFiles } = useFileSelection();
 
-  const activeStirlingFileStubs = useMemo(
-    () => selectors.getStirlingFileStubs(),
+  const activeHVHFileStubs = useMemo(
+    () => selectors.getHVHFileStubs(),
     [state.files.byId, state.files.ids],
   );
 
   // Stable callbacks read current stubs and selection without invalidating memoized thumbnails.
-  const stubsRef = useRef(activeStirlingFileStubs);
-  stubsRef.current = activeStirlingFileStubs;
+  const stubsRef = useRef(activeHVHFileStubs);
+  stubsRef.current = activeHVHFileStubs;
   const selectedFileIdsRef = useRef(selectedFileIds);
   selectedFileIdsRef.current = selectedFileIds;
 
@@ -110,7 +110,7 @@ const FileEditor = ({
         await addFiles(uploadedFiles, { selectFiles: true });
         if (Number.isFinite(maxAllowed)) {
           const nowSelectedIds = selectors
-            .getSelectedStirlingFileStubs()
+            .getSelectedHVHFileStubs()
             .map((r) => r.id);
           if (nowSelectedIds.length > maxAllowed) {
             setSelectedFiles(nowSelectedIds.slice(-maxAllowed));
@@ -233,7 +233,7 @@ const FileEditor = ({
         fileId,
       });
       if (linksToDisk && result.savedPath) {
-        fileActions.updateStirlingFileStub(fileId, {
+        fileActions.updateHVHFileStub(fileId, {
           localFilePath: record.localFilePath ?? result.savedPath,
           isDirty: false,
         });
@@ -264,7 +264,7 @@ const FileEditor = ({
           );
 
           if (result.success && result.extractedStubs.length > 0) {
-            await fileActions.addStirlingFileStubs(result.extractedStubs, {
+            await fileActions.addHVHFileStubs(result.extractedStubs, {
               selectFiles: true,
             });
 
@@ -356,7 +356,7 @@ const FileEditor = ({
       <LoadingOverlay visible={state.ui.isProcessing} />
 
       <Box p="md">
-        {activeStirlingFileStubs.length === 0 ? (
+        {activeHVHFileStubs.length === 0 ? (
           <Center h="60vh">
             <AddFileCard
               onFilesSelected={(files) => void handleFileUpload(files)}
@@ -372,20 +372,20 @@ const FileEditor = ({
               pointerEvents: "auto",
             }}
           >
-            {activeStirlingFileStubs.length > 0 && (
+            {activeHVHFileStubs.length > 0 && (
               <AddFileCard
                 key="add-file-card"
                 onFilesSelected={(files) => void handleFileUpload(files)}
               />
             )}
 
-            {activeStirlingFileStubs.map((record, index) => {
+            {activeHVHFileStubs.map((record, index) => {
               return (
                 <FileEditorThumbnail
                   key={record.id}
                   file={record}
                   index={index}
-                  totalFiles={activeStirlingFileStubs.length}
+                  totalFiles={activeHVHFileStubs.length}
                   onCloseFile={handleCloseFile}
                   onViewFile={handleViewFile}
                   onReorderFiles={handleReorderFiles}

@@ -26,14 +26,10 @@ import WorkbenchFloatingSearch from "@editor/components/shared/WorkbenchFloating
 import LandingPage from "@editor/components/shared/LandingPage";
 import DismissAllErrorsButton from "@editor/components/shared/DismissAllErrorsButton";
 import { NotificationBell } from "@editor/components/notifications/NotificationBell";
-import { FeedbackTag } from "@editor/components/feedback/FeedbackTag";
 
 // Workbench panels are loaded on demand. Viewer pulls in pdfjs-dist and the
 // full @embedpdf plugin set; FileEditor/PageTracks are only needed once a file
 // is open. Lazy-loading keeps all of that out of the initial bundle.
-const SigningWorkspace = lazy(
-  () => import("@editor/components/shared/signing/SigningWorkspace"),
-);
 const FileEditor = lazy(
   () => import("@editor/components/fileEditor/FileEditor"),
 );
@@ -157,7 +153,7 @@ export default function Workbench() {
       }
     }
 
-    if (currentView === "signing") return <SigningWorkspace />;
+    if (currentView === "signing") return null;
 
     // The file-library workbench is available regardless of whether files are
     // currently loaded into the workbench - it lives on top of the IDB store.
@@ -297,7 +293,6 @@ export default function Workbench() {
           {renderMainContent()}
         </Suspense>
       </Box>
-      <FeedbackTag />
     </Box>
   );
 }

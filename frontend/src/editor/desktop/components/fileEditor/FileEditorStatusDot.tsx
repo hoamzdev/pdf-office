@@ -1,6 +1,6 @@
 import { Tooltip } from "@mantine/core";
 import { useTranslation } from "react-i18next";
-import { StirlingFileStub } from "@editor/types/fileContext";
+import { HVHFileStub } from "@editor/types/fileContext";
 import { diskLinkState } from "@editor/services/diskLinkState";
 import styles from "@editor/components/fileEditor/FileEditorThumbnail.module.css";
 import {
@@ -9,7 +9,7 @@ import {
 } from "@editor/components/fileEditor/TargetStatusDot";
 
 interface FileEditorStatusDotProps {
-  file: StirlingFileStub;
+  file: HVHFileStub;
   /** Set when Save sends this file to a save target. */
   target?: TargetStatus;
 }

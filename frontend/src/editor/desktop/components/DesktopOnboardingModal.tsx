@@ -12,7 +12,7 @@ import { useBypassOnboarding } from "@editor/components/onboarding/useBypassOnbo
 
 /** Bumped whenever the welcome copy changes materially: it means "has seen the current
  *  welcome", not "has launched before". The old key is left behind, not migrated. */
-const ONBOARDING_KEY = "stirling-desktop-onboarding-seen.v2";
+const ONBOARDING_KEY = "hvh-desktop-onboarding-seen.v2";
 
 /** Desktop onboarding: welcome → sign-in, replacing the core flow
  *  aimed at server admins. Uses the shared shell, as every other onboarding does. */
@@ -30,14 +30,18 @@ export function DesktopOnboardingModal() {
 
   useEffect(() => {
     let cancelled = false;
-    void authService
-      .isAuthenticated()
-      .then((authed) => {
-        if (!cancelled) setNeedsSignIn(!authed);
+    void Promise.all([
+      connectionModeService.getCurrentConfig(),
+      authService.isAuthenticated().catch(() => false),
+    ])
+      .then(([cfg, authed]) => {
+        if (!cancelled) {
+          // Allow entering the desktop app directly without forcing sign-in unless provisioning requires it.
+          setNeedsSignIn(Boolean(cfg.require_sign_in) && !authed);
+        }
       })
       .catch(() => {
-        // Unknown session: offer sign-in rather than assume one exists.
-        if (!cancelled) setNeedsSignIn(true);
+        if (!cancelled) setNeedsSignIn(false);
       });
     return () => {
       cancelled = true;

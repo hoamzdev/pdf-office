@@ -1,4 +1,3 @@
-import apiClient from "@editor/services/apiClient";
 import {
   normaliseName,
   pickLocalFontFace,
@@ -21,9 +20,7 @@ interface ServerFontFamily {
   faces: ServerFontFace[];
 }
 
-const FONT_ID = /^[0-9a-f]{64}$/;
 export const SERVER_FONTS_REFRESH_MS = 30_000;
-const FACE_DOWNLOAD_ATTEMPTS = 2;
 
 let resolved: LocalFont[] | null = null;
 let manifestPending: Promise<LocalFont[] | null> | null = null;
@@ -40,42 +37,6 @@ const faceIdByName = new Map<string, string>();
 const bytesPending = new Map<string, Promise<Uint8Array | null>>();
 const facePending = new Map<string, Promise<Uint8Array | null>>();
 const cssFacesRegistered = new Map<string, FontFace>();
-
-function readFace(value: unknown): ServerFontFace | null {
-  if (!value || typeof value !== "object") return null;
-  const face = value as Record<string, unknown>;
-  if (typeof face.id !== "string" || !FONT_ID.test(face.id)) return null;
-  return {
-    id: face.id,
-    style: typeof face.style === "string" ? face.style.trim() : "",
-    bold: face.bold === true,
-    italic: face.italic === true,
-    weight:
-      typeof face.weight === "number" && Number.isFinite(face.weight)
-        ? face.weight
-        : null,
-    postscriptName:
-      typeof face.postscriptName === "string" ? face.postscriptName : "",
-  };
-}
-
-function readFamilies(data: unknown): ServerFontFamily[] {
-  if (!data || typeof data !== "object") return [];
-  const families = (data as { families?: unknown }).families;
-  if (!Array.isArray(families)) return [];
-  const out: ServerFontFamily[] = [];
-  for (const entry of families) {
-    if (!entry || typeof entry !== "object") continue;
-    const raw = entry as { family?: unknown; faces?: unknown };
-    if (typeof raw.family !== "string" || !raw.family.trim()) continue;
-    if (!Array.isArray(raw.faces)) continue;
-    const faces = raw.faces
-      .map(readFace)
-      .filter((face): face is ServerFontFace => face !== null);
-    if (faces.length > 0) out.push({ family: raw.family.trim(), faces });
-  }
-  return out;
-}
 
 function publish(families: ServerFontFamily[]): LocalFont[] {
   publishedManifest = JSON.stringify(families);
@@ -121,14 +82,8 @@ function notifyBytesChanged(): void {
 }
 
 async function fetchManifest(): Promise<ServerFontFamily[] | null> {
-  try {
-    const res = await apiClient.get<unknown>(SERVER_FONTS_URL, {
-      suppressErrorToast: true,
-    });
-    return readFamilies(res.data);
-  } catch {
-    return null;
-  }
+  // pdf_tools only serves static fallback fonts at /fonts/{filename} and does not expose /api/v1/ui-data/editor-fonts.
+  return null;
 }
 
 function refreshManifest(): void {
@@ -253,28 +208,7 @@ function fetchFaceBytes(id: string): Promise<Uint8Array | null> {
   return shared(facePending, id, () => downloadFace(id));
 }
 
-async function downloadFace(id: string): Promise<Uint8Array | null> {
-  const started = generation;
-  for (let attempt = 0; attempt < FACE_DOWNLOAD_ATTEMPTS; attempt++) {
-    try {
-      const res = await apiClient.get<ArrayBuffer>(
-        `${SERVER_FONTS_URL}/${id}`,
-        {
-          responseType: "arraybuffer",
-          suppressErrorToast: true,
-        },
-      );
-      if (started !== generation) return null;
-      const bytes = new Uint8Array(res.data);
-      if (bytes.length > 0) {
-        bytesByFaceId.set(id, bytes);
-        return bytes;
-      }
-    } catch {
-      continue;
-    }
-  }
-  if (started === generation) fetchedAt = 0;
+async function downloadFace(_id: string): Promise<Uint8Array | null> {
   return null;
 }
 

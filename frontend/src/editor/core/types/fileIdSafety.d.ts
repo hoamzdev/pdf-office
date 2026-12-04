@@ -2,7 +2,7 @@
  * Type safety declarations to prevent file.name/UUID confusion
  */
 
-import { FileId, StirlingFile } from "@editor/types/fileContext";
+import { FileId, HVHFile } from "@editor/types/fileContext";
 
 declare global {
   namespace FileIdSafety {
@@ -14,16 +14,16 @@ declare global {
           : T
         : T;
 
-    // Mark functions that should only accept StirlingFile, not regular File
-    type StirlingFileOnlyFunction<T extends (...args: never[]) => unknown> =
+    // Mark functions that should only accept HVHFile, not regular File
+    type HVHFileOnlyFunction<T extends (...args: never[]) => unknown> =
       T extends (...args: infer P) => infer _R
         ? P extends readonly [File, ...unknown[]]
-          ? never // Reject File parameters in first position for StirlingFile functions
+          ? never // Reject File parameters in first position for HVHFile functions
           : T
         : T;
 
-    // Utility type to enforce StirlingFile usage
-    type RequireStirlingFile<T> = T extends File ? StirlingFile : T;
+    // Utility type to enforce HVHFile usage
+    type RequireHVHFile<T> = T extends File ? HVHFile : T;
   }
 
   // Extend Window interface for debugging
@@ -32,25 +32,25 @@ declare global {
   }
 }
 
-// Augment FileContext types to prevent bypassing StirlingFile
+// Augment FileContext types to prevent bypassing HVHFile
 declare module "../contexts/FileContext" {
   export interface StrictFileContextActions {
-    pinFile: (file: StirlingFile) => void; // Must be StirlingFile
-    unpinFile: (file: StirlingFile) => void; // Must be StirlingFile
+    pinFile: (file: HVHFile) => void; // Must be HVHFile
+    unpinFile: (file: HVHFile) => void; // Must be HVHFile
     addFiles: (
       files: File[],
       options?: { insertAfterPageId?: string },
-    ) => Promise<StirlingFile[]>; // Returns StirlingFile
+    ) => Promise<HVHFile[]>; // Returns HVHFile
     consumeFiles: (
       inputFileIds: FileId[],
       outputFiles: File[],
-    ) => Promise<StirlingFile[]>; // Returns StirlingFile
+    ) => Promise<HVHFile[]>; // Returns HVHFile
   }
 
   export interface StrictFileContextSelectors {
-    getFile: (id: FileId) => StirlingFile | undefined; // Returns StirlingFile
-    getFiles: (ids?: FileId[]) => StirlingFile[]; // Returns StirlingFile[]
-    isFilePinned: (file: StirlingFile) => boolean; // Must be StirlingFile
+    getFile: (id: FileId) => HVHFile | undefined; // Returns HVHFile
+    getFiles: (ids?: FileId[]) => HVHFile[]; // Returns HVHFile[]
+    isFilePinned: (file: HVHFile) => boolean; // Must be HVHFile
   }
 }
 

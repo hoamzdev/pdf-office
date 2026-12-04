@@ -9,10 +9,9 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import { useToolWorkflow } from "@editor/contexts/ToolWorkflowContext";
-import { Group } from "@mantine/core";
+import { Group, useDirection } from "@mantine/core";
 import { useSidebarContext } from "@editor/contexts/SidebarContext";
 import { useDocumentMeta } from "@editor/hooks/useDocumentMeta";
-import { getToolOgImage } from "@editor/data/ogImage";
 import urlSeoOverrides from "@editor/data/urlSeoOverrides.json";
 import { useBaseUrl } from "@editor/hooks/useBaseUrl";
 import { useIsMobile, useIsTouch } from "@editor/hooks/useIsMobile";
@@ -65,6 +64,7 @@ import { NewFolderButton } from "@editor/components/filesPage/NewFolderButton";
 import MobileUploadModal from "@editor/components/shared/MobileUploadModal";
 import { useLibraryRefresh } from "@editor/hooks/useLibraryRefresh";
 import { useAuth } from "@editor/auth/UseSession";
+import { isAuthGateActive, redirectToLogin } from "@editor/services/authPrompt";
 import { canPickDirectory } from "@editor/services/directoryPicker";
 import { useLibraryUpload } from "@editor/components/filesPage/useLibraryUpload";
 import { useProcessingFolderCreation } from "@editor/hooks/useProcessingFolderCreation";
@@ -72,10 +72,19 @@ import { consumeProcessingFolderCreationRequest } from "@editor/utils/pendingPro
 import type { FileSidebarProps } from "@editor/components/shared/FileSidebar";
 
 import { Button } from "@editor/ui/Button";
+import { SectorResizeHandle } from "@editor/components/layout/SectorResizeHandle";
+import { useIsFullscreenExpanded } from "@editor/components/tools/FullscreenToolPanel";
+import { useToolPanelDefaultWidthPx } from "@editor/hooks/useToolPanelSize";
+import {
+  LEFT_SIDEBAR_DEFAULT_WIDTH,
+  LEFT_SIDEBAR_MIN_WIDTH,
+  RIGHT_PANEL_MIN_WIDTH,
+  useResizableSectors,
+} from "@editor/hooks/useResizableSectors";
 import "@editor/components/layout/WorkspaceFrame.css";
 import "@editor/pages/HomePage.css";
 
-const SWIPE_HINT_SEEN_STORAGE_KEY = "stirling.mobileSwipeHintSeen";
+const SWIPE_HINT_SEEN_STORAGE_KEY = "hvh.mobileSwipeHintSeen";
 
 /**
  * The wings' slide is `--wings-ms` (dimensions.css). Read from the document so one
@@ -112,7 +121,7 @@ export default function HomePage() {
   const policiesEnabled = usePoliciesEnabled();
   const { sidebarRefs } = useSidebarContext();
 
-  const { quickAccessRef } = sidebarRefs;
+  const { quickAccessRef, toolPanelRef } = sidebarRefs;
 
   const {
     selectedTool,
@@ -127,6 +136,9 @@ export default function HomePage() {
 
   const navigate = useNavigate();
   const { config } = useAppConfig();
+  const { user, isAnonymous, loading: authLoading } = useAuth();
+  const mustSignIn =
+    !authLoading && isAuthGateActive(config, user, isAnonymous);
   // When a title-bar strip owns Super Search, suppress the reader-mode float so
   // only one SuperSearch instance is ever live.
   const strip = useTitleBarStrip();
@@ -372,6 +384,34 @@ export default function HomePage() {
     )?.hideToolPanel ??
       false);
 
+  const { dir } = useDirection();
+  const isRtl = dir === "rtl";
+  const workspaceRowRef = useRef<HTMLDivElement | null>(null);
+  const fullscreenExpanded = useIsFullscreenExpanded();
+  const defaultRightWidthPx = useToolPanelDefaultWidthPx();
+  const showLeftSector =
+    !isMobile && wingsMounted && navigationState.workbench !== "signing";
+  const showRightSector = !isMobile && wingsMounted && !hideToolPanel;
+  const {
+    activeSide: resizingSide,
+    effectiveLeftWidth,
+    effectiveRightWidth,
+    maxLeftWidth,
+    maxRightWidth,
+    handleResizePointerDown,
+    stepResize,
+    resetSectorWidth,
+  } = useResizableSectors({
+    containerRef: workspaceRowRef,
+    leftRef: quickAccessRef,
+    rightRef: toolPanelRef,
+    hasLeft: showLeftSector,
+    hasRight: showRightSector && !fullscreenExpanded,
+    defaultRightWidth: defaultRightWidthPx,
+    isRtl,
+    disabled: isMobile,
+  });
+
   const brandAltText = t("home.mobile.brandAlt", "HVH PDF logo");
 
   const quickNavToolReasons: QuickNavToolReasons = useMemo(() => ({}), []);
@@ -562,7 +602,6 @@ export default function HomePage() {
     description: metaDescription,
     ogTitle: metaTitle,
     ogDescription: metaDescription,
-    ogImage: getToolOgImage(baseUrl, selectedToolKey),
     ogUrl:
       seoOverride || selectedTool
         ? `${baseUrl}${window.location.pathname}`
@@ -594,7 +633,13 @@ export default function HomePage() {
                 )
               : t("signMenu.title", "Sign")
           }
-          onClick={() => setMobileSignOpen((open) => !open)}
+          onClick={() => {
+            if (mustSignIn) {
+              redirectToLogin("/sign");
+              return;
+            }
+            setMobileSignOpen((open) => !open);
+          }}
         >
           <Icon name="pen-tool" size="1.5rem" />
           {quickNavHost && quickNavHost.signingBadge > 0 && (
@@ -612,6 +657,10 @@ export default function HomePage() {
         className="mobile-bottom-button"
         aria-label={t("quickAccess.allTools", "Tools")}
         onClick={() => {
+          if (mustSignIn) {
+            redirectToLogin(EDITOR_BASENAME);
+            return;
+          }
           leaveMyFiles();
           handleBackToTools();
           if (isMobile) {
@@ -628,7 +677,13 @@ export default function HomePage() {
         variant="tertiary"
         className="mobile-bottom-button"
         aria-label={t("home.mobile.openFiles", "Open files")}
-        onClick={() => navigate("/files")}
+        onClick={() => {
+          if (mustSignIn) {
+            redirectToLogin("/files");
+            return;
+          }
+          navigate("/files");
+        }}
       >
         <Icon name="folder" size="1.5rem" />
         <span className="mobile-bottom-button-label">
@@ -766,6 +821,7 @@ export default function HomePage() {
           </div>
         ) : (
           <Group
+            ref={workspaceRowRef}
             align={isMobile ? "stretch" : "flex-start"}
             gap={0}
             wrap="nowrap"
@@ -781,6 +837,7 @@ export default function HomePage() {
               <div className="workspace-frame">
                 <MyFilesAwareFileSidebar
                   ref={quickAccessRef}
+                  width={effectiveLeftWidth}
                   accountHoisted
                   active={navigationState.workbench === "myFiles"}
                   onOpenSettings={openSettings}
@@ -788,12 +845,48 @@ export default function HomePage() {
                 />
               </div>
             )}
+            {showLeftSector && !wingsPhase && (
+              <SectorResizeHandle
+                side="left"
+                isDragging={resizingSide === "left"}
+                currentWidth={effectiveLeftWidth ?? LEFT_SIDEBAR_DEFAULT_WIDTH}
+                minWidth={LEFT_SIDEBAR_MIN_WIDTH}
+                maxWidth={maxLeftWidth}
+                isRtl={isRtl}
+                ariaLabel={t(
+                  "layout.resizeLeftSidebar",
+                  "Resize files sidebar",
+                )}
+                onPointerDown={(e) => handleResizePointerDown("left", e)}
+                onDoubleClick={() => resetSectorWidth("left")}
+                onStepResize={(delta) => stepResize("left", delta)}
+              />
+            )}
             <Workbench />
             {isMobile && mobileNavigation}
+            {showRightSector && !wingsPhase && !fullscreenExpanded && (
+              <SectorResizeHandle
+                side="right"
+                isDragging={resizingSide === "right"}
+                currentWidth={effectiveRightWidth ?? defaultRightWidthPx}
+                minWidth={RIGHT_PANEL_MIN_WIDTH}
+                maxWidth={maxRightWidth}
+                isRtl={isRtl}
+                ariaLabel={t("layout.resizeRightPanel", "Resize tools panel")}
+                onPointerDown={(e) => handleResizePointerDown("right", e)}
+                onDoubleClick={() => resetSectorWidth("right")}
+                onStepResize={(delta) => stepResize("right", delta)}
+              />
+            )}
             {/* The reader's rail takes the slot the tool panel holds otherwise: the
                 panel's controls are the editor's, and reading wants the viewer's.
                 Both render together only while the panel is on its way out. */}
-            {wingsMounted && !hideToolPanel && <RightSidebar />}
+            {wingsMounted && !hideToolPanel && (
+              <RightSidebar
+                customWidth={effectiveRightWidth}
+                isResizing={resizingSide === "right"}
+              />
+            )}
             {readerMode && <ReaderRail />}
             {readerMode && !strip.enabled && <ReaderSuperSearch />}
           </Group>
@@ -851,7 +944,6 @@ const MyFilesSidebarOverrides = forwardRef<HTMLDivElement, FileSidebarProps>(
           ref={ref}
           {...props}
           onUploadFiles={handleUpload}
-          onPickGoogleDriveFiles={handleUpload}
           extraActions={[
             {
               icon: <Icon name="folder-plus" />,

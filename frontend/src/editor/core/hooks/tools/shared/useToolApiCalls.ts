@@ -7,8 +7,11 @@ import {
 } from "@editor/utils/toolResponseProcessor";
 import { isEmptyOutput, serverErrorReason } from "@editor/services/errorUtils";
 import type { ProcessingProgress } from "@editor/hooks/tools/shared/useToolState";
-import type { StirlingFile, FileId } from "@editor/types/fileContext";
-import { isSignupRequiredError } from "@editor/utils/toolErrorHandler";
+import type { HVHFile, FileId } from "@editor/types/fileContext";
+import {
+  isSignupRequiredError,
+  isUnauthorizedError,
+} from "@editor/utils/toolErrorHandler";
 import { combineAbortSignals } from "@editor/utils/combineAbortSignals";
 import {
   prepareUnlockedFile,
@@ -44,7 +47,7 @@ export const useToolApiCalls = <TParams = void>() => {
   const processFiles = useCallback(
     async (
       params: TParams,
-      validFiles: StirlingFile[],
+      validFiles: HVHFile[],
       config: ApiCallsConfig<TParams>,
       onProgress: (progress: ProcessingProgress) => void,
       onStatus: (status: string) => void,
@@ -216,7 +219,7 @@ export const useToolApiCalls = <TParams = void>() => {
             unprocessedSourceIds.push(file.fileId);
             continue;
           }
-          if (isSignupRequiredError(error)) {
+          if (isSignupRequiredError(error) || isUnauthorizedError(error)) {
             if (processedFiles.length === 0) throw error;
             unprocessedSourceIds.push(
               ...validFiles.slice(i).map((input) => input.fileId),
